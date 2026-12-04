@@ -38,13 +38,14 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1p
 th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute);font-weight:600}td{font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}.warn{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:8px;font-size:14px;margin-top:16px}
 .cand{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.cand:last-child{border:0}
+.fb{display:inline-flex;align-items:center;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
 @media (max-width:760px){.two{grid-template-columns:1fr}header{padding:12px 16px}main{padding:20px 14px 50px}}
 </style>
 </head>
 <body>
 <header><a href="index.html">← MoleculeLab AI</a><span id="ttl"></span><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
 <main>
-<div class="search"><input id="q" autocomplete="off"><select id="ty"></select><button class="go" id="go"></button></div>
+<div class="search"><input id="q" autocomplete="off"><select id="ty"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button class="go" id="go"></button></div>
 <div id="msg"></div><div id="cands"></div><div id="res"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
@@ -52,7 +53,7 @@ th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute
 <script>
 var L={en:{ttl:'Molecular Explorer',ph:'Name, formula or SMILES, e.g. aspirin, H2SO4, CC(=O)O',go:'Search',ty:['Auto','Name','Formula','SMILES'],load:'Searching PubChem and calculating…',
 nf:'No matching compound found. Check the spelling or try another input type.',badsmi:'This SMILES could not be parsed. Please check it.',nonet:'Could not complete the PubChem request from this page. Details: ',rdfail:'The chemistry engine (RDKit) failed to load. Check your connection and reload.',
-pick:'Several records match. Choose one:',pickf:'A formula does not identify a single structure. Showing up to 12 PubChem matches. Choose one:',use:'Select',
+pick:'Several records match. Choose one:',pickf:'A formula does not identify a single structure. Choose one of the PubChem matches:',use:'Select',iso:'Hide isotope-labelled records',more:'Show 12 more',shown:'Showing {a} of {b} matches',file:'File',badfile:'No readable structure found in this file. Supported formats: MOL and SDF.',fromfile:'Loaded from your file: only local RDKit results are shown (no PubChem lookup).',compf:'Coordinates come from your uploaded file. If the file is 2D, this view is flat.',pickfile:'This file contains several structures. Choose one:',
 p2d:'2D structure',p3d:'3D structure',comp:'Computed conformer from PubChem, not an experimentally determined structure.',no3d:'No 3D conformer is available for this record.',
 props:'Properties',prop:'Property',loc:'Local (RDKit)',db:'Database (PubChem)',groups:'Functional groups',click:'Click a group to highlight it in the 2D structure. Counts are structural matches.',none:'None of the 16 supported groups found.',
 ionicN:'This is an ionic or multi-component species. 3D conformers and organic descriptors do not apply, so they are not shown.',metalN:'Metal-containing compounds are only partly supported. Descriptors and groups are not shown.',inorgN:'Inorganic compound: organic functional-group analysis does not apply.',
@@ -64,7 +65,7 @@ svg:'Download SVG',bs:'Ball & stick',st:'Stick',ln:'Line',nopc:'Not found in Pub
 g:{hydroxyl:'Hydroxyl',carbonyl:'Carbonyl',carboxylic:'Carboxylic acid',ester:'Ester',ether:'Ether',amine:'Amine',amide:'Amide',aldehyde:'Aldehyde',ketone:'Ketone',nitrile:'Nitrile',nitro:'Nitro',halogen:'Halogen',aromatic:'Aromatic ring',alkene:'Alkene',alkyne:'Alkyne',thiol:'Thiol'}},
 zh:{ttl:'分子探索器',ph:'名称、分子式或 SMILES，例如 aspirin、H2SO4、CC(=O)O',go:'搜索',ty:['自动','名称','分子式','SMILES'],load:'正在查询 PubChem 并计算…',
 nf:'没有找到匹配的化合物。请检查拼写，或换一种输入类型。',badsmi:'这个 SMILES 无法解析，请检查。',nonet:'无法从本页完成 PubChem 请求。详情：',rdfail:'化学计算引擎（RDKit）加载失败。请检查网络后刷新。',
-pick:'有多条记录匹配，请选择一条：',pickf:'分子式不能唯一确定结构。下面最多显示 12 条 PubChem 匹配，请选择：',use:'选择',
+pick:'有多条记录匹配，请选择一条：',pickf:'分子式不能唯一确定结构。请从 PubChem 的匹配记录中选择：',use:'选择',iso:'隐藏同位素标记的记录',more:'再显示 12 条',shown:'已显示 {a} / {b} 条匹配',file:'文件',badfile:'这个文件里没有可读取的结构。支持格式：MOL 和 SDF。',fromfile:'来自你上传的文件：只显示本地 RDKit 结果（不查询 PubChem）。',compf:'坐标来自你上传的文件。如果文件是二维的，这里的图是平的。',pickfile:'这个文件包含多个结构，请选择一个：',
 p2d:'二维结构',p3d:'三维结构',comp:'PubChem 提供的计算构象，不是实验测定的结构。',no3d:'这条记录没有可用的三维构象。',
 props:'分子性质',prop:'性质',loc:'本地计算（RDKit）',db:'数据库（PubChem）',groups:'官能团',click:'点击官能团可在二维结构中高亮。数量为结构匹配次数。',none:'未发现 16 种支持的官能团。',
 ionicN:'这是离子或多组分物质，三维构象和有机描述符不适用，所以不显示。',metalN:'含金属化合物只有部分支持，这里不显示描述符和官能团。',inorgN:'无机化合物：有机官能团分析不适用。',
@@ -94,11 +95,11 @@ async function run(q,ty){q=q.trim();if(!q)return;lastQ=[q,ty];$('cands').innerHT
 try{await ready}catch(e){return say(L[lang].rdfail,1)}
 try{var k=detect(q,ty);
 if(k==='smiles'){if(await bySmiles(q))return say('');if(ty!=='auto')return say(L[lang].badsmi,1);k='name'}
-if(k==='formula'){var h=hill(q),j=await J(PUG+'/compound/fastformula/'+E(h)+'/cids/JSON?MaxRecords=12');
+if(k==='formula'){var h=hill(q),j=await J(PUG+'/compound/fastformula/'+E(h)+'/cids/JSON?MaxRecords=100');
 if(j.Waiting)return say(L[lang].nonet+'PubChem is still processing, please retry.',1);var ids=j.IdentifierList.CID;
 if(ids.length===1){await loadCid(ids[0]);return say('')}await showCands(ids,1);return say('')}
 var j2=await J(PUG+'/compound/name/'+E(q)+'/cids/JSON'),i2=j2.IdentifierList.CID;
-if(i2.length===1){await loadCid(i2[0])}else await showCands(i2.slice(0,8),0);say('')
+if(i2.length===1){await loadCid(i2[0])}else await showCands(i2,0);say('')
 }catch(e){if(e.st===404){if(ty==='auto'&&RD.get_mol(q)){await bySmiles(q);return say('')}return say(L[lang].nf,1)}say(L[lang].nonet+e.message,1)}}
 async function bySmiles(q){var m=RD.get_mol(q);if(!m)return false;var smi=m.get_smiles();m.delete();var cid=null;
 try{var j=await J(PUG+'/compound/smiles/cids/JSON',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'smiles='+E(q)});cid=j.IdentifierList.CID[0]||null}catch(e){}
@@ -106,8 +107,16 @@ if(cid)await loadCid(cid);else setCur({cid:null,title:q,pc:{},smiles:smi});retur
 var PR='Title,MolecularFormula,MolecularWeight,ExactMass,SMILES,ConnectivitySMILES,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount,Charge';
 async function loadCid(cid){var j;try{j=await J(PUG+'/compound/cid/'+cid+'/property/'+PR+'/JSON')}catch(e){j=await J(PUG+'/compound/cid/'+cid+'/property/Title,MolecularFormula,MolecularWeight,SMILES/JSON')}
 var p=j.PropertyTable.Properties[0];setCur({cid:cid,title:p.Title,pc:p,smiles:p.SMILES||p.ConnectivitySMILES||p.CanonicalSMILES||p.IsomericSMILES})}
-async function showCands(ids,isF){var j=await J(PUG+'/compound/cid/'+ids.join(',')+'/property/Title,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES/JSON');cands={f:isF,l:j.PropertyTable.Properties};drawCands()}
-function drawCands(){if(!cands)return;var t=L[lang];$('cands').innerHTML='<div class="card"><h3>'+(cands.f?t.pickf:t.pick)+'</h3>'+cands.l.map(function(p){return '<div class="cand"><div><b>'+esc(p.Title)+'</b> <span class="mono">'+sub(esc(p.MolecularFormula))+' · '+esc(p.MolecularWeight)+' g/mol · CID '+p.CID+'</span><div class="mono">'+esc(p.SMILES||p.ConnectivitySMILES||'')+'</div></div><button class="sm" data-cid="'+p.CID+'">'+t.use+'</button></div>'}).join('')+'</div>'}
+async function showCands(ids,isF){cands={f:isF,ids:ids,l:[],n:0,iso:1};await moreCands()}
+async function moreCands(){var c=cands,b=c.ids.slice(c.n,c.n+12);if(!b.length)return;var j=await J(PUG+'/compound/cid/'+b.join(',')+'/property/Title,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES/JSON');c.l=c.l.concat(j.PropertyTable.Properties);c.n+=b.length;drawCands()}
+function drawCands(){if(!cands)return;var t=L[lang],c=cands;
+if(c.file){$('cands').innerHTML='<div class="card"><h3>'+t.pickfile+'</h3>'+c.recs.map(function(r,i){return '<div class="cand"><div><b>'+esc(r.name)+'</b><div class="mono">'+esc(r.smi)+'</div></div><button class="sm" data-rec="'+i+'">'+t.use+'</button></div>'}).join('')+'</div>';return}
+var vis=c.l.filter(function(p){return !(c.iso&&/\[\d+[A-Za-z]/.test(p.SMILES||p.ConnectivitySMILES||''))}),hid=c.l.length-vis.length;
+$('cands').innerHTML='<div class="card"><h3>'+(c.f?t.pickf:t.pick)+'</h3><label class="note"><input type="checkbox" id="iso"'+(c.iso?' checked':'')+'> '+t.iso+(hid?' ('+hid+')':'')+'</label>'+vis.map(function(p){return '<div class="cand"><div><b>'+esc(p.Title)+'</b> <span class="mono">'+sub(esc(p.MolecularFormula))+' · '+esc(p.MolecularWeight)+' g/mol · CID '+p.CID+'</span><div class="mono">'+esc(p.SMILES||p.ConnectivitySMILES||'')+'</div></div><button class="sm" data-cid="'+p.CID+'">'+t.use+'</button></div>'}).join('')+'<div class="bar"><span>'+t.shown.replace('{a}',c.n).replace('{b}',c.ids.length)+'</span>'+(c.n<c.ids.length?'<button class="sm" id="more">'+t.more+'</button>':'')+'</div></div>'}
+function openRec(r){setCur({cid:null,title:r.name,pc:{},smiles:r.smi,src:'file',sdf:r.rec})}
+async function readFile(f){try{await ready}catch(e){return say(L[lang].rdfail,1)}
+var txt=await f.text(),out=[];txt.split('$$$$').map(function(x,i){return i?x.replace(/^\r?\n/,''):x}).filter(function(x){return x.trim().length>10}).forEach(function(r,i){var m=RD.get_mol(r);if(!m)return;var smi=m.get_smiles();m.delete();out.push({name:(r.split('\n')[0]||'').trim()||f.name.replace(/\.\w+$/,'')+' #'+(i+1),smi:smi,rec:r})});
+$('cands').innerHTML='';$('res').innerHTML='';if(!out.length)return say(L[lang].badfile,1);say('');if(out.length===1)return openRec(out[0]);cands={file:1,recs:out};drawCands()}
 function setCur(o){if(cur&&cur.mol)cur.mol.delete();cur=o;cur.time=new Date().toISOString();hlg=null;cands=null;$('cands').innerHTML='';analyse();render();load3d()}
 function analyse(){var s=cur.smiles,m=s&&RD.get_mol(s);if(!m){cur.bad=1;return}cur.mol=m;
 var mb=m.get_molblock().split('\n'),n=parseInt(mb[3].substr(0,3)),sy=[],ch=0;for(var i=0;i<n;i++)sy.push(mb[4+i].substr(31,3).trim());
@@ -124,26 +133,30 @@ function render(){var t=L[lang],c=cur;if(!c)return;if(c.bad){$('res').innerHTML=
 var d=c.d||{},pc=c.pc||{},o=c.cls==='org',lg=d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,
 R=[['mw',d.amw,2,pc.MolecularWeight,2,0],['em',d.exactmw,4,pc.ExactMass,4,0],['logp',lg,2,pc.XLogP,1,1],['tpsa',d.tpsa,2,pc.TPSA,2,1],['hbd',d.NumHBD!=null?d.NumHBD:d.lipinskiHBD,0,pc.HBondDonorCount,0,1],['hba',d.NumHBA!=null?d.NumHBA:d.lipinskiHBA,0,pc.HBondAcceptorCount,0,1],['rot',d.NumRotatableBonds,0,pc.RotatableBondCount,0,1],['rings',d.NumRings,0,null,0,1],['heavy',d.NumHeavyAtoms,0,pc.HeavyAtomCount,0,0],['charge',c.charge,0,pc.Charge,0,0],['fsp3',d.FractionCSP3,2,null,0,1]];
 var h='<div class="head"><h2>'+esc(c.title)+'</h2><span class="formula mono">'+sub(esc(pc.MolecularFormula))+'</span><span class="badge" title="'+t.cls+'">'+t.c[c.cls]+'</span></div><p class="mono">SMILES: '+esc(c.smiles)+(c.cid?' · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid+'" target="_blank" rel="noopener">PubChem CID '+c.cid+'</a>':'')+'</p>';
-if(!c.cid)h+='<div class="warn">'+t.nopc+'</div>';
+if(!c.cid)h+='<div class="warn">'+(c.src==='file'?t.fromfile:t.nopc)+'</div>';
 if(c.cls==='ionic')h+='<div class="warn">'+t.ionicN+'</div>';if(c.cls==='metal')h+='<div class="warn">'+t.metalN+'</div>';
 h+='<div class="two"><div class="card"><h3>'+t.p2d+'</h3><div class="v" id="v2">'+svg2d()+'</div><div class="bar"><button class="sm" id="dl">'+t.svg+'</button></div></div>';
-h+='<div class="card"><h3>'+t.p3d+'</h3><div class="v" id="v3">'+(c.cls==='ionic'||c.cls==='metal'?'—':'…')+'</div><div class="bar">'+['bs','st','ln'].map(function(k){return '<button class="chip" data-m="'+k+'" aria-pressed="'+(m3===k)+'">'+t[k]+'</button>'}).join('')+'</div><p class="note">'+t.comp+'</p></div></div>';
+h+='<div class="card"><h3>'+t.p3d+'</h3><div class="v" id="v3">'+(c.cls==='ionic'||c.cls==='metal'?'—':'…')+'</div>'+(c.cls==='ionic'||c.cls==='metal'?'':'<div class="bar">'+['bs','st','ln'].map(function(k){return '<button class="chip" data-m="'+k+'" aria-pressed="'+(m3===k)+'">'+t[k]+'</button>'}).join('')+'</div><p class="note">'+(c.src==='file'?t.compf:t.comp)+'</p>')+'</div></div>';
 h+='<div class="card"><h3>'+t.props+'</h3><table><tr><th>'+t.prop+'</th><th>'+t.loc+' '+(RD?RD.version():'')+'</th><th>'+t.db+'</th></tr>'+R.filter(function(r){return o||!r[5]}).map(function(r){return '<tr><td>'+t.rows[r[0]]+'</td><td>'+fmt(r[1],r[2])+'</td><td>'+(c.cid?fmt(r[3],r[4]):'—')+'</td></tr>'}).join('')+'</table><p class="note">'+t.note+'</p></div>';
 h+='<div class="card"><h3>'+t.groups+'</h3>'+(o?(c.g.length?'<div class="bar">'+c.g.map(function(x){return '<button class="chip" data-g="'+x.k+'" aria-pressed="'+(hlg===x.k)+'">'+t.g[x.k]+' ×'+x.c+'</button>'}).join('')+'</div><p class="note">'+t.click+'</p>':'<p class="note">'+t.none+'</p>'):'<p class="note">'+(c.cls==='inorg'?t.inorgN:'—')+'</p>')+'</div>';
 h+='<div class="card"><h3>'+t.src+'</h3><p class="note">'+(c.cid?'PubChem PUG REST, CID '+c.cid+'. ':'')+'RDKit '+(RD?RD.version():'')+' (WebAssembly, local). 3Dmol.js 2.0.1. '+t.got+': '+c.time+'</p></div>';
 $('res').innerHTML=h;$('dl').onclick=function(){var b=new Blob([svg2d()],{type:'image/svg+xml'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(c.title||'molecule')+'.svg';a.click()};if(c.sdf)show3d()}
 async function load3d(){var c=cur;if(!c||!c.cid||c.cls==='ionic'||c.cls==='metal')return;
 try{var r=await fetch(PUG+'/compound/cid/'+c.cid+'/record/SDF?record_type=3d');if(!r.ok)throw 0;c.sdf=await r.text();if(cur===c)show3d()}catch(e){if(cur===c&&$('v3'))$('v3').textContent=L[lang].no3d}}
-function show3d(){var el=$('v3');if(!el||!cur.sdf||typeof $3Dmol==='undefined')return;el.innerHTML='';v3=$3Dmol.createViewer(el,{backgroundColor:'white'});v3.addModel(cur.sdf,'sdf');sty();v3.zoomTo();v3.render()}
+function show3d(){var el=$('v3');if(!el||!cur.sdf||typeof $3Dmol==='undefined'||cur.cls==='ionic'||cur.cls==='metal')return;el.innerHTML='';v3=$3Dmol.createViewer(el,{backgroundColor:'white'});v3.addModel(cur.sdf,'sdf');sty();v3.zoomTo();v3.render()}
 function sty(){if(!v3)return;var s={bs:{stick:{radius:.14},sphere:{scale:.26}},st:{stick:{radius:.18}},ln:{line:{}}}[m3];v3.setStyle({},s);v3.render()}
-function lbl(){var t=L[lang];$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;
+function lbl(){var t=L[lang];$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;$('fbt').textContent=t.file;
 var ty=$('ty'),v=ty.value||'auto';ty.innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');ty.value=v;
 document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
 document.addEventListener('click',function(e){var b;
 if((b=e.target.closest('[data-cid]'))){say(L[lang].load);loadCid(+b.dataset.cid).then(function(){say('')}).catch(function(x){say(L[lang].nonet+x.message,1)})}
+else if((b=e.target.closest('[data-rec]'))){openRec(cands.recs[+b.dataset.rec])}
+else if(e.target.id==='more'){moreCands().catch(function(x){say(L[lang].nonet+x.message,1)})}
 else if((b=e.target.closest('[data-g]'))){hlg=hlg===b.dataset.g?null:b.dataset.g;render()}
 else if((b=e.target.closest('[data-m]'))){m3=b.dataset.m;document.querySelectorAll('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.m===m3)});sty()}
 else if((b=e.target.closest('[data-l]'))){lang=b.dataset.l;try{localStorage.setItem('ml-lang',lang)}catch(x){}lbl();drawCands();render();if(cur&&cur.sdf)show3d()}});
+document.addEventListener('change',function(e){if(e.target.id==='iso'){cands.iso=e.target.checked;drawCands()}});
+$('fl').onchange=function(){var f=this.files[0];this.value='';if(f)readFile(f)};
 $('go').onclick=function(){run($('q').value,$('ty').value)};$('q').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
 lbl();var P=new URLSearchParams(location.search);if(P.get('q')){$('q').value=P.get('q');run(P.get('q'),'auto')}
 </script>
