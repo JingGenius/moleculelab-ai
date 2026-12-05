@@ -170,7 +170,9 @@ else if((b=e.target.closest('[data-l]'))){lang=b.dataset.l;try{localStorage.setI
 document.addEventListener('change',function(e){if(e.target.id==='iso'){cands.iso=e.target.checked;drawCands()}});
 $('fl').onchange=function(){var f=this.files[0];this.value='';if(f)readFile(f)};
 $('go').onclick=function(){run($('q').value,$('ty').value)};$('q').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
-lbl();var P=new URLSearchParams(location.search);if(P.get('q')){$('q').value=P.get('q');run(P.get('q'),'auto')}
+lbl();var P=new URLSearchParams(location.search),T0=P.get('t'),TOK=['auto','name','formula','smiles'].indexOf(T0)>-1;if(TOK)$('ty').value=T0;
+if(P.get('file')){try{var FF=JSON.parse(sessionStorage.getItem('ml-file')||'null');sessionStorage.removeItem('ml-file');if(FF)readFile({name:FF.name,text:function(){return Promise.resolve(FF.text)}})}catch(e){}}
+else if(P.get('q')){$('q').value=P.get('q');run(P.get('q'),TOK?T0:'auto')}
 </script>
 </body>
 </html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Property Prediction · MoleculeLab AI</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#0e1726;--mute:#5b6878;--line:#d3dce8;--acc:#2540ff;--acc2:#00a3b8;--accbg:rgba(37,64,255,.08);--warn:#8a5a00;--warnbg:#fff4dc;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1319;--panel:#161e28;--ink:#e8eef6;--mute:#93a1b2;--line:#2a3745;--acc:#7c93ff;--acc2:#3fd0e3;--accbg:rgba(124,147,255,.12);--warn:#f1c36b;--warnbg:#2e2412;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+header a{color:var(--mute);text-decoration:none;font:600 15px ui-monospace,Consolas,monospace}
+header span{flex:1;color:var(--acc);font-weight:600}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--mute);padding:5px 12px;font:inherit;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--panel)}
+main{max-width:1100px;margin:0 auto;padding:26px 22px 60px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1;min-width:230px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+.search select,.ctr select{padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.ctr select{padding:6px 8px;border-radius:8px}
+.fb{display:inline-flex;align-items:center;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
+.go,.sm{border:0;border-radius:10px;background:var(--acc);color:var(--panel);font:inherit;font-weight:600;cursor:pointer}
+.go{padding:0 26px;height:48px}.sm{padding:6px 14px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#msg{margin:14px 0;color:var(--mute)}#msg.err{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.head h2{margin:0;font-size:26px;font-weight:600}
+.mono{font:13px ui-monospace,Consolas,monospace;color:var(--mute);word-break:break-all}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:8px;font-size:14px;margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.pc{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.pc:hover{border-color:var(--acc)}.pc b{font-size:15px}.pc span{color:var(--mute);font-size:13.5px}
+.pc em{font-style:normal;color:var(--acc);font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 12px;border-radius:99px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}td:nth-child(2),td:nth-child(3){text-align:right}
+.ok{color:var(--acc2);font-weight:600}.no{color:var(--bad);font-weight:600}
+.ctr{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.lit ul{list-style:none;padding:0;margin:10px 0 0}.lit li{padding:10px 0;border-bottom:1px solid var(--line)}
+.lit li a{font-weight:600;color:var(--acc);text-decoration:none}.lit li a:hover{text-decoration:underline}
+.bar{display:flex;gap:8px;margin-top:10px}
+.cand{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+@media (max-width:760px){header{padding:12px 16px}main{padding:20px 14px 50px}}
+</style>
+</head>
+<body>
+<header><a href="index.html">← MoleculeLab AI</a><span id="ttl"></span><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<main>
+<div class="search"><input id="q" autocomplete="off"><select id="ty"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button class="go" id="go"></button></div>
+<div id="msg"></div><div id="out"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
+<script>
+var NCBI_EMAIL='';/* NCBI asks API users to identify themselves: put the site owner’s contact email here */
+var L={en:{ttl:'Property Prediction',ph:'Molecule or property, e.g. aspirin, H2SO4, lipophilicity',go:'Search',ty:['Auto','Name','Formula','SMILES'],file:'File',load:'Searching…',
+nf:'No matching compound found. Check the spelling or try another input type.',badsmi:'This structure could not be parsed.',badfile:'No readable structure found in this file. Supported formats: MOL and SDF.',nonet:'Could not complete the request. Details: ',rdfail:'The chemistry engine (RDKit) failed to load. Check your connection and reload.',
+pick:'Several records match. Choose one:',use:'Select',libT:'Property library',libS:'Click a property to read what it means and find related papers.',back:'Back',
+tdesc:'This page shows calculated values, database values and simple rule checks. Machine-learning prediction will be added in a later phase.',
+own:'This short explanation was written for this site as an introduction. Rely on the papers for details.',lit:'Related papers',scope0:'About this property',scope1:'About {m} and this property',jr:'Journal',all:'All of PubMed',rev:'Reviews only',free:'Free full text only',
+litLoad:'Searching PubMed…',litErr:'Could not fetch papers from PubMed: ',found:'{n} results, showing {a}–{b}',none:'No papers found. Try loosening the filters.',more:'Next 10',prev:'Previous 10',
+ncbi:'Paper data come from PubMed (NCBI, National Library of Medicine). This site only links to papers; it does not evaluate or summarize them. See',pol:'NCBI policies',
+rule:'Rule check (RDKit values)',pass:'within',out:'outside',limit:'Screening aids only. They do not prove efficacy or safety, and many drugs break them.',nonorg:'Property values are not shown for this kind of compound (ionic, inorganic or metal-containing).',
+fromfile:'Loaded from your file: only local RDKit values are shown.',multi:'The file has {n} structures; the first one is used.',noval:'No calculated value on this site yet.',viol:'outside Lipinski limits: ',all2:'All properties'},
+zh:{ttl:'性质预测',ph:'分子或性质，例如 aspirin、H2SO4、亲水性',go:'搜索',ty:['自动','名称','分子式','SMILES'],file:'文件',load:'正在查询…',
+nf:'没有找到匹配的化合物。请检查拼写，或换一种输入类型。',badsmi:'这个结构无法解析。',badfile:'这个文件里没有可读取的结构。支持格式：MOL 和 SDF。',nonet:'请求未能完成。详情：',rdfail:'化学计算引擎（RDKit）加载失败。请检查网络后刷新。',
+pick:'有多条记录匹配，请选择一条：',use:'选择',libT:'性质词条',libS:'点击一个性质，查看它的含义和相关文献。',back:'返回',
+tdesc:'本页显示计算值、数据库值和简单的规则检查。机器学习预测将在后续阶段加入。',
+own:'这段简短说明由本站编写，仅作入门介绍，细节请以文献为准。',lit:'相关文献',scope0:'关于这个性质',scope1:'关于 {m} 与这个性质',jr:'期刊',all:'PubMed 全部',rev:'仅综述',free:'仅免费全文',
+litLoad:'正在检索 PubMed…',litErr:'无法从 PubMed 获取文献：',found:'共 {n} 条结果，显示第 {a}–{b} 条',none:'没有找到文献。可以放宽筛选条件再试。',more:'下一页（10 条）',prev:'上一页（10 条）',
+ncbi:'文献数据来自 PubMed（美国国家医学图书馆 NCBI）。本站只提供论文链接，不评价也不概括论文结论。请参阅',pol:'NCBI 使用政策',
+rule:'规则检查（RDKit 数值）',pass:'范围内',out:'超出',limit:'仅为筛选辅助，不能证明药效或安全性，不少药物也不满足这些规则。',nonorg:'这类化合物（离子、无机或含金属）不显示性质数值。',
+fromfile:'来自你上传的文件：只显示本地 RDKit 数值。',multi:'文件含 {n} 个结构，这里使用第 1 个。',noval:'本站暂无计算值。',viol:'超出 Lipinski 范围的项数：',all2:'全部性质词条'}};
+var PR=[
+{id:'lip',k:['lipophil','hydrophil','hydrophob','logp','logd','partition coefficient','亲水','疏水','亲脂','脂溶','分配系数'],q:'lipophilicity AND (logP OR "partition coefficient")',
+n:['Lipophilicity / hydrophilicity (LogP)','亲脂性 / 亲水性（LogP）'],one:['How much a molecule prefers oily environments over water.','分子更倾向溶于油脂类环境还是水的程度。'],
+more:['Usually expressed as LogP, the logarithm of the octanol–water partition coefficient. A higher LogP means more lipophilic (less hydrophilic). Very high values are often linked to poor solubility, very low values to poor membrane permeability. LogP describes the neutral form; LogD also accounts for ionisation at a given pH.','通常用 LogP 表示，即辛醇–水分配系数的对数。LogP 越高，分子越亲脂（越不亲水）。数值过高常与水溶性差有关，过低常与穿过细胞膜困难有关。LogP 描述的是中性形态；LogD 还考虑了特定 pH 下的电离。']},
+{id:'sol',k:['solubil','溶解度','水溶'],q:'"aqueous solubility" AND "drug discovery"',n:['Aqueous solubility','水溶性（溶解度）'],one:['How much of a compound dissolves in water.','化合物在水中能溶解多少。'],
+more:['Aqueous solubility affects absorption and formulation. It depends on lipophilicity, crystal packing, ionisation and temperature, so a single number rarely predicts it well. This site does not calculate solubility yet; look to experimental values and the literature.','水溶性影响吸收和制剂。它取决于亲脂性、晶体堆积、电离和温度，很难靠单一数值预测。本站目前不计算溶解度，请参考实验数据和文献。']},
+{id:'pol',k:['tpsa','polar surface','polarity','极性'],q:'"polar surface area" AND (permeability OR absorption)',n:['Polarity (TPSA)','极性（拓扑极性表面积 TPSA）'],one:['The surface area contributed by polar atoms, mainly N and O with their hydrogens.','由极性原子（主要是 N、O 及其氢）贡献的表面积。'],
+more:['Topological polar surface area is summed from fragment contributions and needs no 3D structure. A higher TPSA usually means harder passive membrane crossing. Commonly cited rough guides are about 140 Å² or less for oral absorption and lower for brain penetration. These are rules of thumb.','拓扑极性表面积由片段贡献加和得到，不需要三维结构。TPSA 越大，被动穿膜通常越困难。常被引用的经验范围是口服吸收约 140 Å² 以下，穿过血脑屏障要求更低。这只是经验法则。']},
+{id:'mw',k:['molecular weight','molar mass','分子量','摩尔质量'],q:'"molecular weight" AND ("oral bioavailability" OR "drug-likeness")',n:['Molecular weight','分子量'],one:['The mass of one mole of the compound (g/mol).','一摩尔该化合物的质量（g/mol）。'],
+more:['Molecular weight is a basic size descriptor. In oral drug-likeness rules, values above about 500 g/mol are flagged as less favourable for absorption, but many successful drugs exceed it.','分子量是最基本的大小描述符。口服类药性规则里，超过约 500 g/mol 会被标记为不利于吸收，但不少成功的药物也超过这个值。']},
+{id:'hb',k:['hydrogen bond','h-bond','hbd','hba','氢键'],q:'("hydrogen bond donor" OR "hydrogen bond acceptor") AND permeability',n:['Hydrogen-bond donors / acceptors','氢键供体 / 受体'],one:['How many hydrogen bonds a molecule can offer (donors) or accept (acceptors).','分子能提供（供体）或接受（受体）多少个氢键。'],
+more:['Donors are typically O–H and N–H groups; acceptors are mainly N and O atoms. More hydrogen-bonding capacity usually raises interaction with water and lowers passive permeability. Counting rules differ between tools, so RDKit and PubChem can give different numbers.','供体通常是 O–H、N–H；受体主要是 N、O 原子。氢键能力越强，通常与水作用越强、被动穿膜越难。不同工具的计数规则不同，RDKit 和 PubChem 的结果可能不一样。']},
+{id:'rot',k:['rotatable','flexib','可旋转','柔性'],q:'"rotatable bonds" AND "oral bioavailability"',n:['Flexibility (rotatable bonds)','柔性（可旋转键）'],one:['The number of single bonds that can rotate freely.','可以自由旋转的单键数量。'],
+more:['More rotatable bonds mean more possible shapes. In the Veber guideline, 10 or fewer rotatable bonds (with TPSA of 140 Å² or less) is associated with better oral bioavailability. It is a trend, not a law, and definitions vary slightly between tools.','可旋转键越多，分子可能的形状越多。Veber 规则里，可旋转键不超过 10 个（并且 TPSA 不超过 140 Å²）与较好的口服生物利用度相关。这是趋势而不是定律，不同工具的定义略有差异。']},
+{id:'sat',k:['fsp3','sp3','saturation','饱和度'],q:'(Fsp3 OR "fraction of sp3") AND drug',n:['Saturation (Fsp3)','饱和度（Fsp3）'],one:['The share of carbon atoms that are sp3, meaning saturated and not flat.','sp3 碳原子（饱和、非平面）占全部碳原子的比例。'],
+more:['Fsp3 is the number of sp3 carbons divided by the total number of carbons. Higher values mean a more three-dimensional, less flat molecule. The literature discusses links to solubility and clinical success, but those links are correlations, not proof of cause.','Fsp3 等于 sp3 碳数除以碳总数。数值越高，分子越立体、越不平。文献讨论过它与溶解度和临床成功率的关系，但这些关系是相关性，不能证明因果。']},
+{id:'rule',k:['lipinski','veber','rule of five','drug-like','druglike','类药','五规则'],q:'("rule of five" OR "drug-likeness")',n:['Drug-likeness rules (Lipinski, Veber)','类药性规则（Lipinski、Veber）'],one:['Simple rules that check whether a molecule resembles orally active drugs.','用来判断分子是否像口服药物的简单规则。'],
+more:['Lipinski’s rule of five flags molecular weight above 500, LogP above 5, more than 5 hydrogen-bond donors, or more than 10 acceptors. Veber’s guideline looks at rotatable bonds (10 or fewer) and TPSA (140 Å² or less). These are screening aids, not proof of efficacy or safety, and many drugs break them.','Lipinski 五规则会标记：分子量大于 500、LogP 大于 5、氢键供体多于 5 个、受体多于 10 个。Veber 规则看可旋转键（不超过 10）和 TPSA（不超过 140 Å²）。它们只是筛选辅助，不能证明药效或安全性，不少药物也不满足这些规则。']}];
+var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',TOOL='tool=moleculelab-ai'+(NCBI_EMAIL?'&email='+encodeURIComponent(NCBI_EMAIL):''),
+PF='Title,MolecularFormula,MolecularWeight,ExactMass,SMILES,ConnectivitySMILES,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount,Charge',
+RD=null,cur=null,cands=null,view='home',pid=null,lang='en',LT={scope:0,j:'',rev:0,free:0,off:0,res:null,err:null,busy:0},JN=['','JAMA','N Engl J Med','Lancet','BMJ','Nature','Science','J Med Chem'];
+var $=function(i){return document.getElementById(i)},E=encodeURIComponent,MET=/^(Li|Na|K|Rb|Cs|Be|Mg|Ca|Sr|Ba|Al|Ga|Sn|Pb|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Zr|Mo|Ru|Rh|Pd|Ag|Cd|Pt|Au|Hg)$/;
+var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
+try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
+function J(u,o){return fetch(u,o).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
+function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sub(f){return (f||'').replace(/\d+/g,'<sub>$&</sub>')}
+function fm(v,n){return v==null||v===''||isNaN(v)?'—':(+v).toFixed(n)}
+function ix(){return lang==='zh'?1:0}
+function hill(f){var c={};(function add(s,m){var r=/([A-Z][a-z]?)(\d*)|\(([^()]*)\)(\d*)/g,x;while((x=r.exec(s)))x[1]?c[x[1]]=(c[x[1]]||0)+(+x[2]||1)*m:add(x[3],m*(+x[4]||1))})(f,1);
+var k=Object.keys(c).sort();if(c.C)k=['C'].concat(c.H?['H']:[],k.filter(function(e){return e!=='C'&&e!=='H'}));return k.map(function(e){return e+(c[e]>1?c[e]:'')}).join('')}
+function detect(q,t){if(t!=='auto')return t;if(/[=#()\[\]\/\\@%]/.test(q)&&!/\s/.test(q))return 'smiles';if(/^[A-Z][a-z]?\d*([A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*)*$/.test(q)&&/\d/.test(q))return 'formula';return 'name'}
+function matchProp(q){var n=q.toLowerCase().trim();for(var i=0;i<PR.length;i++)if(PR[i].k.some(function(k){return n.indexOf(k)>-1}))return PR[i];return null}
+function term(p){var b='('+p.q+')';if(LT.scope===1&&cur&&cur.cid)b='"'+String(cur.title).replace(/"/g,'')+'"[Title/Abstract] AND '+b;if(LT.j)b+=' AND "'+LT.j+'"[Journal]';if(LT.rev)b+=' AND review[pt]';if(LT.free)b+=' AND free full text[sb]';return b}
+/* ---- molecule lookup ---- */
+async function go(q,ty){q=q.trim();if(!q)return;cands=null;var p=ty==='auto'&&matchProp(q);if(p){say('');openEntry(p.id);return}
+say(L[lang].load);try{await ready}catch(e){return say(L[lang].rdfail,1)}
+try{var k=detect(q,ty);
+if(k==='smiles'){if(await bySmiles(q))return say('');if(ty!=='auto')return say(L[lang].badsmi,1);k='name'}
+if(k==='formula'){var j=await J(PUG+'/compound/fastformula/'+E(hill(q))+'/cids/JSON?MaxRecords=12');if(j.Waiting)return say(L[lang].nonet+'PubChem is still processing, please retry.',1);var ids=j.IdentifierList.CID;if(ids.length===1)await loadCid(ids[0]);else await showCands(ids);return say('')}
+var j2=await J(PUG+'/compound/name/'+E(q)+'/cids/JSON'),i2=j2.IdentifierList.CID;if(i2.length===1)await loadCid(i2[0]);else await showCands(i2.slice(0,12));say('')
+}catch(e){if(e.st===404){if(ty==='auto'&&RD.get_mol(q)){await bySmiles(q);return say('')}return say(L[lang].nf,1)}say(L[lang].nonet+e.message,1)}}
+async function bySmiles(q){var m=RD.get_mol(q);if(!m)return false;var smi=m.get_smiles();m.delete();var cid=null;
+try{var j=await J(PUG+'/compound/smiles/cids/JSON',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'smiles='+E(q)});cid=j.IdentifierList.CID[0]||null}catch(e){}
+if(cid)await loadCid(cid);else setMol({cid:null,title:q,pc:{},smiles:smi});return true}
+async function loadCid(cid){var j;try{j=await J(PUG+'/compound/cid/'+cid+'/property/'+PF+'/JSON')}catch(e){j=await J(PUG+'/compound/cid/'+cid+'/property/Title,MolecularFormula,MolecularWeight,SMILES/JSON')}
+var p=j.PropertyTable.Properties[0];setMol({cid:cid,title:p.Title,pc:p,smiles:p.SMILES||p.ConnectivitySMILES||p.CanonicalSMILES||p.IsomericSMILES})}
+async function showCands(ids){var j=await J(PUG+'/compound/cid/'+ids.join(',')+'/property/Title,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES/JSON');cands=j.PropertyTable.Properties;render()}
+async function readFile(f){try{await ready}catch(e){return say(L[lang].rdfail,1)}
+var txt=await f.text(),rs=txt.split('$$$$').map(function(x,i){return i?x.replace(/^\r?\n/,''):x}).filter(function(x){return x.trim().length>10}),k=null,smi;
+for(var i=0;i<rs.length&&!k;i++){var m=RD.get_mol(rs[i]);if(m){smi=m.get_smiles();m.delete();k=rs[i]}}
+if(!k)return say(L[lang].badfile,1);say('');setMol({cid:null,title:(k.split('\n')[0]||'').trim()||f.name.replace(/\.\w+$/,''),pc:{},smiles:smi,src:'file',n:rs.length})}
+function setMol(o){var m=o.smiles&&RD.get_mol(o.smiles);if(!m)o.bad=1;else{var mb=m.get_molblock().split('\n'),n=parseInt(mb[3].substr(0,3)),sy=[];for(var i=0;i<n;i++)sy.push(mb[4+i].substr(31,3).trim());
+o.org=!(o.smiles.indexOf('.')>-1||sy.indexOf('C')<0||sy.some(function(x){return MET.test(x)}));try{o.d=JSON.parse(m.get_descriptors())}catch(e){o.d={}}console.info('RDKit descriptors',o.d);m.delete()}
+cur=o;cands=null;view='mol';pid=null;say('');render()}
+/* ---- values and rules ---- */
+function V(){var d=cur.d||{},pc=cur.pc||{};return{lp:[d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,pc.XLogP],ts:[d.tpsa,pc.TPSA],mw:[d.amw,pc.MolecularWeight],hd:[d.NumHBD,pc.HBondDonorCount],ha:[d.NumHBA,pc.HBondAcceptorCount],rb:[d.NumRotatableBonds,pc.RotatableBondCount],fs:[d.FractionCSP3]}}
+function RL(){var d=cur.d||{},v=V();function r(l,x,mx,n){return {l:l,v:x,n:n,ok:x==null?null:x<=mx}}
+var hd=d.lipinskiHBD!=null?d.lipinskiHBD:d.NumHBD,ha=d.lipinskiHBA!=null?d.lipinskiHBA:d.NumHBA;
+return{lip:[r('MW ≤ 500',d.amw,500,2),r('LogP ≤ 5',v.lp[0],5,2),r('HBD ≤ 5',hd,5,0),r('HBA ≤ 10',ha,10,0)],veb:[r('RotB ≤ 10',d.NumRotatableBonds,10,0),r('TPSA ≤ 140 Å²',d.tpsa,140,2)]}}
+function pv(id){var v=V(),t=L[lang];switch(id){
+case 'lip':return 'LogP '+fm(v.lp[0],2)+' (RDKit Crippen) · '+fm(v.lp[1],1)+' (PubChem XLogP3)';
+case 'pol':return 'TPSA '+fm(v.ts[0],2)+' Å² · PubChem '+fm(v.ts[1],2);
+case 'mw':return fm(v.mw[0],2)+' g/mol · PubChem '+fm(v.mw[1],2);
+case 'hb':return 'HBD '+fm(v.hd[0],0)+' / HBA '+fm(v.ha[0],0)+' · PubChem '+fm(v.hd[1],0)+' / '+fm(v.ha[1],0);
+case 'rot':return fm(v.rb[0],0)+' · PubChem '+fm(v.rb[1],0);
+case 'sat':return 'Fsp3 '+fm(v.fs[0],2);
+case 'rule':return t.viol+RL().lip.filter(function(r){return r.ok===false}).length;
+default:return t.noval}}
+function ruleCard(){var t=L[lang],x=RL();function ls(a){return a.map(function(r){return '<tr><td>'+r.l+'</td><td>'+fm(r.v,r.n)+'</td><td class="'+(r.ok===null?'':r.ok?'ok':'no')+'">'+(r.ok===null?'—':r.ok?t.pass:t.out)+'</td></tr>'}).join('')}
+return '<div class="card"><h3>'+t.rule+'</h3><table><tr><th>Lipinski</th><th></th><th></th></tr>'+ls(x.lip)+'<tr><th>Veber</th><th></th><th></th></tr>'+ls(x.veb)+'</table><p class="note">'+t.limit+'</p></div>'}
+/* ---- views ---- */
+function libHTML(){var t=L[lang],i=ix();return (cur?'<p><button class="chip" data-back="1">← '+esc(cur.title)+'</button></p>':'')+'<p class="note">'+t.tdesc+'</p><h3>'+t.libT+'</h3><p class="note">'+t.libS+'</p><div class="grid3">'+PR.map(function(p){return '<button class="pc" data-p="'+p.id+'"><b>'+p.n[i]+'</b><span>'+p.one[i]+'</span></button>'}).join('')+'</div>'}
+function molHTML(){var t=L[lang],i=ix(),c=cur,h='<div class="head"><h2>'+esc(c.title)+'</h2><span class="mono">'+sub(esc((c.pc||{}).MolecularFormula))+'</span></div><p class="mono">SMILES: '+esc(c.smiles)+(c.cid?' · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid+'" target="_blank" rel="noopener">PubChem CID '+c.cid+'</a>':'')+'</p><p><button class="chip" data-lib="1">'+t.all2+'</button></p>';
+if(c.bad)return h+'<div class="warn">'+t.badsmi+'</div>';
+if(c.src==='file')h+='<div class="warn">'+t.fromfile+(c.n>1?' '+t.multi.replace('{n}',c.n):'')+'</div>';
+if(!c.org)return h+'<div class="warn">'+t.nonorg+'</div>';
+return h+'<p class="note">'+t.tdesc+'</p><div class="grid3">'+PR.map(function(p){return '<button class="pc" data-p="'+p.id+'"><b>'+p.n[i]+'</b><em>'+pv(p.id)+'</em><span>'+p.one[i]+'</span></button>'}).join('')+'</div>'+ruleCard()}
+function entryHTML(){var t=L[lang],i=ix(),p=PR.filter(function(x){return x.id===pid})[0];
+var h='<p><button class="chip" data-back="1">← '+t.back+'</button></p><div class="card"><h2 style="margin:0 0 6px">'+p.n[i]+'</h2><p>'+p.one[i]+'</p><p>'+p.more[i]+'</p><p class="note">'+t.own+'</p>';
+if(cur&&cur.org)h+='<p class="mono">'+esc(cur.title)+' — '+pv(p.id)+'</p>';h+='</div>';
+if(p.id==='rule'&&cur&&cur.org)h+=ruleCard();
+return h+'<div class="card lit"><h3>'+t.lit+'</h3><div id="lit"></div></div>'}
+function candsHTML(){var t=L[lang];return '<div class="card"><h3>'+t.pick+'</h3>'+cands.map(function(p){return '<div class="cand"><div><b>'+esc(p.Title)+'</b> <span class="mono">'+sub(esc(p.MolecularFormula))+' · '+esc(p.MolecularWeight)+' g/mol · CID '+p.CID+'</span><div class="mono">'+esc(p.SMILES||p.ConnectivitySMILES||'')+'</div></div><button class="sm" data-cid="'+p.CID+'">'+t.use+'</button></div>'}).join('')+'</div>'}
+function render(){var o=$('out');if(cands){o.innerHTML=candsHTML();return}o.innerHTML=view==='entry'?entryHTML():(view==='mol'&&cur?molHTML():libHTML());if(view==='entry')drawLit()}
+function openEntry(id){pid=id;view='entry';LT.res=null;LT.off=0;LT.err=null;if(!(cur&&cur.cid))LT.scope=0;cands=null;render();litSearch()}
+/* ---- literature (PubMed) ---- */
+function litHTML(){var t=L[lang],can=cur&&cur.cid,h='<div class="ctr"><label><input type="radio" name="ls" value="0"'+(LT.scope===0?' checked':'')+'> '+t.scope0+'</label>';
+if(can)h+='<label><input type="radio" name="ls" value="1"'+(LT.scope===1?' checked':'')+'> '+t.scope1.replace('{m}',esc(cur.title))+'</label>';
+h+='</div><div class="ctr" style="margin-top:8px">'+t.jr+': <select id="lj">'+JN.map(function(j){return '<option value="'+esc(j)+'"'+(LT.j===j?' selected':'')+'>'+(j||t.all)+'</option>'}).join('')+'</select><label><input type="checkbox" id="lr"'+(LT.rev?' checked':'')+'> '+t.rev+'</label><label><input type="checkbox" id="lf"'+(LT.free?' checked':'')+'> '+t.free+'</label></div>';
+if(LT.busy)h+='<p class="note">'+t.litLoad+'</p>';
+else if(LT.err)h+='<p class="note" style="color:var(--bad)">'+t.litErr+esc(LT.err)+'</p>';
+else if(LT.res){var r=LT.res;if(!r.items.length)h+='<p class="note">'+t.none+'</p>';else{
+h+='<p class="note">'+t.found.replace('{n}',r.count).replace('{a}',LT.off+1).replace('{b}',LT.off+r.items.length)+'</p><ul>'+r.items.map(function(x){var au=(x.authors||[]).slice(0,3).map(function(a){return a.name}).join(', ')+((x.authors||[]).length>3?' et al.':''),doi=(x.articleids||[]).filter(function(a){return a.idtype==='doi'})[0];
+return '<li><a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(x.uid)+'/" target="_blank" rel="noopener">'+esc(x.title)+'</a><div class="note">'+esc(au)+' · '+esc(x.source)+' · '+esc((x.pubdate||'').slice(0,4))+(doi?' · <a href="https://doi.org/'+esc(doi.value)+'" target="_blank" rel="noopener">DOI</a>':'')+'</div></li>'}).join('')+'</ul><div class="bar">'+(LT.off>0?'<button class="sm" id="lprev">'+t.prev+'</button>':'')+(LT.off+r.items.length<r.count?'<button class="sm" id="lmore">'+t.more+'</button>':'')+'</div>'}}
+return h+'<p class="note">'+t.ncbi+' <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank" rel="noopener">'+t.pol+'</a>.</p>'}
+function drawLit(){var el=$('lit');if(el)el.innerHTML=litHTML()}
+async function litSearch(){var p=PR.filter(function(x){return x.id===pid})[0];if(!p)return;LT.busy=1;LT.err=null;drawLit();
+try{var s=await J(EU+'esearch.fcgi?db=pubmed&retmode=json&retmax=10&retstart='+LT.off+'&sort=relevance&term='+E(term(p))+'&'+TOOL),r=s.esearchresult||{},ids=r.idlist||[],items=[];
+if(r.ERROR)throw new Error(r.ERROR);
+if(ids.length){var u=await J(EU+'esummary.fcgi?db=pubmed&retmode=json&id='+ids.join(',')+'&'+TOOL);items=ids.map(function(id){return u.result&&u.result[id]?Object.assign({uid:id},u.result[id]):null}).filter(Boolean)}
+LT.res={count:+r.count||0,items:items}}catch(e){LT.err=e.message;LT.res=null}LT.busy=0;if(view==='entry'&&pid===p.id)drawLit()}
+/* ---- page wiring ---- */
+function lbl(){var t=L[lang];$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;$('fbt').textContent=t.file;
+var ty=$('ty'),v=ty.value||'auto';ty.innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');ty.value=v;
+document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
+document.addEventListener('click',function(e){var b;
+if((b=e.target.closest('[data-p]')))openEntry(b.dataset.p);
+else if(e.target.closest('[data-back]')){view=cur?'mol':'home';render()}
+else if(e.target.closest('[data-lib]')){view='home';render()}
+else if((b=e.target.closest('[data-cid]'))){say(L[lang].load);loadCid(+b.dataset.cid).then(function(){say('')}).catch(function(x){say(L[lang].nonet+x.message,1)})}
+else if((b=e.target.closest('[data-l]'))){lang=b.dataset.l;try{localStorage.setItem('ml-lang',lang)}catch(x){}lbl();render()}
+else if(e.target.id==='lmore'){LT.off+=10;litSearch()}
+else if(e.target.id==='lprev'){LT.off=Math.max(0,LT.off-10);litSearch()}});
+document.addEventListener('change',function(e){var t=e.target;
+if(t.name==='ls'){LT.scope=+t.value}else if(t.id==='lj'){LT.j=t.value}else if(t.id==='lr'){LT.rev=t.checked?1:0}else if(t.id==='lf'){LT.free=t.checked?1:0}else return;LT.off=0;litSearch()});
+$('go').onclick=function(){go($('q').value,$('ty').value)};$('q').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+$('fl').onchange=function(){var f=this.files[0];this.value='';if(f)readFile(f)};
+lbl();var P=new URLSearchParams(location.search),T0=P.get('t'),TOK=['auto','name','formula','smiles'].indexOf(T0)>-1;if(TOK)$('ty').value=T0;
+if(P.get('file')){try{var FF=JSON.parse(sessionStorage.getItem('ml-file')||'null');sessionStorage.removeItem('ml-file');if(FF)readFile({name:FF.name,text:function(){return Promise.resolve(FF.text)}})}catch(e){}}
+else if(P.get('q')){$('q').value=P.get('q');go(P.get('q'),TOK?T0:'auto')}
+render();
+</script>
+</body>
+</html>
