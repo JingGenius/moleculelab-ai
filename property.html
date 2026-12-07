@@ -44,13 +44,18 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1p
 .lit li a{font-weight:600;color:var(--acc);text-decoration:none}.lit li a:hover{text-decoration:underline}
 .bar{display:flex;gap:8px;margin-top:10px}
 .cand{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+header nav{flex:1;display:flex;gap:4px;overflow-x:auto}header nav a,header nav i{padding:6px 12px;border-radius:6px;color:var(--mute);white-space:nowrap;font:500 14px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;font-style:normal}header nav a:hover{color:var(--acc)}header nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}header nav i{opacity:.5}
+a.chip{text-decoration:none;display:inline-block}
+.ib{position:relative;flex:1;min-width:230px;display:flex}.ib input{width:100%;padding-right:38px}
+.x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--line);color:var(--mute);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;font-size:15px;padding:0}
+.ib input:placeholder-shown+.x{display:none}
 @media (max-width:760px){header{padding:12px 16px}main{padding:20px 14px 50px}}
 </style>
 </head>
 <body>
-<header><a href="index.html">← MoleculeLab AI</a><span id="ttl"></span><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<header><a href="index.html">← MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
 <main>
-<div class="search"><input id="q" autocomplete="off"><select id="ty"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button class="go" id="go"></button></div>
+<div class="search"><span class="ib"><input id="q" autocomplete="off"><button type="button" class="x" id="qx" aria-label="Clear">×</button></span><select id="ty"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button class="go" id="go"></button></div>
 <div id="msg"></div><div id="out"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
@@ -64,7 +69,7 @@ own:'This short explanation was written for this site as an introduction. Rely o
 litLoad:'Searching PubMed…',litErr:'Could not fetch papers from PubMed: ',found:'{n} results, showing {a}–{b}',none:'No papers found. Try loosening the filters.',more:'Next 10',prev:'Previous 10',
 ncbi:'Paper data come from PubMed (NCBI, National Library of Medicine). This site only links to papers; it does not evaluate or summarize them. See',pol:'NCBI policies',
 rule:'Rule check (RDKit values)',pass:'within',out:'outside',limit:'Screening aids only. They do not prove efficacy or safety, and many drugs break them.',nonorg:'Property values are not shown for this kind of compound (ionic, inorganic or metal-containing).',
-fromfile:'Loaded from your file: only local RDKit values are shown.',multi:'The file has {n} structures; the first one is used.',noval:'No calculated value on this site yet.',viol:'outside Lipinski limits: ',all2:'All properties'},
+fromfile:'Loaded from your file: only local RDKit values are shown.',multi:'The file has {n} structures; the first one is used.',noval:'No calculated value on this site yet.',viol:'outside Lipinski limits: ',all2:'All properties',toExp:'Molecular Explorer',toRxn:'Reactions'},
 zh:{ttl:'性质预测',ph:'分子或性质，例如 aspirin、H2SO4、亲水性',go:'搜索',ty:['自动','名称','分子式','SMILES'],file:'文件',load:'正在查询…',
 nf:'没有找到匹配的化合物。请检查拼写，或换一种输入类型。',badsmi:'这个结构无法解析。',badfile:'这个文件里没有可读取的结构。支持格式：MOL 和 SDF。',nonet:'请求未能完成。详情：',rdfail:'化学计算引擎（RDKit）加载失败。请检查网络后刷新。',
 pick:'有多条记录匹配，请选择一条：',use:'选择',libT:'性质词条',libS:'点击一个性质，查看它的含义和相关文献。',back:'返回',
@@ -73,7 +78,7 @@ own:'这段简短说明由本站编写，仅作入门介绍，细节请以文献
 litLoad:'正在检索 PubMed…',litErr:'无法从 PubMed 获取文献：',found:'共 {n} 条结果，显示第 {a}–{b} 条',none:'没有找到文献。可以放宽筛选条件再试。',more:'下一页（10 条）',prev:'上一页（10 条）',
 ncbi:'文献数据来自 PubMed（美国国家医学图书馆 NCBI）。本站只提供论文链接，不评价也不概括论文结论。请参阅',pol:'NCBI 使用政策',
 rule:'规则检查（RDKit 数值）',pass:'范围内',out:'超出',limit:'仅为筛选辅助，不能证明药效或安全性，不少药物也不满足这些规则。',nonorg:'这类化合物（离子、无机或含金属）不显示性质数值。',
-fromfile:'来自你上传的文件：只显示本地 RDKit 数值。',multi:'文件含 {n} 个结构，这里使用第 1 个。',noval:'本站暂无计算值。',viol:'超出 Lipinski 范围的项数：',all2:'全部性质词条'}};
+fromfile:'来自你上传的文件：只显示本地 RDKit 数值。',multi:'文件含 {n} 个结构，这里使用第 1 个。',noval:'本站暂无计算值。',viol:'超出 Lipinski 范围的项数：',all2:'全部性质词条',toExp:'分子探索',toRxn:'反应与逆合成'}};
 var PR=[
 {id:'lip',k:['lipophil','hydrophil','hydrophob','logp','logd','partition coefficient','亲水','疏水','亲脂','脂溶','分配系数'],q:'lipophilicity AND (logP OR "partition coefficient")',
 n:['Lipophilicity / hydrophilicity (LogP)','亲脂性 / 亲水性（LogP）'],one:['How much a molecule prefers oily environments over water.','分子更倾向溶于油脂类环境还是水的程度。'],
@@ -108,7 +113,7 @@ function hill(f){var c={};(function add(s,m){var r=/([A-Z][a-z]?)(\d*)|\(([^()]*
 var k=Object.keys(c).sort();if(c.C)k=['C'].concat(c.H?['H']:[],k.filter(function(e){return e!=='C'&&e!=='H'}));return k.map(function(e){return e+(c[e]>1?c[e]:'')}).join('')}
 function detect(q,t){if(t!=='auto')return t;if(/[=#()\[\]\/\\@%]/.test(q)&&!/\s/.test(q))return 'smiles';if(/^[A-Z][a-z]?\d*([A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*)*$/.test(q)&&/\d/.test(q))return 'formula';return 'name'}
 function matchProp(q){var n=q.toLowerCase().trim();for(var i=0;i<PR.length;i++)if(PR[i].k.some(function(k){return n.indexOf(k)>-1}))return PR[i];return null}
-function term(p){var b='('+p.q+')';if(LT.scope===1&&cur&&cur.cid)b='"'+String(cur.title).replace(/"/g,'')+'"[Title/Abstract] AND '+b;if(LT.j)b+=' AND "'+LT.j+'"[Journal]';if(LT.rev)b+=' AND review[pt]';if(LT.free)b+=' AND free full text[sb]';return b}
+function term(p){var b='('+p.q+') AND "journal article"[pt]';if(LT.scope===1&&cur&&cur.cid)b='"'+String(cur.title).replace(/"/g,'')+'"[Title/Abstract] AND '+b;if(LT.j)b+=' AND "'+LT.j+'"[Journal]';if(LT.rev)b+=' AND review[pt]';if(LT.free)b+=' AND free full text[sb]';return b}
 /* ---- molecule lookup ---- */
 async function go(q,ty){q=q.trim();if(!q)return;cands=null;var p=ty==='auto'&&matchProp(q);if(p){say('');openEntry(p.id);return}
 say(L[lang].load);try{await ready}catch(e){return say(L[lang].rdfail,1)}
@@ -148,7 +153,8 @@ function ruleCard(){var t=L[lang],x=RL();function ls(a){return a.map(function(r)
 return '<div class="card"><h3>'+t.rule+'</h3><table><tr><th>Lipinski</th><th></th><th></th></tr>'+ls(x.lip)+'<tr><th>Veber</th><th></th><th></th></tr>'+ls(x.veb)+'</table><p class="note">'+t.limit+'</p></div>'}
 /* ---- views ---- */
 function libHTML(){var t=L[lang],i=ix();return (cur?'<p><button class="chip" data-back="1">← '+esc(cur.title)+'</button></p>':'')+'<p class="note">'+t.tdesc+'</p><h3>'+t.libT+'</h3><p class="note">'+t.libS+'</p><div class="grid3">'+PR.map(function(p){return '<button class="pc" data-p="'+p.id+'"><b>'+p.n[i]+'</b><span>'+p.one[i]+'</span></button>'}).join('')+'</div>'}
-function molHTML(){var t=L[lang],i=ix(),c=cur,h='<div class="head"><h2>'+esc(c.title)+'</h2><span class="mono">'+sub(esc((c.pc||{}).MolecularFormula))+'</span></div><p class="mono">SMILES: '+esc(c.smiles)+(c.cid?' · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid+'" target="_blank" rel="noopener">PubChem CID '+c.cid+'</a>':'')+'</p><p><button class="chip" data-lib="1">'+t.all2+'</button></p>';
+function xl(p){return cur.cid?p+'?cid='+cur.cid:p+'?q='+encodeURIComponent(cur.smiles)+'&t=smiles'}
+function molHTML(){var t=L[lang],i=ix(),c=cur,h='<div class="head"><h2>'+esc(c.title)+'</h2><span class="mono">'+sub(esc((c.pc||{}).MolecularFormula))+'</span></div><p class="mono">SMILES: '+esc(c.smiles)+(c.cid?' · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid+'" target="_blank" rel="noopener">PubChem CID '+c.cid+'</a>':'')+'</p><p class="bar"><button class="chip" data-lib="1">'+t.all2+'</button><a class="chip" href="'+xl('explorer.html')+'">→ '+t.toExp+'</a><a class="chip" href="'+xl('reaction.html')+'">→ '+t.toRxn+'</a></p>';
 if(c.bad)return h+'<div class="warn">'+t.badsmi+'</div>';
 if(c.src==='file')h+='<div class="warn">'+t.fromfile+(c.n>1?' '+t.multi.replace('{n}',c.n):'')+'</div>';
 if(!c.org)return h+'<div class="warn">'+t.nonorg+'</div>';
@@ -169,7 +175,7 @@ if(LT.busy)h+='<p class="note">'+t.litLoad+'</p>';
 else if(LT.err)h+='<p class="note" style="color:var(--bad)">'+t.litErr+esc(LT.err)+'</p>';
 else if(LT.res){var r=LT.res;if(!r.items.length)h+='<p class="note">'+t.none+'</p>';else{
 h+='<p class="note">'+t.found.replace('{n}',r.count).replace('{a}',LT.off+1).replace('{b}',LT.off+r.items.length)+'</p><ul>'+r.items.map(function(x){var au=(x.authors||[]).slice(0,3).map(function(a){return a.name}).join(', ')+((x.authors||[]).length>3?' et al.':''),doi=(x.articleids||[]).filter(function(a){return a.idtype==='doi'})[0];
-return '<li><a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(x.uid)+'/" target="_blank" rel="noopener">'+esc(x.title)+'</a><div class="note">'+esc(au)+' · '+esc(x.source)+' · '+esc((x.pubdate||'').slice(0,4))+(doi?' · <a href="https://doi.org/'+esc(doi.value)+'" target="_blank" rel="noopener">DOI</a>':'')+'</div></li>'}).join('')+'</ul><div class="bar">'+(LT.off>0?'<button class="sm" id="lprev">'+t.prev+'</button>':'')+(LT.off+r.items.length<r.count?'<button class="sm" id="lmore">'+t.more+'</button>':'')+'</div>'}}
+return '<li><a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(x.uid)+'/" target="_blank" rel="noopener">'+esc(x.title)+'</a><div class="note">'+[esc(au),esc(x.source),esc((x.pubdate||'').slice(0,4))].filter(Boolean).join(' · ')+(doi?' · <a href="https://doi.org/'+esc(doi.value)+'" target="_blank" rel="noopener">DOI</a>':'')+'</div></li>'}).join('')+'</ul><div class="bar">'+(LT.off>0?'<button class="sm" id="lprev">'+t.prev+'</button>':'')+(LT.off+r.items.length<r.count?'<button class="sm" id="lmore">'+t.more+'</button>':'')+'</div>'}}
 return h+'<p class="note">'+t.ncbi+' <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank" rel="noopener">'+t.pol+'</a>.</p>'}
 function drawLit(){var el=$('lit');if(el)el.innerHTML=litHTML()}
 async function litSearch(){var p=PR.filter(function(x){return x.id===pid})[0];if(!p)return;LT.busy=1;LT.err=null;drawLit();
@@ -178,7 +184,9 @@ if(r.ERROR)throw new Error(r.ERROR);
 if(ids.length){var u=await J(EU+'esummary.fcgi?db=pubmed&retmode=json&id='+ids.join(',')+'&'+TOOL);items=ids.map(function(id){return u.result&&u.result[id]?Object.assign({uid:id},u.result[id]):null}).filter(Boolean)}
 LT.res={count:+r.count||0,items:items}}catch(e){LT.err=e.message;LT.res=null}LT.busy=0;if(view==='entry'&&pid===p.id)drawLit()}
 /* ---- page wiring ---- */
-function lbl(){var t=L[lang];$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;$('fbt').textContent=t.file;
+function navPaint(a){var z=lang==='zh',N=[['explorer.html','Molecular Explorer','分子探索'],['property.html','Property Prediction','性质预测'],['reaction.html','Reaction &amp; Retrosynthesis','反应与逆合成'],['','AI Molecular Design','AI 分子设计'],['','Materials','材料与功能分子'],['library.html','My molecules','我的分子库']];
+$('nav').innerHTML=N.map(function(n){var l=z?n[2]:n[1];return !n[0]?'<i title="'+(z?'后续开放':'Coming soon')+'">'+l+'</i>':'<a href="'+n[0]+'"'+(n[0]===a?' class="on"':'')+'>'+l+'</a>'}).join('')}
+function lbl(){var t=L[lang];navPaint('property.html');$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;$('fbt').textContent=t.file;
 var ty=$('ty'),v=ty.value||'auto';ty.innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');ty.value=v;
 document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
 document.addEventListener('click',function(e){var b;
@@ -192,10 +200,12 @@ else if(e.target.id==='lprev'){LT.off=Math.max(0,LT.off-10);litSearch()}});
 document.addEventListener('change',function(e){var t=e.target;
 if(t.name==='ls'){LT.scope=+t.value}else if(t.id==='lj'){LT.j=t.value}else if(t.id==='lr'){LT.rev=t.checked?1:0}else if(t.id==='lf'){LT.free=t.checked?1:0}else return;LT.off=0;litSearch()});
 $('go').onclick=function(){go($('q').value,$('ty').value)};$('q').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+$('qx').onclick=function(){$('q').value='';$('q').focus()};
 $('fl').onchange=function(){var f=this.files[0];this.value='';if(f)readFile(f)};
 lbl();var P=new URLSearchParams(location.search),T0=P.get('t'),TOK=['auto','name','formula','smiles'].indexOf(T0)>-1;if(TOK)$('ty').value=T0;
 if(P.get('file')){try{var FF=JSON.parse(sessionStorage.getItem('ml-file')||'null');sessionStorage.removeItem('ml-file');if(FF)readFile({name:FF.name,text:function(){return Promise.resolve(FF.text)}})}catch(e){}}
 else if(P.get('q')){$('q').value=P.get('q');go(P.get('q'),TOK?T0:'auto')}
+else if(P.get('cid')){say(L[lang].load);ready.then(function(){return loadCid(+P.get('cid'))}).then(function(){say('')}).catch(function(x){say(L[lang].nonet+x.message,1)})}
 render();
 </script>
 </body>

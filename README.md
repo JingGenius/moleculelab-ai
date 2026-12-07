@@ -12,12 +12,13 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 - 2D 结构、3D 结构、描述符、16 种常见官能团（可在 2D 图中高亮）
 - 性质表分"本地计算（RDKit）"和"数据库（PubChem）"两列，数值来源一目了然
 - 性质页：8 个性质词条（含简短解释），每个词条附 PubMed 实时检索的相关文献，可按期刊筛选
+- 反应与逆合成页（参考版）：识别官能团，列出教科书层面的常见反应和常见切断思路（不预测合成路线），附 PubMed 文献
 - 我的分子库：保存分子，写备注和标签，搜索、排序、并排比较，导出 / 导入备份（数据只存在你自己的浏览器里）
 - 中文 / English 切换
 
 ## 还没有做
 
-相似性搜索、原子编号、PNG 导出；机器学习性质预测；反应与逆合成、AI 分子设计、材料与功能分子页仍在开发中，首页上这些入口目前只是占位。
+相似性搜索、原子编号、PNG 导出；机器学习性质预测；AI 分子设计、材料与功能分子页仍在开发中；真正的逆合成路线预测需要模型或专业数据库，目前不在范围内，首页上这些入口目前只是占位。
 
 ## 文件说明
 
@@ -27,6 +28,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 | `explorer.html` | 分子探索页：查找分子、结构、描述符、官能团 |
 | `property.html` | 性质页：性质词条和相关文献 |
 | `library.html` | 我的分子库 |
+| `reaction.html` | 反应与逆合成（参考版）：按官能团列出常见反应和切断思路，附合成文献 |
 | `CONTRIBUTING.md` | 协作说明：怎么修改、怎么更新网站 |
 
 ## 工作方式

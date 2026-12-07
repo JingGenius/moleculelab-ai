@@ -39,13 +39,18 @@ th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}.warn{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:8px;font-size:14px;margin-top:16px}
 .cand{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.cand:last-child{border:0}
 .fb{display:inline-flex;align-items:center;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
+header nav{flex:1;display:flex;gap:4px;overflow-x:auto}header nav a,header nav i{padding:6px 12px;border-radius:6px;color:var(--mute);white-space:nowrap;font:500 14px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;font-style:normal}header nav a:hover{color:var(--acc)}header nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}header nav i{opacity:.5}
+a.chip{text-decoration:none;display:inline-block}
+.ib{position:relative;flex:1;min-width:230px;display:flex}.ib input{width:100%;padding-right:38px}
+.x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--line);color:var(--mute);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;font-size:15px;padding:0}
+.ib input:placeholder-shown+.x{display:none}
 @media (max-width:760px){.two{grid-template-columns:1fr}header{padding:12px 16px}main{padding:20px 14px 50px}}
 </style>
 </head>
 <body>
-<header><a href="index.html">← MoleculeLab AI</a><span id="ttl"></span><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<header><a href="index.html">← MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
 <main>
-<div class="search"><input id="q" autocomplete="off"><select id="ty"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button class="go" id="go"></button></div>
+<div class="search"><span class="ib"><input id="q" autocomplete="off"><button type="button" class="x" id="qx" aria-label="Clear">×</button></span><select id="ty"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button class="go" id="go"></button></div>
 <div id="msg"></div><div id="cands"></div><div id="res"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
@@ -53,7 +58,7 @@ th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute
 <script>
 var L={en:{ttl:'Molecular Explorer',ph:'Name, formula or SMILES, e.g. aspirin, H2SO4, CC(=O)O',go:'Search',ty:['Auto','Name','Formula','SMILES'],load:'Searching PubChem and calculating…',
 nf:'No matching compound found. Check the spelling or try another input type.',badsmi:'This SMILES could not be parsed. Please check it.',nonet:'Could not complete the PubChem request from this page. Details: ',rdfail:'The chemistry engine (RDKit) failed to load. Check your connection and reload.',
-pick:'Several records match. Choose one:',pickf:'A formula does not identify a single structure. Choose one of the PubChem matches:',use:'Select',iso:'Hide isotope-labelled records',more:'Show 12 more',shown:'Showing {a} of {b} matches',file:'File',badfile:'No readable structure found in this file. Supported formats: MOL and SDF.',fromfile:'Loaded from your file: only local RDKit results are shown (no PubChem lookup).',compf:'Coordinates come from your uploaded file. If the file is 2D, this view is flat.',pickfile:'This file contains several structures. Choose one:',fi:'File information',fname:'File',rec:'Record',detName:'Name in file',noName:'no name in file',fields:'Data fields in file',pubm:'Possible match in PubChem',pubwait:'Looking up in PubChem…',pubnone:'No identical structure found in PubChem.',puberr:'The PubChem lookup failed.',pubload:'Load PubChem record',pubnote:'Matched by structure. Stereochemistry or salt form may differ, so check before relying on it.',save:'Save to library',saved:'Saved. Your library now has {n} molecules.',dup:'This molecule is already in your library.',saveErr:'Could not save. Browser storage may be full or disabled.',lib:'My molecules',
+pick:'Several records match. Choose one:',pickf:'A formula does not identify a single structure. Choose one of the PubChem matches:',use:'Select',iso:'Hide isotope-labelled records',more:'Show 12 more',shown:'Showing {a} of {b} matches',file:'File',badfile:'No readable structure found in this file. Supported formats: MOL and SDF.',fromfile:'Loaded from your file: only local RDKit results are shown (no PubChem lookup).',compf:'Coordinates come from your uploaded file. If the file is 2D, this view is flat.',pickfile:'This file contains several structures. Choose one:',fi:'File information',fname:'File',rec:'Record',detName:'Name in file',noName:'no name in file',fields:'Data fields in file',pubm:'Possible match in PubChem',pubwait:'Looking up in PubChem…',pubnone:'No identical structure found in PubChem.',puberr:'The PubChem lookup failed.',pubload:'Load PubChem record',pubnote:'Matched by structure. Stereochemistry or salt form may differ, so check before relying on it.',save:'Save to library',saved:'Saved. Your library now has {n} molecules.',dup:'This molecule is already in your library.',saveErr:'Could not save. Browser storage may be full or disabled.',lib:'My molecules',toProp:'Properties',toRxn:'Reactions',
 p2d:'2D structure',p3d:'3D structure',comp:'Computed conformer from PubChem, not an experimentally determined structure.',no3d:'No 3D conformer is available for this record.',
 props:'Properties',prop:'Property',loc:'Local (RDKit)',db:'Database (PubChem)',groups:'Functional groups',click:'Click a group to highlight it in the 2D structure. Counts are structural matches.',none:'None of the 16 supported groups found.',
 ionicN:'This is an ionic or multi-component species. 3D conformers and organic descriptors do not apply, so they are not shown.',metalN:'Metal-containing compounds are only partly supported. Descriptors and groups are not shown.',inorgN:'Inorganic compound: organic functional-group analysis does not apply.',
@@ -65,7 +70,7 @@ svg:'Download SVG',bs:'Ball & stick',st:'Stick',ln:'Line',nopc:'Not found in Pub
 g:{hydroxyl:'Hydroxyl',carbonyl:'Carbonyl',carboxylic:'Carboxylic acid',ester:'Ester',ether:'Ether',amine:'Amine',amide:'Amide',aldehyde:'Aldehyde',ketone:'Ketone',nitrile:'Nitrile',nitro:'Nitro',halogen:'Halogen',aromatic:'Aromatic ring',alkene:'Alkene',alkyne:'Alkyne',thiol:'Thiol'}},
 zh:{ttl:'分子探索器',ph:'名称、分子式或 SMILES，例如 aspirin、H2SO4、CC(=O)O',go:'搜索',ty:['自动','名称','分子式','SMILES'],load:'正在查询 PubChem 并计算…',
 nf:'没有找到匹配的化合物。请检查拼写，或换一种输入类型。',badsmi:'这个 SMILES 无法解析，请检查。',nonet:'无法从本页完成 PubChem 请求。详情：',rdfail:'化学计算引擎（RDKit）加载失败。请检查网络后刷新。',
-pick:'有多条记录匹配，请选择一条：',pickf:'分子式不能唯一确定结构。请从 PubChem 的匹配记录中选择：',use:'选择',iso:'隐藏同位素标记的记录',more:'再显示 12 条',shown:'已显示 {a} / {b} 条匹配',file:'文件',badfile:'这个文件里没有可读取的结构。支持格式：MOL 和 SDF。',fromfile:'来自你上传的文件：只显示本地 RDKit 结果（不查询 PubChem）。',compf:'坐标来自你上传的文件。如果文件是二维的，这里的图是平的。',pickfile:'这个文件包含多个结构，请选择一个：',fi:'文件信息',fname:'文件',rec:'记录',detName:'文件中的名称',noName:'文件中没有名称',fields:'文件中的数据字段',pubm:'PubChem 中可能的匹配',pubwait:'正在 PubChem 中查找…',pubnone:'PubChem 中没有找到结构相同的记录。',puberr:'PubChem 查询失败。',pubload:'加载该 PubChem 记录',pubnote:'按结构匹配。立体化学或盐形式可能不同，使用前请核对。',save:'加入分子库',saved:'已保存，分子库现在有 {n} 个分子。',dup:'这个分子已经在分子库里了。',saveErr:'保存失败，浏览器存储可能已满或被禁用。',lib:'我的分子库',
+pick:'有多条记录匹配，请选择一条：',pickf:'分子式不能唯一确定结构。请从 PubChem 的匹配记录中选择：',use:'选择',iso:'隐藏同位素标记的记录',more:'再显示 12 条',shown:'已显示 {a} / {b} 条匹配',file:'文件',badfile:'这个文件里没有可读取的结构。支持格式：MOL 和 SDF。',fromfile:'来自你上传的文件：只显示本地 RDKit 结果（不查询 PubChem）。',compf:'坐标来自你上传的文件。如果文件是二维的，这里的图是平的。',pickfile:'这个文件包含多个结构，请选择一个：',fi:'文件信息',fname:'文件',rec:'记录',detName:'文件中的名称',noName:'文件中没有名称',fields:'文件中的数据字段',pubm:'PubChem 中可能的匹配',pubwait:'正在 PubChem 中查找…',pubnone:'PubChem 中没有找到结构相同的记录。',puberr:'PubChem 查询失败。',pubload:'加载该 PubChem 记录',pubnote:'按结构匹配。立体化学或盐形式可能不同，使用前请核对。',save:'加入分子库',saved:'已保存，分子库现在有 {n} 个分子。',dup:'这个分子已经在分子库里了。',saveErr:'保存失败，浏览器存储可能已满或被禁用。',lib:'我的分子库',toProp:'性质',toRxn:'反应与逆合成',
 p2d:'二维结构',p3d:'三维结构',comp:'PubChem 提供的计算构象，不是实验测定的结构。',no3d:'这条记录没有可用的三维构象。',
 props:'分子性质',prop:'性质',loc:'本地计算（RDKit）',db:'数据库（PubChem）',groups:'官能团',click:'点击官能团可在二维结构中高亮。数量为结构匹配次数。',none:'未发现 16 种支持的官能团。',
 ionicN:'这是离子或多组分物质，三维构象和有机描述符不适用，所以不显示。',metalN:'含金属化合物只有部分支持，这里不显示描述符和官能团。',inorgN:'无机化合物：有机官能团分析不适用。',
@@ -113,6 +118,7 @@ function drawCands(){if(!cands)return;var t=L[lang],c=cands;
 if(c.file){$('cands').innerHTML='<div class="card"><h3>'+t.pickfile+'</h3>'+c.recs.map(function(r,i){return '<div class="cand"><div><b>'+esc(r.name)+'</b><div class="mono">'+esc(r.smi)+'</div></div><button class="sm" data-rec="'+i+'">'+t.use+'</button></div>'}).join('')+'</div>';return}
 var vis=c.l.filter(function(p){return !(c.iso&&/\[\d+[A-Za-z]/.test(p.SMILES||p.ConnectivitySMILES||''))}),hid=c.l.length-vis.length;
 $('cands').innerHTML='<div class="card"><h3>'+(c.f?t.pickf:t.pick)+'</h3><label class="note"><input type="checkbox" id="iso"'+(c.iso?' checked':'')+'> '+t.iso+(hid?' ('+hid+')':'')+'</label>'+vis.map(function(p){return '<div class="cand"><div><b>'+esc(p.Title)+'</b> <span class="mono">'+sub(esc(p.MolecularFormula))+' · '+esc(p.MolecularWeight)+' g/mol · CID '+p.CID+'</span><div class="mono">'+esc(p.SMILES||p.ConnectivitySMILES||'')+'</div></div><button class="sm" data-cid="'+p.CID+'">'+t.use+'</button></div>'}).join('')+'<div class="bar"><span>'+t.shown.replace('{a}',c.n).replace('{b}',c.ids.length)+'</span>'+(c.n<c.ids.length?'<button class="sm" id="more">'+t.more+'</button>':'')+'</div></div>'}
+function xl(p){return cur.cid?p+'?cid='+cur.cid:p+'?q='+encodeURIComponent(cur.smiles)+'&t=smiles'}
 var LK='ml-library';
 function saveMol(){var c=cur,t=L[lang],d=c.d||{},pc=c.pc||{},o=c.cls==='org',a;try{a=JSON.parse(localStorage.getItem(LK)||'[]');if(!Array.isArray(a))a=[]}catch(e){a=[]}
 if(a.some(function(x){return x.smiles===c.smiles}))return say(t.dup);
@@ -154,7 +160,7 @@ R=[['mw',d.amw,2,pc.MolecularWeight,2,0],['em',d.exactmw,4,pc.ExactMass,4,0],['l
 var h='<div class="head"><h2>'+esc(c.title)+'</h2><span class="formula mono">'+sub(esc(pc.MolecularFormula))+'</span><span class="badge" title="'+t.cls+'">'+t.c[c.cls]+'</span></div><p class="mono">SMILES: '+esc(c.smiles)+(c.cid?' · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid+'" target="_blank" rel="noopener">PubChem CID '+c.cid+'</a>':'')+'</p>';
 if(!c.cid)h+='<div class="warn">'+(c.src==='file'?t.fromfile:t.nopc)+'</div>';
 if(c.cls==='ionic')h+='<div class="warn">'+t.ionicN+'</div>';if(c.cls==='metal')h+='<div class="warn">'+t.metalN+'</div>';
-h+='<div class="bar"><button class="sm" id="sv">'+t.save+'</button><a href="library.html">'+t.lib+'</a></div><div id="fi"></div><div class="two"><div class="card"><h3>'+t.p2d+'</h3><div class="v" id="v2">'+svg2d()+'</div><div class="bar"><button class="sm" id="dl">'+t.svg+'</button></div></div>';
+h+='<div class="bar"><button class="sm" id="sv">'+t.save+'</button><a href="library.html">'+t.lib+'</a><a href="'+xl('property.html')+'">→ '+t.toProp+'</a><a href="'+xl('reaction.html')+'">→ '+t.toRxn+'</a></div><div id="fi"></div><div class="two"><div class="card"><h3>'+t.p2d+'</h3><div class="v" id="v2">'+svg2d()+'</div><div class="bar"><button class="sm" id="dl">'+t.svg+'</button></div></div>';
 h+='<div class="card"><h3>'+t.p3d+'</h3><div class="v" id="v3">'+(c.cls==='ionic'||c.cls==='metal'?'—':'…')+'</div>'+(c.cls==='ionic'||c.cls==='metal'?'':'<div class="bar">'+['bs','st','ln'].map(function(k){return '<button class="chip" data-m="'+k+'" aria-pressed="'+(m3===k)+'">'+t[k]+'</button>'}).join('')+'</div><p class="note">'+(c.src==='file'?t.compf:t.comp)+'</p>')+'</div></div>';
 h+='<div class="card"><h3>'+t.props+'</h3><table><tr><th>'+t.prop+'</th><th>'+t.loc+' '+(RD?RD.version():'')+'</th><th>'+t.db+'</th></tr>'+R.filter(function(r){return o||!r[5]}).map(function(r){return '<tr><td>'+t.rows[r[0]]+'</td><td>'+fmt(r[1],r[2])+'</td><td>'+(c.cid?fmt(r[3],r[4]):'—')+'</td></tr>'}).join('')+'</table><p class="note">'+t.note+'</p></div>';
 h+='<div class="card"><h3>'+t.groups+'</h3>'+(o?(c.g.length?'<div class="bar">'+c.g.map(function(x){return '<button class="chip" data-g="'+x.k+'" aria-pressed="'+(hlg===x.k)+'">'+t.g[x.k]+' ×'+x.c+'</button>'}).join('')+'</div><p class="note">'+t.click+'</p>':'<p class="note">'+t.none+'</p>'):'<p class="note">'+(c.cls==='inorg'?t.inorgN:'—')+'</p>')+'</div>';
@@ -164,7 +170,9 @@ async function load3d(){var c=cur;if(!c||!c.cid||c.cls==='ionic'||c.cls==='metal
 try{var r=await fetch(PUG+'/compound/cid/'+c.cid+'/record/SDF?record_type=3d');if(!r.ok)throw 0;c.sdf=await r.text();if(cur===c)show3d()}catch(e){if(cur===c&&$('v3'))$('v3').textContent=L[lang].no3d}}
 function show3d(){var el=$('v3');if(!el||!cur.sdf||typeof $3Dmol==='undefined'||cur.cls==='ionic'||cur.cls==='metal')return;el.innerHTML='';v3=$3Dmol.createViewer(el,{backgroundColor:'white'});v3.addModel(cur.sdf,'sdf');sty();v3.zoomTo();v3.render()}
 function sty(){if(!v3)return;var s={bs:{stick:{radius:.14},sphere:{scale:.26}},st:{stick:{radius:.18}},ln:{line:{}}}[m3];v3.setStyle({},s);v3.render()}
-function lbl(){var t=L[lang];$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;$('fbt').textContent=t.file;
+function navPaint(a){var z=lang==='zh',N=[['explorer.html','Molecular Explorer','分子探索'],['property.html','Property Prediction','性质预测'],['reaction.html','Reaction &amp; Retrosynthesis','反应与逆合成'],['','AI Molecular Design','AI 分子设计'],['','Materials','材料与功能分子'],['library.html','My molecules','我的分子库']];
+$('nav').innerHTML=N.map(function(n){var l=z?n[2]:n[1];return !n[0]?'<i title="'+(z?'后续开放':'Coming soon')+'">'+l+'</i>':'<a href="'+n[0]+'"'+(n[0]===a?' class="on"':'')+'>'+l+'</a>'}).join('')}
+function lbl(){var t=L[lang];navPaint('explorer.html');$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;$('fbt').textContent=t.file;
 var ty=$('ty'),v=ty.value||'auto';ty.innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');ty.value=v;
 document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
 document.addEventListener('click',function(e){var b;
@@ -175,11 +183,13 @@ else if((b=e.target.closest('[data-g]'))){hlg=hlg===b.dataset.g?null:b.dataset.g
 else if((b=e.target.closest('[data-m]'))){m3=b.dataset.m;document.querySelectorAll('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.m===m3)});sty()}
 else if((b=e.target.closest('[data-l]'))){lang=b.dataset.l;try{localStorage.setItem('ml-lang',lang)}catch(x){}lbl();drawCands();render();if(cur&&cur.sdf)show3d()}});
 document.addEventListener('change',function(e){if(e.target.id==='iso'){cands.iso=e.target.checked;drawCands()}});
+$('qx').onclick=function(){$('q').value='';$('q').focus()};
 $('fl').onchange=function(){var f=this.files[0];this.value='';if(f)readFile(f)};
 $('go').onclick=function(){run($('q').value,$('ty').value)};$('q').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
 lbl();var P=new URLSearchParams(location.search),T0=P.get('t'),TOK=['auto','name','formula','smiles'].indexOf(T0)>-1;if(TOK)$('ty').value=T0;
 if(P.get('file')){try{var FF=JSON.parse(sessionStorage.getItem('ml-file')||'null');sessionStorage.removeItem('ml-file');if(FF)readFile({name:FF.name,text:function(){return Promise.resolve(FF.text)}})}catch(e){}}
 else if(P.get('q')){$('q').value=P.get('q');run(P.get('q'),TOK?T0:'auto')}
+else if(P.get('cid')){say(L[lang].load);ready.then(function(){return loadCid(+P.get('cid'))}).then(function(){say('')}).catch(function(x){say(L[lang].nonet+x.message,1)})}
 </script>
 </body>
 </html>

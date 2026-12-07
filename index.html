@@ -48,16 +48,18 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ctl{display:flex;align-items:center;gap:6px;flex:none}.ctl[hidden]{display:none}
 .search select{border:0;background:none;color:var(--mute);font:inherit;font-size:15px;cursor:pointer;max-width:110px}
 .fb{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px;color:var(--mute);font-size:14px;cursor:pointer;white-space:nowrap}.fb:hover{border-color:var(--acc);color:var(--acc)}
+.hl{display:flex;align-items:center;gap:14px}.libl{padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(8px);color:var(--ink);text-decoration:none;font-size:14px}.libl:hover{border-color:var(--acc);color:var(--acc)}
+.search .x{flex:none;border:0;background:var(--line);color:var(--mute);width:24px;height:24px;border-radius:50%;cursor:pointer;line-height:1;font-size:16px;padding:0}.search input:placeholder-shown+.x{display:none}
 @media (max-width:640px){header{padding:14px 16px}.search{height:auto;min-height:58px;flex-wrap:wrap;padding:8px 10px;row-gap:6px}.search input{min-width:50%;height:42px}.go{padding:0 16px}.mode{padding:8px 12px;font-size:14px}}
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<header><div class="brand">MoleculeLab AI</div><div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<header><div class="hl"><div class="brand">MoleculeLab AI</div><a class="libl" id="libl" href="library.html"></a></div><div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
 <main>
 <h1>MoleculeLab AI</h1>
 <p class="tag" id="tag"></p>
-<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" autocomplete="off" aria-label="Search"><span class="ctl" id="ctl"><select id="ty" aria-label="Type"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label></span><button class="go" id="go"></button></div>
+<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" autocomplete="off" aria-label="Search"><button type="button" class="x" id="qx" aria-label="Clear">×</button><span class="ctl" id="ctl"><select id="ty" aria-label="Type"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label></span><button class="go" id="go"></button></div>
 <div class="modes" id="modes" role="radiogroup"></div>
 <p class="desc" id="desc"></p>
 <div class="try" id="try"></div>
@@ -67,28 +69,28 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 var M=[
 {id:'explore',ready:1,en:'Molecular Explorer',zh:'分子探索',d:{en:'Enter a name, formula or SMILES to see its structure, properties and functional groups.',zh:'输入名称、分子式或 SMILES，查看结构、性质和官能团。'},p:{en:'Search a molecule: aspirin, H2SO4, SMILES…',zh:'搜索分子：阿司匹林、H2SO4、SMILES…'}},
 {id:'prop',ready:1,en:'Property Prediction',zh:'性质预测',d:{en:'See a molecule’s properties and what they mean, or search a property such as lipophilicity. Related papers included.',zh:'查看分子的各项性质及其含义，或直接搜索一个性质（如亲水性），并附相关文献。'},p:{en:'Molecule or property, e.g. aspirin, lipophilicity',zh:'分子或性质，例如 aspirin、亲水性'}},
-{id:'rxn',en:'Reaction & Retrosynthesis',zh:'反应与逆合成',d:{en:'Explore how a molecule reacts and how it could be made.',zh:'探索分子如何反应，以及可能如何合成。'},p:{en:'Enter a target molecule or reaction',zh:'输入目标分子或反应'}},
+{id:'rxn',ready:1,en:'Reaction & Retrosynthesis',zh:'反应与逆合成',d:{en:'Common reactions of a molecule’s functional groups, textbook disconnection ideas and synthesis papers (reference edition, not route prediction).',zh:'按官能团列出常见反应和常见切断思路，并附合成相关文献（参考版，不是路线预测）。'},p:{en:'Molecule or reaction, e.g. aspirin, Suzuki',zh:'分子或反应，例如 aspirin、Suzuki'}},
 {id:'design',en:'AI Molecular Design',zh:'AI 分子设计',d:{en:'Describe the properties you want and explore candidate molecules.',zh:'描述想要的性质，探索候选分子。'},p:{en:'Describe the molecule you need',zh:'描述你需要的分子'}},
 {id:'mat',en:'Materials & Functional Molecules',zh:'材料与功能分子',d:{en:'Study functional small molecules and how structure relates to use.',zh:'研究功能性小分子，以及结构与用途的关系。'},p:{en:'Search a functional molecule or material',zh:'搜索功能分子或材料'}}];
-var TX={en:{tag:'Understand, compare and redesign molecules, with every data point traced to its source.',go:'Search',ty:['Auto','Name','Formula','SMILES'],file:'File',bigfile:'This file is too large to hand over from the home page. Open the page and upload it there.',tryit:'Try',soon:'Coming in a later phase',
+var TX={en:{tag:'Understand, compare and redesign molecules, with every data point traced to its source.',libl:'My molecules',go:'Search',ty:['Auto','Name','Formula','SMILES'],file:'File',bigfile:'This file is too large to hand over from the home page. Open the page and upload it there.',tryit:'Try',soon:'Coming in a later phase',
 stub:'The results view is the next milestone. It will use real calculations (RDKit) and PubChem records, each labelled with its source.',unavail:'This module is planned for a later phase.'},
-zh:{tag:'理解、比较和改造分子，每个数据都能追溯到来源。',go:'搜索',ty:['自动','名称','分子式','SMILES'],file:'文件',bigfile:'文件太大，无法从首页传递。请进入功能页后再上传。',tryit:'试试',soon:'后续阶段开放',
+zh:{tag:'理解、比较和改造分子，每个数据都能追溯到来源。',libl:'我的分子库',go:'搜索',ty:['自动','名称','分子式','SMILES'],file:'文件',bigfile:'文件太大，无法从首页传递。请进入功能页后再上传。',tryit:'试试',soon:'后续阶段开放',
 stub:'结果页是下一个里程碑，将使用真实计算（RDKit）和 PubChem 记录，并为每个数据标注来源。',unavail:'该模块计划在后续阶段开放。'}};
 var lang='en',mode='explore',$=function(i){return document.getElementById(i)};
 try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
 function cur(){return M.filter(function(m){return m.id===mode})[0]}
 function paint(){var t=TX[lang],m=cur();document.documentElement.lang=lang==='zh'?'zh-CN':'en';
-$('tag').textContent=t.tag;$('go').textContent=t.go;$('q').placeholder=m.p[lang];var tv=$('ty').value||'auto';$('ty').innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');$('ty').value=tv;$('fbt').textContent=t.file;$('ctl').hidden=!(mode==='explore'||mode==='prop'||mode==='rxn');$('desc').textContent=m.d[lang]+(m.ready?'':' '+t.soon+'.');
+$('tag').textContent=t.tag;$('libl').textContent=t.libl;$('go').textContent=t.go;$('q').placeholder=m.p[lang];var tv=$('ty').value||'auto';$('ty').innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');$('ty').value=tv;$('fbt').textContent=t.file;$('ctl').hidden=!(mode==='explore'||mode==='prop'||mode==='rxn');$('desc').textContent=m.d[lang]+(m.ready?'':' '+t.soon+'.');
 $('modes').innerHTML=M.map(function(x){return '<button class="mode'+(x.ready?' ready':'')+'" role="radio" aria-checked="'+(x.id===mode)+'" data-m="'+x.id+'"><i></i>'+x[lang]+'</button>'}).join('');
-$('try').innerHTML=(mode==='explore'||mode==='prop')?t.tryit+['Aspirin','H2SO4','NaCl','C2H6O'].map(function(s){return '<button class="chip" data-s="'+s+'">'+s+'</button>'}).join(''):'';
+$('try').innerHTML=(mode==='explore'||mode==='prop'||mode==='rxn')?t.tryit+['Aspirin','H2SO4','NaCl','C2H6O'].map(function(s){return '<button class="chip" data-s="'+s+'">'+s+'</button>'}).join(''):'';
 document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)})}
-function run(){var q=$('q').value.trim();if(!q)return;if(mode==='explore'||mode==='prop'){location.href=(mode==='explore'?'explorer.html':'property.html')+'?q='+encodeURIComponent(q)+'&t='+$('ty').value;return}var t=TX[lang],m=cur(),r=$('res');r.hidden=false;
+function run(){var q=$('q').value.trim();if(!q)return;var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html'};if(PG[mode]){location.href=PG[mode]+'?q='+encodeURIComponent(q)+'&t='+$('ty').value;return}var t=TX[lang],m=cur(),r=$('res');r.hidden=false;
 r.innerHTML='<b>'+m[lang]+'</b> · '+q.replace(/[<>&]/g,'')+'<br>'+(m.ready?t.stub:t.unavail)}
 document.addEventListener('click',function(e){var a=e.target.closest('[data-m]');if(a){mode=a.dataset.m;$('res').hidden=true;paint()}
 var l=e.target.closest('[data-l]');if(l){lang=l.dataset.l;try{localStorage.setItem('ml-lang',lang)}catch(x){}paint();if(!$('res').hidden)run()}
 var s=e.target.closest('[data-s]');if(s){$('q').value=s.dataset.s;run()}});
-$('go').onclick=run;
-$('fl').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var r=$('res');if(mode!=='explore'&&mode!=='prop'){r.hidden=false;r.innerHTML=TX[lang].unavail;return}var rd=new FileReader();rd.onload=function(){try{sessionStorage.setItem('ml-file',JSON.stringify({name:f.name,text:rd.result}))}catch(e){r.hidden=false;r.innerHTML=TX[lang].bigfile;return}location.href=(mode==='explore'?'explorer.html':'property.html')+'?file=1'};rd.readAsText(f)};$('q').onkeydown=function(e){if(e.key==='Enter')run()};
+$('go').onclick=run;$('qx').onclick=function(){$('q').value='';$('q').focus()};
+$('fl').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var r=$('res');var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html'};if(!PG[mode]){r.hidden=false;r.innerHTML=TX[lang].unavail;return}var rd=new FileReader();rd.onload=function(){try{sessionStorage.setItem('ml-file',JSON.stringify({name:f.name,text:rd.result}))}catch(e){r.hidden=false;r.innerHTML=TX[lang].bigfile;return}location.href=PG[mode]+'?file=1'};rd.readAsText(f)};$('q').onkeydown=function(e){if(e.key==='Enter')run()};
 document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
 paint();
 /* background: drifting molecular lattice that reacts to the pointer */

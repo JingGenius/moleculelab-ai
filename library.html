@@ -37,11 +37,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 table{width:100%;border-collapse:collapse;min-width:520px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
 td.t{background:#fff;text-align:center}td.t svg{max-width:100%}
 a{color:var(--acc)}
+header nav{flex:1;display:flex;gap:4px;overflow-x:auto}header nav a,header nav i{padding:6px 12px;border-radius:6px;color:var(--mute);white-space:nowrap;font:500 14px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;font-style:normal}header nav a:hover{color:var(--acc)}header nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}header nav i{opacity:.5}
+a.chip{text-decoration:none;display:inline-block}
+.ib{position:relative;flex:1;min-width:230px;display:flex}.ib input{width:100%;padding-right:38px}
+.x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--line);color:var(--mute);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;font-size:15px;padding:0}
+.ib input:placeholder-shown+.x{display:none}
 @media (max-width:760px){header{padding:12px 16px}main{padding:18px 14px 50px}}
 </style>
 </head>
 <body>
-<header><a href="index.html">← MoleculeLab AI</a><span id="ttl"></span><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<header><a href="index.html">← MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
 <main>
 <div class="warn" id="loc"></div>
 <div class="tool"><input type="search" id="s" autocomplete="off"><select id="so"></select><button class="sm o" id="ej"></button><button class="sm o" id="ec"></button><label class="sm o" id="il" style="display:inline-block"><span id="it"></span><input type="file" id="fi" accept=".json,application/json" hidden></label></div>
@@ -105,7 +110,9 @@ el.innerHTML='<div class="card"><h3 style="margin:0 0 8px">'+t.cmp+'</h3><div cl
 +R.map(function(r){return '<tr><th>'+t.r[r[0]]+'</th>'+ms.map(function(m){return '<td>'+r[1](m)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div><p class="note">'+t.snap.replace('{v}',esc(((ms[0].d||{}).rdkit)||''))+'</p></div>';
 ready.then(function(){document.querySelectorAll('[data-sv2]').forEach(function(c){var m=byId(c.dataset.sv2),r=m&&RD.get_mol(m.smiles);if(r){c.innerHTML=r.get_svg(200,150);r.delete()}})}).catch(function(){})}
 function dl(name,text,type){var b=new Blob([text],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
-function lbl(){var t=L[lang];$('ttl').textContent=t.ttl;$('s').placeholder=t.ph;$('ej').textContent=t.ej;$('ec').textContent=t.ec;$('it').textContent=t.imp;$('loc').textContent=t.local;
+function navPaint(a){var z=lang==='zh',N=[['explorer.html','Molecular Explorer','分子探索'],['property.html','Property Prediction','性质预测'],['reaction.html','Reaction &amp; Retrosynthesis','反应与逆合成'],['','AI Molecular Design','AI 分子设计'],['','Materials','材料与功能分子'],['library.html','My molecules','我的分子库']];
+$('nav').innerHTML=N.map(function(n){var l=z?n[2]:n[1];return !n[0]?'<i title="'+(z?'后续开放':'Coming soon')+'">'+l+'</i>':'<a href="'+n[0]+'"'+(n[0]===a?' class="on"':'')+'>'+l+'</a>'}).join('')}
+function lbl(){var t=L[lang];navPaint('library.html');$('ttl').textContent=t.ttl;$('s').placeholder=t.ph;$('ej').textContent=t.ej;$('ec').textContent=t.ec;$('it').textContent=t.imp;$('loc').textContent=t.local;
 var so=$('so'),v=so.value||'new';so.innerHTML=['new','name','mw'].map(function(k,i){return '<option value="'+k+'">'+t.so[i]+'</option>'}).join('');so.value=v;
 document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
 document.addEventListener('click',function(e){var b;

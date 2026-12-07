@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reaction &amp; Retrosynthesis · MoleculeLab AI</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#0e1726;--mute:#5b6878;--line:#d3dce8;--acc:#2540ff;--acc2:#00a3b8;--accbg:rgba(37,64,255,.08);--warn:#8a5a00;--warnbg:#fff4dc;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1319;--panel:#161e28;--ink:#e8eef6;--mute:#93a1b2;--line:#2a3745;--acc:#7c93ff;--acc2:#3fd0e3;--accbg:rgba(124,147,255,.12);--warn:#f1c36b;--warnbg:#2e2412;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+header a{color:var(--mute);text-decoration:none;font:600 15px ui-monospace,Consolas,monospace}
+header span{flex:1;color:var(--acc);font-weight:600}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--mute);padding:5px 12px;font:inherit;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--panel)}
+main{max-width:1100px;margin:0 auto;padding:26px 22px 60px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1;min-width:230px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+.search select,.ctr select{padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.ctr select{padding:6px 8px;border-radius:8px}
+.fb{display:inline-flex;align-items:center;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
+.go,.sm{border:0;border-radius:10px;background:var(--acc);color:var(--panel);font:inherit;font-weight:600;cursor:pointer}
+.go{padding:0 26px;height:48px}.sm{padding:6px 14px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#msg{margin:14px 0;color:var(--mute)}#msg.err{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.head h2{margin:0;font-size:26px;font-weight:600}
+.mono{font:13px ui-monospace,Consolas,monospace;color:var(--mute);word-break:break-all}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:8px;font-size:14px;margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.pc{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.pc:hover{border-color:var(--acc)}.pc b{font-size:15px}.pc span{color:var(--mute);font-size:13.5px}
+.pc em{font-style:normal;color:var(--acc);font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 12px;border-radius:99px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}td:nth-child(2),td:nth-child(3){text-align:right}
+.ok{color:var(--acc2);font-weight:600}.no{color:var(--bad);font-weight:600}
+.ctr{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.lit ul{list-style:none;padding:0;margin:10px 0 0}.lit li{padding:10px 0;border-bottom:1px solid var(--line)}
+.lit li a{font-weight:600;color:var(--acc);text-decoration:none}.lit li a:hover{text-decoration:underline}
+.bar{display:flex;gap:8px;margin-top:10px}
+.cand{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+header nav{flex:1;display:flex;gap:4px;overflow-x:auto}header nav a,header nav i{padding:6px 12px;border-radius:6px;color:var(--mute);white-space:nowrap;font:500 14px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;font-style:normal}header nav a:hover{color:var(--acc)}header nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}header nav i{opacity:.5}
+a.chip{text-decoration:none;display:inline-block}
+.ib{position:relative;flex:1;min-width:230px;display:flex}.ib input{width:100%;padding-right:38px}
+.x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--line);color:var(--mute);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;font-size:15px;padding:0}
+.ib input:placeholder-shown+.x{display:none}
+@media (max-width:760px){header{padding:12px 16px}main{padding:20px 14px 50px}}
+.rl{list-style:none;padding:0;margin:6px 0 0}.rl li{padding:8px 0;border-bottom:1px solid var(--line)}.rl .mono{display:block;margin-top:2px}.bar{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><a href="index.html">← MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<main>
+<div class="search"><span class="ib"><input id="q" autocomplete="off"><button type="button" class="x" id="qx" aria-label="Clear">×</button></span><select id="ty"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button class="go" id="go"></button></div>
+<div id="msg"></div><div id="out"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
+<script>
+function J(u,o){return fetch(u,o).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
+function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sub(f){return (f||'').replace(/\d+/g,'<sub>$&</sub>')}
+function ix(){return lang==='zh'?1:0}
+function hill(f){var c={};(function add(s,m){var r=/([A-Z][a-z]?)(\d*)|\(([^()]*)\)(\d*)/g,x;while((x=r.exec(s)))x[1]?c[x[1]]=(c[x[1]]||0)+(+x[2]||1)*m:add(x[3],m*(+x[4]||1))})(f,1);
+var k=Object.keys(c).sort();if(c.C)k=['C'].concat(c.H?['H']:[],k.filter(function(e){return e!=='C'&&e!=='H'}));return k.map(function(e){return e+(c[e]>1?c[e]:'')}).join('')}
+function detect(q,t){if(t!=='auto')return t;if(/[=#()\[\]\/\\@%]/.test(q)&&!/\s/.test(q))return 'smiles';if(/^[A-Z][a-z]?\d*([A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*)*$/.test(q)&&/\d/.test(q))return 'formula';return 'name'}
+async function bySmiles(q){var m=RD.get_mol(q);if(!m)return false;var smi=m.get_smiles();m.delete();var cid=null;
+try{var j=await J(PUG+'/compound/smiles/cids/JSON',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'smiles='+E(q)});cid=j.IdentifierList.CID[0]||null}catch(e){}
+if(cid)await loadCid(cid);else setMol({cid:null,title:q,pc:{},smiles:smi});return true}
+async function loadCid(cid){var j;try{j=await J(PUG+'/compound/cid/'+cid+'/property/'+PF+'/JSON')}catch(e){j=await J(PUG+'/compound/cid/'+cid+'/property/Title,MolecularFormula,MolecularWeight,SMILES/JSON')}
+var p=j.PropertyTable.Properties[0];setMol({cid:cid,title:p.Title,pc:p,smiles:p.SMILES||p.ConnectivitySMILES||p.CanonicalSMILES||p.IsomericSMILES})}
+async function showCands(ids){var j=await J(PUG+'/compound/cid/'+ids.join(',')+'/property/Title,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES/JSON');cands=j.PropertyTable.Properties;render()}
+async function readFile(f){try{await ready}catch(e){return say(L[lang].rdfail,1)}
+var txt=await f.text(),rs=txt.split('$$$$').map(function(x,i){return i?x.replace(/^\r?\n/,''):x}).filter(function(x){return x.trim().length>10}),k=null,smi;
+for(var i=0;i<rs.length&&!k;i++){var m=RD.get_mol(rs[i]);if(m){smi=m.get_smiles();m.delete();k=rs[i]}}
+if(!k)return say(L[lang].badfile,1);say('');setMol({cid:null,title:(k.split('\n')[0]||'').trim()||f.name.replace(/\.\w+$/,''),pc:{},smiles:smi,src:'file',n:rs.length})}
+function candsHTML(){var t=L[lang];return '<div class="card"><h3>'+t.pick+'</h3>'+cands.map(function(p){return '<div class="cand"><div><b>'+esc(p.Title)+'</b> <span class="mono">'+sub(esc(p.MolecularFormula))+' · '+esc(p.MolecularWeight)+' g/mol · CID '+p.CID+'</span><div class="mono">'+esc(p.SMILES||p.ConnectivitySMILES||'')+'</div></div><button class="sm" data-cid="'+p.CID+'">'+t.use+'</button></div>'}).join('')+'</div>'}
+var G=[['hydroxyl',['[OX2H][#6;!$([#6]=[O,S,N])]']],['carbonyl',['[#6X3]=[OX1]']],['carboxylic',['[CX3](=O)[OX2H1,OX1-]']],['ester',['[#6][CX3](=O)[OX2H0][#6]']],['ether',['[OD2]([#6;!$([#6]=O)])[#6;!$([#6]=O)]']],['amine',['[NX3;+0;!$(N-C=[O,S,N]);!$(N-S(=O)=O);!$(N-[#7,#8])]']],['amide',['[NX3][CX3](=[OX1])[#6,#1]']],['aldehyde',['[CX3H1](=O)']],['ketone',['[#6][CX3](=O)[#6]']],['nitrile',['[CX2]#[NX1]']],['nitro',['[$([NX3](=O)=O),$([NX3+](=O)[O-])][!#8]']],['halogen',['[F,Cl,Br,I]']],['aromatic',['a1aaaaa1','a1aaaa1']],['alkene',['[CX3]=[CX3]']],['alkyne',['[CX2]#[CX2]']],['thiol',['[SX2H]']]];
+
+var NCBI_EMAIL='';/* put the site owner’s contact email here (NCBI asks API users to identify themselves) */
+var L={en:{ttl:'Reaction & Retrosynthesis',ph:'Molecule or reaction, e.g. aspirin, Suzuki',go:'Search',ty:['Auto','Name','Formula','SMILES'],file:'File',load:'Searching…',
+nf:'No matching compound found. Check the spelling or try another input type.',badsmi:'This structure could not be parsed.',badfile:'No readable structure found in this file. Supported formats: MOL and SDF.',nonet:'Could not complete the request. Details: ',rdfail:'The chemistry engine (RDKit) failed to load. Check your connection and reload.',
+pick:'Several records match. Choose one:',use:'Select',
+intro:'Reference edition: this page lists textbook-level reactions of the functional groups found in a molecule, and common disconnection ideas. It does not predict a synthetic route. Real syntheses depend on selectivity, protecting groups and conditions, so check the literature.',
+gT:'Functional groups found',gNone:'None of the 16 supported groups were found.',biaryl:'Biaryl bond',rxT:'Common reactions of these groups',cond:'Typical reagents',
+own:'Written for this site as a general, textbook-level reference. These are not predictions for this molecule and have not been checked against a specific substrate. Check the literature before relying on any of them.',
+retT:'Common disconnection ideas (retrosynthesis)',retNone:'No common disconnection idea is listed for the groups found.',byType:'Find papers by reaction type',litT:'Papers',litMolT:'Papers on the synthesis of {m}',litRxT:'Papers on: {r}',back:'Show papers on the synthesis of {m}',
+jr:'Journal',all:'All of PubMed',rev:'Reviews only',free:'Free full text only',litLoad:'Searching PubMed…',litErr:'Could not fetch papers from PubMed: ',found:'{n} results, showing {a}–{b}',none:'No papers found. Try loosening the filters.',more:'Next 10',prev:'Previous 10',
+ncbi:'Paper data come from PubMed (NCBI, National Library of Medicine). This site only links to papers; it does not evaluate or summarize them. See',pol:'NCBI policies',
+nonorg:'Functional-group analysis is not shown for this kind of compound (ionic, inorganic or metal-containing).',fromfile:'Loaded from your file: only local RDKit analysis is shown.',multi:'The file has {n} structures; the first one is used.',toExp:'Molecular Explorer',toProp:'Properties',
+g:{hydroxyl:'Hydroxyl',carbonyl:'Carbonyl',carboxylic:'Carboxylic acid',ester:'Ester',ether:'Ether',amine:'Amine',amide:'Amide',aldehyde:'Aldehyde',ketone:'Ketone',nitrile:'Nitrile',nitro:'Nitro',halogen:'Halogen',aromatic:'Aromatic ring',alkene:'Alkene',alkyne:'Alkyne',thiol:'Thiol'}},
+zh:{ttl:'反应与逆合成',ph:'分子或反应，例如 aspirin、Suzuki',go:'搜索',ty:['自动','名称','分子式','SMILES'],file:'文件',load:'正在查询…',
+nf:'没有找到匹配的化合物。请检查拼写，或换一种输入类型。',badsmi:'这个结构无法解析。',badfile:'这个文件里没有可读取的结构。支持格式：MOL 和 SDF。',nonet:'请求未能完成。详情：',rdfail:'化学计算引擎（RDKit）加载失败。请检查网络后刷新。',
+pick:'有多条记录匹配，请选择一条：',use:'选择',
+intro:'参考版：本页按分子中的官能团列出教科书层面的常见反应和常见切断思路，不预测合成路线。真实合成取决于选择性、保护基和条件，请查阅文献。',
+gT:'发现的官能团',gNone:'未发现 16 种支持的官能团。',biaryl:'联芳基键',rxT:'这些官能团的常见反应',cond:'常用试剂',
+own:'由本站按教科书层面编写的一般性参考，不是针对这个分子的预测，也没有针对具体底物核实。使用前请查阅文献。',
+retT:'常见切断思路（逆合成）',retNone:'发现的官能团没有对应的常见切断思路。',byType:'按反应类型查文献',litT:'相关文献',litMolT:'关于 {m} 合成的文献',litRxT:'文献主题：{r}',back:'显示关于 {m} 合成的文献',
+jr:'期刊',all:'PubMed 全部',rev:'仅综述',free:'仅免费全文',litLoad:'正在检索 PubMed…',litErr:'无法从 PubMed 获取文献：',found:'共 {n} 条结果，显示第 {a}–{b} 条',none:'没有找到文献。可以放宽筛选条件再试。',more:'下一页（10 条）',prev:'上一页（10 条）',
+ncbi:'文献数据来自 PubMed（美国国家医学图书馆 NCBI）。本站只提供论文链接，不评价也不概括论文结论。请参阅',pol:'NCBI 使用政策',
+nonorg:'这类化合物（离子、无机或含金属）不做官能团分析。',fromfile:'来自你上传的文件：只显示本地 RDKit 分析。',multi:'文件含 {n} 个结构，这里使用第 1 个。',toExp:'分子探索',toProp:'性质',
+g:{hydroxyl:'羟基',carbonyl:'羰基',carboxylic:'羧酸',ester:'酯',ether:'醚',amine:'胺',amide:'酰胺',aldehyde:'醛',ketone:'酮',nitrile:'腈',nitro:'硝基',halogen:'卤素',aromatic:'芳香环',alkene:'烯',alkyne:'炔',thiol:'硫醇'}}};
+var RX={
+hydroxyl:[['Oxidation to aldehyde or ketone (primary alcohol → aldehyde, secondary → ketone)','氧化为醛或酮（伯醇→醛，仲醇→酮）','PCC; Swern; Dess–Martin periodinane'],['Esterification','酯化','acyl chloride or anhydride + base; or carboxylic acid + acid catalyst (Fischer)'],['Ether formation (Williamson)','成醚（Williamson）','NaH or K2CO3, then alkyl halide'],['Conversion to a leaving group or halide','转化为离去基团或卤代物','TsCl or MsCl + base; SOCl2; PBr3']],
+carbonyl:[['Nucleophilic addition','亲核加成','organolithium or Grignard reagents; hydride donors'],['Reduction','还原','NaBH4 (aldehydes, ketones); LiAlH4 (also esters, acids, amides)'],['Wittig olefination (aldehydes, ketones)','Wittig 烯烃化（醛、酮）','phosphonium ylide']],
+carboxylic:[['Fischer esterification','Fischer 酯化','alcohol, acid catalyst, heat'],['Amide coupling','酰胺偶联','amine + coupling reagent (e.g. EDC/HOBt, HATU)'],['Reduction to primary alcohol','还原为伯醇','LiAlH4 or BH3'],['Conversion to acid chloride','转化为酰氯','SOCl2 or oxalyl chloride']],
+ester:[['Hydrolysis (saponification)','水解（皂化）','NaOH or LiOH in water, then acidify'],['Reduction to alcohol','还原为醇','LiAlH4'],['Partial reduction to aldehyde','部分还原为醛','DIBAL-H at low temperature'],['Transesterification','酯交换','alcohol + acid or base catalyst'],['Aminolysis to amide','氨解成酰胺','amine, often with heating or activation']],
+ether:[['Acidic cleavage','酸性条件下断裂','HBr or HI; BBr3 for aryl methyl ethers']],
+amine:[['Acylation to amide','酰化成酰胺','acyl chloride or anhydride + base'],['Alkylation (over-alkylation is a common problem)','烷基化（容易过度烷基化）','alkyl halide + base'],['Reductive amination','还原胺化','aldehyde or ketone + NaBH3CN or NaBH(OAc)3'],['Salt formation','成盐','acid, e.g. HCl']],
+amide:[['Hydrolysis','水解','strong acid or base, heat'],['Reduction to amine','还原为胺','LiAlH4'],['Dehydration of a primary amide to a nitrile','伯酰胺脱水成腈','POCl3, P2O5 or similar']],
+aldehyde:[['Oxidation to carboxylic acid','氧化为羧酸','Pinnick (NaClO2); KMnO4; Jones'],['Reduction to primary alcohol','还原为伯醇','NaBH4'],['Reductive amination','还原胺化','amine + NaBH3CN or NaBH(OAc)3'],['Aldol condensation','羟醛缩合','base or acid catalysis; needs an enolisable partner']],
+ketone:[['Reduction to secondary alcohol','还原为仲醇','NaBH4 or LiAlH4'],['Grignard addition to give a tertiary alcohol','Grignard 加成得到叔醇','RMgX, then aqueous work-up'],['Wittig olefination','Wittig 烯烃化','phosphonium ylide'],['Reductive amination','还原胺化','amine + NaBH3CN or NaBH(OAc)3'],['α-Functionalisation via enolates','经烯醇负离子的 α 位官能化','base (e.g. LDA), then electrophile']],
+nitrile:[['Hydrolysis to carboxylic acid (or amide)','水解为羧酸（或酰胺）','aqueous acid or base, heat'],['Reduction to primary amine','还原为伯胺','LiAlH4, or H2 with a metal catalyst'],['Grignard addition to give a ketone','与 Grignard 试剂加成得到酮','RMgX, then aqueous acid']],
+nitro:[['Reduction to amine','还原为胺','H2 with Pd/C; Fe/HCl; SnCl2']],
+halogen:[['Nucleophilic substitution (alkyl halides)','亲核取代（卤代烷）','nucleophile; SN1 or SN2 depending on structure'],['Cross-coupling (aryl halides)','交叉偶联（芳基卤）','Suzuki, Heck, Sonogashira or Buchwald–Hartwig; Pd catalyst'],['Organometallic formation','形成有机金属试剂','Mg (Grignard) or Li; incompatible with acidic hydrogens']],
+aromatic:[['Electrophilic aromatic substitution','亲电芳香取代','nitration, halogenation, sulfonation, Friedel–Crafts; substituents direct the position'],['Hydrogenation of the ring (harsh conditions)','芳环氢化（条件较剧烈）','H2, high pressure, metal catalyst']],
+alkene:[['Hydrogenation','氢化','H2 with Pd/C'],['Epoxidation','环氧化','mCPBA'],['Dihydroxylation','双羟化','OsO4 with NMO'],['Hydrohalogenation or hydration (Markovnikov)','氢卤化或水合（马氏规则）','HX; aqueous acid'],['Ozonolysis','臭氧解','O3, then reductive or oxidative work-up'],['Olefin metathesis','烯烃复分解','Grubbs catalysts']],
+alkyne:[['Partial hydrogenation to a cis-alkene','部分氢化为顺式烯烃','H2, Lindlar catalyst'],['Reduction to a trans-alkene','还原为反式烯烃','Na in liquid NH3'],['Hydration to a ketone','水合成酮','Hg(II) with acid, or modern alternatives'],['Sonogashira coupling (terminal alkynes)','Sonogashira 偶联（末端炔）','Pd/Cu catalysts, aryl or vinyl halide'],['Azide–alkyne cycloaddition (click)','叠氮–炔环加成（点击化学）','Cu(I) catalysis, azide']],
+thiol:[['Oxidation to a disulfide','氧化为二硫键','I2 or air, mild base'],['Alkylation to a thioether','烷基化成硫醚','base + alkyl halide'],['Thiol–ene or Michael addition','巯基–烯或 Michael 加成','radical initiator or base']]};
+var RN={hydroxyl:['Phenols (OH on an aromatic ring) behave differently. For example, they are not oxidised to carbonyl compounds this way.','酚羟基（连在芳环上）的行为不同，例如不能这样氧化成羰基化合物。'],halogen:['Alkyl halides and aryl halides react very differently.','卤代烷和芳基卤的反应性差别很大。']};
+var RT=[
+{k:'ester',t:['Ester ⇒ carboxylic acid (or acyl chloride, anhydride) + alcohol','酯 ⇒ 羧酸（或酰氯、酸酐）+ 醇']},
+{k:'amide',t:['Amide ⇒ carboxylic acid (or an activated acid) + amine','酰胺 ⇒ 羧酸（或活化的酸）+ 胺']},
+{k:'ether',t:['Ether ⇒ alcohol or phenol + alkyl halide (Williamson). Aryl ethers can also be made by metal-catalysed coupling.','醚 ⇒ 醇或酚 + 卤代烷（Williamson）。芳基醚也可由金属催化偶联得到。']},
+{k:'amine',t:['Amine ⇒ aldehyde or ketone + amine (reductive amination); or alkyl halide + amine; or reduction of a nitro, nitrile or amide group','胺 ⇒ 醛或酮 + 胺（还原胺化）；或卤代烷 + 胺；或由硝基、腈、酰胺还原得到']},
+{k:'hydroxyl',t:['Secondary or tertiary alcohol ⇒ carbonyl compound + Grignard or organolithium reagent. Alcohols also come from reducing carbonyl compounds.','仲醇或叔醇 ⇒ 羰基化合物 + Grignard 或有机锂试剂。醇也可由羰基化合物还原得到。']},
+{k:'alkene',t:['Alkene ⇒ carbonyl compound + phosphonium ylide (Wittig); or elimination from an alcohol or halide; or olefin metathesis','烯烃 ⇒ 羰基化合物 + 磷叶立德（Wittig）；或由醇、卤代物消除；或烯烃复分解']},
+{k:'ketone',t:['Ketone ⇒ oxidation of a secondary alcohol; aryl ketones from Friedel–Crafts acylation; or acyl derivative + organometallic reagent','酮 ⇒ 仲醇氧化；芳基酮可由 Friedel–Crafts 酰基化得到；或酰基衍生物 + 有机金属试剂']},
+{k:'nitrile',t:['Nitrile ⇒ alkyl halide + cyanide; or dehydration of a primary amide','腈 ⇒ 卤代烷 + 氰化物；或伯酰胺脱水']},
+{k:'carboxylic',t:['Carboxylic acid ⇒ oxidation of a primary alcohol or aldehyde; hydrolysis of a nitrile or ester; or Grignard reagent + CO2','羧酸 ⇒ 伯醇或醛氧化；腈或酯水解；或 Grignard 试剂 + CO2']},
+{k:'biaryl',t:['Biaryl bond ⇒ aryl halide + aryl boronic acid (Suzuki coupling), or a related cross-coupling','联芳基键 ⇒ 芳基卤 + 芳基硼酸（Suzuki 偶联）或相关的交叉偶联']}];
+var RXQ=[['Esterification','酯化','esterification'],['Amide coupling','酰胺偶联','"amide bond formation" OR "amide coupling"'],['Reductive amination','还原胺化','"reductive amination"'],['Suzuki coupling','Suzuki 偶联','"Suzuki-Miyaura" OR "Suzuki coupling"'],['Wittig reaction','Wittig 反应','"Wittig reaction"'],['Grignard reaction','Grignard 反应','"Grignard reagent" OR "Grignard reaction"'],['Aldol reaction','羟醛缩合','"aldol reaction"'],['Diels-Alder','Diels–Alder 反应','"Diels-Alder"'],['Click chemistry','点击化学','"click chemistry" OR CuAAC'],['Hydrogenation','催化氢化','"catalytic hydrogenation"'],['Retrosynthesis','逆合成分析','retrosynthesis OR "retrosynthetic analysis"']];
+var BIARYL='[a;R]-!@[a;R]';
+var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',TOOL='tool=moleculelab-ai'+(NCBI_EMAIL?'&email='+encodeURIComponent(NCBI_EMAIL):''),
+PF='Title,MolecularFormula,MolecularWeight,ExactMass,SMILES,ConnectivitySMILES,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount,Charge',
+RD=null,cur=null,cands=null,lang='en',LT={mode:'mol',rx:null,j:'',rev:0,free:0,off:0,res:null,err:null,busy:0},
+JN=['','J Am Chem Soc','J Org Chem','Org Lett','Angew Chem Int Ed Engl','Chem Rev','J Med Chem','Nature','Science'];
+var $=function(i){return document.getElementById(i)},E=encodeURIComponent,MET=/^(Li|Na|K|Rb|Cs|Be|Mg|Ca|Sr|Ba|Al|Ga|Sn|Pb|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Zr|Mo|Ru|Rh|Pd|Ag|Cd|Pt|Au|Hg)$/;
+var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
+try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
+function setMol(o){var m=o.smiles&&RD.get_mol(o.smiles);o.g=[];o.biaryl=false;
+if(!m)o.bad=1;else{var mb=m.get_molblock().split('\n'),n=parseInt(mb[3].substr(0,3)),sy=[];for(var i=0;i<n;i++)sy.push(mb[4+i].substr(31,3).trim());
+o.org=!(o.smiles.indexOf('.')>-1||sy.indexOf('C')<0||sy.some(function(x){return MET.test(x)}));
+if(o.org){G.forEach(function(g){var c=0;g[1].forEach(function(sm){var q=RD.get_qmol(sm);if(!q)return;var r=[];try{r=JSON.parse(m.get_substruct_matches(q))}catch(e){}q.delete();if(Array.isArray(r))c+=r.length});if(c)o.g.push({k:g[0],c:c})});
+var qb=RD.get_qmol(BIARYL);if(qb){var rb=[];try{rb=JSON.parse(m.get_substruct_matches(qb))}catch(e){}qb.delete();o.biaryl=Array.isArray(rb)&&rb.length>0}}m.delete()}
+cur=o;cands=null;say('');LT.res=null;LT.off=0;LT.err=null;if(o.cid&&o.org){LT.mode='mol';LT.rx=null}else if(LT.mode==='mol')LT.rx=null;render();if(showLit())litSearch()}
+function showLit(){return (LT.mode==='mol'&&cur&&cur.cid&&cur.org)||(LT.mode==='rx'&&LT.rx!=null)}
+function xl(p){return cur.cid?p+'?cid='+cur.cid:p+'?q='+encodeURIComponent(cur.smiles)+'&t=smiles'}
+function matchRx(q){var n=q.toLowerCase().trim();for(var i=0;i<RXQ.length;i++){var en=RXQ[i][0].toLowerCase(),zh=RXQ[i][1];if(n===en||n===zh||(n.length>=5&&en.indexOf(n)===0)||(n.length>=2&&/[\u4e00-\u9fa5]/.test(n)&&zh.indexOf(n)===0))return i}return -1}
+function term(){var b;if(LT.mode==='rx'&&LT.rx!=null)b='('+RXQ[LT.rx][2]+')';else if(cur&&cur.cid)b='"'+String(cur.title).replace(/"/g,'')+'"[Title/Abstract] AND (synthesis OR "synthetic route" OR "total synthesis")';else return null;
+b+=' AND "journal article"[pt]';if(LT.j)b+=' AND "'+LT.j+'"[Journal]';if(LT.rev)b+=' AND review[pt]';if(LT.free)b+=' AND free full text[sb]';return b}
+/* ---- views ---- */
+function molPart(){var t=L[lang],i=ix(),c=cur,h='<div class="head"><h2>'+esc(c.title)+'</h2><span class="mono">'+sub(esc((c.pc||{}).MolecularFormula))+'</span></div><p class="mono">SMILES: '+esc(c.smiles)+(c.cid?' · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid+'" target="_blank" rel="noopener">PubChem CID '+c.cid+'</a>':'')+'</p><p class="bar"><a class="chip" href="'+xl('explorer.html')+'">→ '+t.toExp+'</a><a class="chip" href="'+xl('property.html')+'">→ '+t.toProp+'</a></p>';
+if(c.bad)return h+'<div class="warn">'+t.badsmi+'</div>';
+if(c.src==='file')h+='<div class="warn">'+t.fromfile+(c.n>1?' '+t.multi.replace('{n}',c.n):'')+'</div>';
+if(!c.org)return h+'<div class="warn">'+t.nonorg+'</div>';
+h+='<div class="card"><h3>'+t.gT+'</h3>'+(c.g.length||c.biaryl?'<div class="bar" style="flex-wrap:wrap">'+c.g.map(function(x){return '<span class="chip">'+t.g[x.k]+' ×'+x.c+'</span>'}).join('')+(c.biaryl?'<span class="chip">'+t.biaryl+'</span>':'')+'</div>':'<p class="note">'+t.gNone+'</p>')+'</div>';
+var rx=c.g.filter(function(x){return RX[x.k]});
+if(rx.length)h+='<div class="card"><h3>'+t.rxT+'</h3><p class="note">'+t.own+'</p>'+rx.map(function(x){return '<h4 style="margin:14px 0 4px">'+t.g[x.k]+'</h4><ul class="rl">'+RX[x.k].map(function(r){return '<li>'+r[i]+'<span class="mono">'+t.cond+': '+esc(r[2])+'</span></li>'}).join('')+'</ul>'+(RN[x.k]?'<p class="note">'+RN[x.k][i]+'</p>':'')}).join('')+'</div>';
+var keys=c.g.map(function(x){return x.k}).concat(c.biaryl?['biaryl']:[]),rt=RT.filter(function(r){return keys.indexOf(r.k)>-1});
+return h+'<div class="card"><h3>'+t.retT+'</h3><p class="note">'+t.own+'</p>'+(rt.length?'<ul class="rl">'+rt.map(function(r){return '<li>'+r.t[i]+'</li>'}).join('')+'</ul>':'<p class="note">'+t.retNone+'</p>')+'</div>'}
+function render(){var t=L[lang],o=$('out');if(cands){o.innerHTML=candsHTML();return}
+var h='<div class="warn">'+t.intro+'</div>'+(cur?molPart():'')+'<div class="card"><h3>'+t.byType+'</h3><div class="bar" style="flex-wrap:wrap">'+RXQ.map(function(r,i){return '<button class="chip" data-rx="'+i+'">'+r[lang==='zh'?1:0]+'</button>'}).join('')+'</div></div>';
+if(showLit())h+='<div class="card lit"><h3>'+t.litT+'</h3><div id="lit"></div></div>';o.innerHTML=h;drawLit()}
+/* ---- literature (PubMed) ---- */
+function litHTML(){var t=L[lang],i=ix(),h='<p><b>'+(LT.mode==='rx'?t.litRxT.replace('{r}',RXQ[LT.rx][i]):t.litMolT.replace('{m}',esc(cur.title)))+'</b></p>';
+if(LT.mode==='rx'&&cur&&cur.cid&&cur.org)h+='<p><button class="chip" data-lm="1">'+t.back.replace('{m}',esc(cur.title))+'</button></p>';
+h+='<div class="ctr">'+t.jr+': <select id="lj">'+JN.map(function(j){return '<option value="'+esc(j)+'"'+(LT.j===j?' selected':'')+'>'+(j||t.all)+'</option>'}).join('')+'</select><label><input type="checkbox" id="lr"'+(LT.rev?' checked':'')+'> '+t.rev+'</label><label><input type="checkbox" id="lf"'+(LT.free?' checked':'')+'> '+t.free+'</label></div>';
+if(LT.busy)h+='<p class="note">'+t.litLoad+'</p>';
+else if(LT.err)h+='<p class="note" style="color:var(--bad)">'+t.litErr+esc(LT.err)+'</p>';
+else if(LT.res){var r=LT.res;if(!r.items.length)h+='<p class="note">'+t.none+'</p>';else{
+h+='<p class="note">'+t.found.replace('{n}',r.count).replace('{a}',LT.off+1).replace('{b}',LT.off+r.items.length)+'</p><ul>'+r.items.map(function(x){var au=(x.authors||[]).slice(0,3).map(function(a){return a.name}).join(', ')+((x.authors||[]).length>3?' et al.':''),doi=(x.articleids||[]).filter(function(a){return a.idtype==='doi'})[0];
+return '<li><a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(x.uid)+'/" target="_blank" rel="noopener">'+esc(x.title)+'</a><div class="note">'+[esc(au),esc(x.source),esc((x.pubdate||'').slice(0,4))].filter(Boolean).join(' · ')+(doi?' · <a href="https://doi.org/'+esc(doi.value)+'" target="_blank" rel="noopener">DOI</a>':'')+'</div></li>'}).join('')+'</ul><div class="bar">'+(LT.off>0?'<button class="sm" id="lprev">'+t.prev+'</button>':'')+(LT.off+r.items.length<r.count?'<button class="sm" id="lmore">'+t.more+'</button>':'')+'</div>'}}
+return h+'<p class="note">'+t.ncbi+' <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank" rel="noopener">'+t.pol+'</a>.</p>'}
+function drawLit(){var el=$('lit');if(el)el.innerHTML=litHTML()}
+async function litSearch(){var tm=term();if(!tm)return;LT.busy=1;LT.err=null;drawLit();
+try{var s=await J(EU+'esearch.fcgi?db=pubmed&retmode=json&retmax=10&retstart='+LT.off+'&sort=relevance&term='+E(tm)+'&'+TOOL),r=s.esearchresult||{},ids=r.idlist||[],items=[];
+if(r.ERROR)throw new Error(r.ERROR);
+if(ids.length){var u=await J(EU+'esummary.fcgi?db=pubmed&retmode=json&id='+ids.join(',')+'&'+TOOL);items=ids.map(function(id){return u.result&&u.result[id]?Object.assign({uid:id},u.result[id]):null}).filter(Boolean)}
+LT.res={count:+r.count||0,items:items}}catch(e){LT.err=e.message;LT.res=null}LT.busy=0;drawLit()}
+/* ---- search ---- */
+async function go(q,ty){q=q.trim();if(!q)return;cands=null;var rx=ty==='auto'?matchRx(q):-1;
+if(rx>-1){cur=null;LT.mode='rx';LT.rx=rx;LT.off=0;LT.res=null;say('');render();litSearch();return}
+say(L[lang].load);try{await ready}catch(e){return say(L[lang].rdfail,1)}
+try{var k=detect(q,ty);
+if(k==='smiles'){if(await bySmiles(q))return say('');if(ty!=='auto')return say(L[lang].badsmi,1);k='name'}
+if(k==='formula'){var j=await J(PUG+'/compound/fastformula/'+E(hill(q))+'/cids/JSON?MaxRecords=12');if(j.Waiting)return say(L[lang].nonet+'PubChem is still processing, please retry.',1);var ids=j.IdentifierList.CID;if(ids.length===1)await loadCid(ids[0]);else await showCands(ids);return say('')}
+var j2=await J(PUG+'/compound/name/'+E(q)+'/cids/JSON'),i2=j2.IdentifierList.CID;if(i2.length===1)await loadCid(i2[0]);else await showCands(i2.slice(0,12));say('')
+}catch(e){if(e.st===404){if(ty==='auto'&&RD.get_mol(q)){await bySmiles(q);return say('')}return say(L[lang].nf,1)}say(L[lang].nonet+e.message,1)}}
+function navPaint(a){var z=lang==='zh',N=[['explorer.html','Molecular Explorer','分子探索'],['property.html','Property Prediction','性质预测'],['reaction.html','Reaction &amp; Retrosynthesis','反应与逆合成'],['','AI Molecular Design','AI 分子设计'],['','Materials','材料与功能分子'],['library.html','My molecules','我的分子库']];
+$('nav').innerHTML=N.map(function(n){var l=z?n[2]:n[1];return !n[0]?'<i title="'+(z?'后续开放':'Coming soon')+'">'+l+'</i>':'<a href="'+n[0]+'"'+(n[0]===a?' class="on"':'')+'>'+l+'</a>'}).join('')}
+
+function lbl(){var t=L[lang];navPaint('reaction.html');$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;$('fbt').textContent=t.file;
+var ty=$('ty'),v=ty.value||'auto';ty.innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');ty.value=v;
+document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
+document.addEventListener('click',function(e){var b;
+if((b=e.target.closest('[data-rx]'))){LT.mode='rx';LT.rx=+b.dataset.rx;LT.off=0;LT.res=null;render();litSearch()}
+else if(e.target.closest('[data-lm]')){LT.mode='mol';LT.rx=null;LT.off=0;LT.res=null;render();litSearch()}
+else if((b=e.target.closest('[data-cid]'))){say(L[lang].load);loadCid(+b.dataset.cid).then(function(){say('')}).catch(function(x){say(L[lang].nonet+x.message,1)})}
+else if((b=e.target.closest('[data-l]'))){lang=b.dataset.l;try{localStorage.setItem('ml-lang',lang)}catch(x){}lbl();render()}
+else if(e.target.id==='lmore'){LT.off+=10;litSearch()}
+else if(e.target.id==='lprev'){LT.off=Math.max(0,LT.off-10);litSearch()}});
+document.addEventListener('change',function(e){var t=e.target;if(t.id==='lj'){LT.j=t.value}else if(t.id==='lr'){LT.rev=t.checked?1:0}else if(t.id==='lf'){LT.free=t.checked?1:0}else return;LT.off=0;litSearch()});
+$('go').onclick=function(){go($('q').value,$('ty').value)};$('q').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+$('qx').onclick=function(){$('q').value='';$('q').focus()};
+$('fl').onchange=function(){var f=this.files[0];this.value='';if(f)readFile(f)};
+lbl();var P=new URLSearchParams(location.search),T0=P.get('t'),TOK=['auto','name','formula','smiles'].indexOf(T0)>-1;if(TOK)$('ty').value=T0;
+if(P.get('file')){try{var FF=JSON.parse(sessionStorage.getItem('ml-file')||'null');sessionStorage.removeItem('ml-file');if(FF)readFile({name:FF.name,text:function(){return Promise.resolve(FF.text)}})}catch(e){}}
+else if(P.get('q')){$('q').value=P.get('q');go(P.get('q'),TOK?T0:'auto')}
+else if(P.get('cid')){say(L[lang].load);ready.then(function(){return loadCid(+P.get('cid'))}).then(function(){say('')}).catch(function(x){say(L[lang].nonet+x.message,1)})}
+render();
+
+</script>
+</body>
+</html>
