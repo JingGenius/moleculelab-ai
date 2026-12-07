@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My molecules · MoleculeLab AI</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#0e1726;--mute:#5b6878;--line:#d3dce8;--acc:#2540ff;--acc2:#00a3b8;--accbg:rgba(37,64,255,.08);--warn:#8a5a00;--warnbg:#fff4dc;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1319;--panel:#161e28;--ink:#e8eef6;--mute:#93a1b2;--line:#2a3745;--acc:#7c93ff;--acc2:#3fd0e3;--accbg:rgba(124,147,255,.12);--warn:#f1c36b;--warnbg:#2e2412;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+header a{color:var(--mute);text-decoration:none;font:600 15px ui-monospace,Consolas,monospace}
+header span{flex:1;color:var(--acc);font-weight:600}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--mute);padding:5px 12px;font:inherit;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--panel)}
+main{max-width:1100px;margin:0 auto;padding:24px 22px 60px}
+.tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tool input[type=search],.tool select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.tool input[type=search]{flex:1;min-width:220px}
+.sm{border:0;border-radius:10px;background:var(--acc);color:var(--panel);font:inherit;font-weight:600;cursor:pointer;padding:8px 14px;font-size:13.5px}
+.sm.o{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.sm.d{background:none;color:var(--bad);border:1px solid var(--line);padding:5px 10px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#msg{margin:12px 0;color:var(--mute)}#msg.err{color:var(--bad)}
+.warn{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:8px;font-size:14px;margin:14px 0}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:14px}
+.m{display:flex;flex-direction:column;gap:6px}
+.th{height:120px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.th svg{max-width:100%;max-height:100%}
+.mono{font:12.5px ui-monospace,Consolas,monospace;color:var(--mute);word-break:break-all}
+.m input[type=text],.m textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px}
+.m textarea{min-height:52px;resize:vertical}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#cmp{margin-top:18px}#cmp .wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+td.t{background:#fff;text-align:center}td.t svg{max-width:100%}
+a{color:var(--acc)}
+@media (max-width:760px){header{padding:12px 16px}main{padding:18px 14px 50px}}
+</style>
+</head>
+<body>
+<header><a href="index.html">← MoleculeLab AI</a><span id="ttl"></span><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<main>
+<div class="warn" id="loc"></div>
+<div class="tool"><input type="search" id="s" autocomplete="off"><select id="so"></select><button class="sm o" id="ej"></button><button class="sm o" id="ec"></button><label class="sm o" id="il" style="display:inline-block"><span id="it"></span><input type="file" id="fi" accept=".json,application/json" hidden></label></div>
+<div id="msg"></div><div id="cmp"></div><div id="list"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
+<script>
+var L={en:{ttl:'My molecules',ph:'Search name, formula, SMILES, tag or note',so:['Newest first','Name A–Z','Molecular weight'],ej:'Export JSON',ec:'Export CSV',imp:'Import JSON',
+count:'{n} molecules',empty:'Nothing here yet. Open Molecular Explorer, search a molecule and click “Save to library”.',nomatch:'No molecule matches your search.',
+local:'Your library is stored only in this browser on this computer. Clearing browser data or switching computers will lose it, so export a backup regularly.',
+del:'Delete',delc:'Delete this molecule from your library?',tags:'Tags, comma separated',note:'Notes',cmp:'Compare',cmpHint:'Select at least 2 molecules (up to 4) to compare them side by side.',max4:'You can compare up to 4 molecules.',
+saveErr:'Could not save. Browser storage may be full or disabled.',impOk:'Imported {n} of {m} records. Duplicates and invalid records were skipped.',impBad:'This file is not a valid library export.',
+src:{pubchem:'PubChem',file:'File',smiles:'SMILES',import:'Import'},cls:{org:'Organic',inorg:'Inorganic',ionic:'Ionic / multi-component',metal:'Metal-containing'},
+snap:'Values are the snapshot saved with each molecule: local RDKit {v} and PubChem where available. Descriptors that do not apply to a compound type are left blank.',
+r:{st:'Structure',fo:'Formula',cl:'Class',mw:'Molecular weight',em:'Exact mass',lp:'LogP (RDKit Crippen)',xl:'LogP (PubChem XLogP3)',tp:'TPSA (RDKit)',tx:'TPSA (PubChem)',hd:'H-bond donors',ha:'H-bond acceptors',rb:'Rotatable bonds',rg:'Ring count',hv:'Heavy atoms',fs:'Fraction Csp3',ch:'Formal charge',gr:'Functional groups',sr:'Source',nt:'Notes'},
+g:{hydroxyl:'Hydroxyl',carbonyl:'Carbonyl',carboxylic:'Carboxylic acid',ester:'Ester',ether:'Ether',amine:'Amine',amide:'Amide',aldehyde:'Aldehyde',ketone:'Ketone',nitrile:'Nitrile',nitro:'Nitro',halogen:'Halogen',aromatic:'Aromatic ring',alkene:'Alkene',alkyne:'Alkyne',thiol:'Thiol'}},
+zh:{ttl:'我的分子库',ph:'搜索名称、分子式、SMILES、标签或备注',so:['最新添加在前','名称 A–Z','分子量'],ej:'导出 JSON',ec:'导出 CSV',imp:'导入 JSON',
+count:'共 {n} 个分子',empty:'这里还没有分子。打开分子探索页，搜索一个分子，点“加入分子库”。',nomatch:'没有符合搜索条件的分子。',
+local:'分子库只保存在这台电脑的这个浏览器里。清除浏览器数据或换电脑都会丢失，请定期导出备份。',
+del:'删除',delc:'确定从分子库中删除这个分子吗？',tags:'标签，用逗号分隔',note:'备注',cmp:'比较',cmpHint:'至少选 2 个分子（最多 4 个），并排比较。',max4:'最多只能同时比较 4 个分子。',
+saveErr:'保存失败，浏览器存储可能已满或被禁用。',impOk:'已导入 {m} 条中的 {n} 条，重复和无效的记录已跳过。',impBad:'这个文件不是有效的分子库导出文件。',
+src:{pubchem:'PubChem',file:'文件',smiles:'SMILES',import:'导入'},cls:{org:'有机化合物',inorg:'无机化合物',ionic:'离子 / 多组分',metal:'含金属'},
+snap:'数值是每个分子保存时的快照：本地 RDKit {v}，以及可得的 PubChem 数据。不适用于该化合物类型的描述符留空。',
+r:{st:'结构',fo:'分子式',cl:'类别',mw:'分子量',em:'精确质量',lp:'LogP（RDKit Crippen）',xl:'LogP（PubChem XLogP3）',tp:'TPSA（RDKit）',tx:'TPSA（PubChem）',hd:'氢键供体',ha:'氢键受体',rb:'可旋转键',rg:'环数量',hv:'非氢原子数',fs:'Fsp3',ch:'形式电荷',gr:'官能团',sr:'来源',nt:'备注'},
+g:{hydroxyl:'羟基',carbonyl:'羰基',carboxylic:'羧酸',ester:'酯',ether:'醚',amine:'胺',amide:'酰胺',aldehyde:'醛',ketone:'酮',nitrile:'腈',nitro:'硝基',halogen:'卤素',aromatic:'芳香环',alkene:'烯',alkyne:'炔',thiol:'硫醇'}}};
+var LK='ml-library',lang='en',lib=[],sel=[],RD=null,RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/';
+var $=function(i){return document.getElementById(i)};
+var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
+try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sub(f){return esc(f).replace(/\d+/g,'<sub>$&</sub>')}
+function fm(v,n){return v==null||v===''||isNaN(v)?'—':(+v).toFixed(n)}
+function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
+function load(){try{var a=JSON.parse(localStorage.getItem(LK)||'[]');lib=Array.isArray(a)?a:[]}catch(e){lib=[]}}
+function save(){try{localStorage.setItem(LK,JSON.stringify(lib));return true}catch(e){say(L[lang].saveErr,1);return false}}
+function byId(id){return lib.filter(function(x){return x.id===id})[0]}
+/* ---- pure helpers (tested separately) ---- */
+function cell(v){var s=String(v==null?'':v);if(typeof v!=='number'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function toCSV(a){var h=['id','name','formula','smiles','pubchem_cid','source','created','class','mw','exact_mass','logp_rdkit','tpsa_rdkit','hbd','hba','rotatable_bonds','rings','heavy_atoms','fsp3','charge','groups','tags','note'];
+return [h.map(cell).join(',')].concat(a.map(function(m){var d=m.d||{};return [m.id,m.name,m.formula,m.smiles,m.cid,m.src,m.created,m.cls,d.mw,d.em,d.logp,d.tpsa,d.hbd,d.hba,d.rot,d.rings,d.heavy,d.fsp3,d.charge,(m.groups||[]).join(';'),(m.tags||[]).join(';'),m.note].map(cell).join(',')})).join('\r\n')}
+function parseImport(txt,have){var a;try{a=JSON.parse(txt)}catch(e){return {ok:false}}if(!Array.isArray(a))return {ok:false};var add=[],seen={};have.forEach(function(x){seen[x.smiles]=1});
+a.forEach(function(m,i){if(!m||typeof m.smiles!=='string'||!m.smiles||seen[m.smiles])return;seen[m.smiles]=1;
+add.push({id:'m'+Date.now().toString(36)+i,name:String(m.name||m.smiles).slice(0,120),smiles:m.smiles.slice(0,2000),cid:+m.cid||null,formula:String(m.formula||'').slice(0,60),cls:String(m.cls||''),src:String(m.src||'import'),created:String(m.created||new Date().toISOString()),note:String(m.note||'').slice(0,2000),tags:Array.isArray(m.tags)?m.tags.slice(0,10).map(String):[],d:m.d&&typeof m.d==='object'?m.d:{},pc:m.pc&&typeof m.pc==='object'?m.pc:{},groups:Array.isArray(m.groups)?m.groups.map(String):[],rec:Array.isArray(m.rec)?m.rec:[]})});
+return {ok:true,add:add,total:a.length}}
+function filt(a,q,k){q=String(q||'').toLowerCase().trim();var r=a.filter(function(m){return !q||[m.name,m.formula,m.smiles,m.note,(m.tags||[]).join(' ')].join(' ').toLowerCase().indexOf(q)>-1});
+r.sort(k==='name'?function(x,y){return String(x.name).localeCompare(String(y.name))}:k==='mw'?function(x,y){return ((x.d&&x.d.mw)||0)-((y.d&&y.d.mw)||0)}:function(x,y){return String(y.created).localeCompare(String(x.created))});return r}
+/* ---- rendering ---- */
+function srcHTML(m){var t=L[lang],s=t.src[m.src]||esc(m.src);return m.cid?'<a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+(+m.cid)+'" target="_blank" rel="noopener">PubChem CID '+(+m.cid)+'</a>':s}
+function list(){var t=L[lang],a=filt(lib,$('s').value,$('so').value),h='';
+if(!lib.length)h='<p class="note">'+t.empty+'</p>';else if(!a.length)h='<p class="note">'+t.nomatch+'</p>';
+else h=a.map(function(m){var d=m.d||{};return '<div class="card m"><div class="th" data-sv="'+esc(m.id)+'"></div><label><input type="checkbox" data-sel="'+esc(m.id)+'"'+(sel.indexOf(m.id)>-1?' checked':'')+'> <b>'+esc(m.name)+'</b></label>'
++'<div class="mono">'+sub(m.formula||'')+' · MW '+fm(d.mw,2)+(d.logp!=null?' · LogP '+fm(d.logp,2):'')+'</div><div class="mono">'+esc(m.smiles)+'</div><div class="note">'+srcHTML(m)+' · '+esc(new Date(m.created).toLocaleDateString())+'</div>'
++'<input type="text" data-tags="'+esc(m.id)+'" value="'+esc((m.tags||[]).join(', '))+'" placeholder="'+t.tags+'"><textarea data-note="'+esc(m.id)+'" placeholder="'+t.note+'">'+esc(m.note||'')+'</textarea>'
++'<div class="row"><span class="note">'+t.cls[m.cls]+'</span><button class="sm d" data-del="'+esc(m.id)+'">'+t.del+'</button></div></div>'}).join('');
+$('list').innerHTML=h;say(t.count.replace('{n}',lib.length));thumbs()}
+function thumbs(){ready.then(function(){document.querySelectorAll('[data-sv]').forEach(function(el){var m=byId(el.dataset.sv),r=m&&RD.get_mol(m.smiles);if(r){el.innerHTML=r.get_svg(180,120);r.delete()}})}).catch(function(){})}
+function cmp(){var t=L[lang],el=$('cmp'),ms=sel.map(byId).filter(Boolean);
+if(ms.length<2){el.innerHTML=ms.length?'<p class="note">'+t.cmpHint+'</p>':'';return}
+var R=[['fo',function(m){return sub(m.formula||'')}],['cl',function(m){return t.cls[m.cls]||'—'}],['mw',function(m){return fm((m.d||{}).mw,2)}],['em',function(m){return fm((m.d||{}).em,4)}],['lp',function(m){return fm((m.d||{}).logp,2)}],['xl',function(m){return fm((m.pc||{}).xlogp,1)}],['tp',function(m){return fm((m.d||{}).tpsa,2)}],['tx',function(m){return fm((m.pc||{}).tpsa,2)}],['hd',function(m){return fm((m.d||{}).hbd,0)}],['ha',function(m){return fm((m.d||{}).hba,0)}],['rb',function(m){return fm((m.d||{}).rot,0)}],['rg',function(m){return fm((m.d||{}).rings,0)}],['hv',function(m){return fm((m.d||{}).heavy,0)}],['fs',function(m){return fm((m.d||{}).fsp3,2)}],['ch',function(m){return fm((m.d||{}).charge,0)}],['gr',function(m){return (m.groups||[]).map(function(g){return esc(t.g[g]||g)}).join(', ')||'—'}],['sr',srcHTML],['nt',function(m){return esc(m.note||'')||'—'}]];
+el.innerHTML='<div class="card"><h3 style="margin:0 0 8px">'+t.cmp+'</h3><div class="wrap"><table><tr><th></th>'+ms.map(function(m){return '<th>'+esc(m.name)+'</th>'}).join('')+'</tr><tr><th>'+t.r.st+'</th>'+ms.map(function(m){return '<td class="t" data-sv2="'+esc(m.id)+'"></td>'}).join('')+'</tr>'
++R.map(function(r){return '<tr><th>'+t.r[r[0]]+'</th>'+ms.map(function(m){return '<td>'+r[1](m)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div><p class="note">'+t.snap.replace('{v}',esc(((ms[0].d||{}).rdkit)||''))+'</p></div>';
+ready.then(function(){document.querySelectorAll('[data-sv2]').forEach(function(c){var m=byId(c.dataset.sv2),r=m&&RD.get_mol(m.smiles);if(r){c.innerHTML=r.get_svg(200,150);r.delete()}})}).catch(function(){})}
+function dl(name,text,type){var b=new Blob([text],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+function lbl(){var t=L[lang];$('ttl').textContent=t.ttl;$('s').placeholder=t.ph;$('ej').textContent=t.ej;$('ec').textContent=t.ec;$('it').textContent=t.imp;$('loc').textContent=t.local;
+var so=$('so'),v=so.value||'new';so.innerHTML=['new','name','mw'].map(function(k,i){return '<option value="'+k+'">'+t.so[i]+'</option>'}).join('');so.value=v;
+document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
+document.addEventListener('click',function(e){var b;
+if((b=e.target.closest('[data-del]'))){if(confirm(L[lang].delc)){lib=lib.filter(function(x){return x.id!==b.dataset.del});sel=sel.filter(function(x){return x!==b.dataset.del});save();list();cmp()}}
+else if((b=e.target.closest('[data-l]'))){lang=b.dataset.l;try{localStorage.setItem('ml-lang',lang)}catch(x){}lbl();list();cmp()}});
+document.addEventListener('change',function(e){var t=e.target,m;
+if(t.dataset.sel){var i=sel.indexOf(t.dataset.sel);if(t.checked){if(sel.length>=4){t.checked=false;say(L[lang].max4,1);return}if(i<0)sel.push(t.dataset.sel)}else if(i>-1)sel.splice(i,1);cmp()}
+else if(t.dataset.note&&(m=byId(t.dataset.note))){m.note=t.value.slice(0,2000);save()}
+else if(t.dataset.tags&&(m=byId(t.dataset.tags))){m.tags=t.value.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,10);save()}
+else if(t.id==='so'){list()}});
+$('s').oninput=list;
+$('ej').onclick=function(){dl('moleculelab-library.json',JSON.stringify(lib,null,1),'application/json')};
+$('ec').onclick=function(){dl('moleculelab-library.csv','\ufeff'+toCSV(lib),'text/csv')};
+$('fi').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var rd=new FileReader();rd.onload=function(){var r=parseImport(rd.result,lib);if(!r.ok)return say(L[lang].impBad,1);lib=lib.concat(r.add);save();list();say(L[lang].impOk.replace('{n}',r.add.length).replace('{m}',r.total))};rd.readAsText(f)};
+load();lbl();list();
+</script>
+</body>
+</html>
