@@ -49,6 +49,14 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .search select{border:0;background:none;color:var(--mute);font:inherit;font-size:15px;cursor:pointer;max-width:110px}
 .fb{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:10px;color:var(--mute);font-size:14px;cursor:pointer;white-space:nowrap}.fb:hover{border-color:var(--acc);color:var(--acc)}
 .hl{display:flex;align-items:center;gap:14px}.libl{padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(8px);color:var(--ink);text-decoration:none;font-size:14px}.libl:hover{border-color:var(--acc);color:var(--acc)}
+.dg{background:var(--bg)!important}
+#ty{display:none}button.fb{background:none;font:inherit;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(10,18,28,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.ov[hidden]{display:none}
+.dg{color:var(--ink);border-radius:14px;padding:16px;width:min(780px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dg .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+#edt{width:100%;height:min(440px,58vh);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.x2{border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;line-height:1}
+.sm{border:0;border-radius:10px;background:var(--acc);color:var(--bg);font:inherit;font-weight:600;cursor:pointer;padding:8px 14px;font-size:13.5px}.sm.o{background:none;color:var(--ink);border:1px solid var(--line)}.note{font-size:13px;color:var(--mute)}
 .search .x{flex:none;border:0;background:var(--line);color:var(--mute);width:24px;height:24px;border-radius:50%;cursor:pointer;line-height:1;font-size:16px;padding:0}.search input:placeholder-shown+.x{display:none}
 @media (max-width:640px){header{padding:14px 16px}.search{height:auto;min-height:58px;flex-wrap:wrap;padding:8px 10px;row-gap:6px}.search input{min-width:50%;height:42px}.go{padding:0 16px}.mode{padding:8px 12px;font-size:14px}}
 </style>
@@ -59,12 +67,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <main>
 <h1>MoleculeLab AI</h1>
 <p class="tag" id="tag"></p>
-<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" autocomplete="off" aria-label="Search"><button type="button" class="x" id="qx" aria-label="Clear">×</button><span class="ctl" id="ctl"><select id="ty" aria-label="Type"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label></span><button class="go" id="go"></button></div>
+<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" autocomplete="off" aria-label="Search"><button type="button" class="x" id="qx" aria-label="Clear">×</button><span class="ctl" id="ctl"><select id="ty" aria-label="Type"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button type="button" class="fb" id="dr"></button></span><button class="go" id="go"></button></div>
 <div class="modes" id="modes" role="radiogroup"></div>
 <p class="desc" id="desc"></p>
 <div class="try" id="try"></div>
 <div class="res" id="res" hidden></div>
 </main>
+<div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
 <script>
 var M=[
 {id:'explore',ready:1,en:'Molecular Explorer',zh:'分子探索',d:{en:'Enter a name, formula or SMILES to see its structure, properties and functional groups.',zh:'输入名称、分子式或 SMILES，查看结构、性质和官能团。'},p:{en:'Search a molecule: aspirin, H2SO4, SMILES…',zh:'搜索分子：阿司匹林、H2SO4、SMILES…'}},
@@ -80,7 +89,7 @@ var lang='en',mode='explore',$=function(i){return document.getElementById(i)};
 try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
 function cur(){return M.filter(function(m){return m.id===mode})[0]}
 function paint(){var t=TX[lang],m=cur();document.documentElement.lang=lang==='zh'?'zh-CN':'en';
-$('tag').textContent=t.tag;$('libl').textContent=t.libl;$('go').textContent=t.go;$('q').placeholder=m.p[lang];var tv=$('ty').value||'auto';$('ty').innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');$('ty').value=tv;$('fbt').textContent=t.file;$('ctl').hidden=!(mode==='explore'||mode==='prop'||mode==='rxn');$('desc').textContent=m.d[lang]+(m.ready?'':' '+t.soon+'.');
+$('tag').textContent=t.tag;$('libl').textContent=t.libl;$('go').textContent=t.go;$('q').placeholder=m.p[lang];var tv=$('ty').value||'auto';$('ty').innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');$('ty').value=tv;$('fbt').textContent=t.file;$('dr').textContent=dtx().d;$('ctl').hidden=!(mode==='explore'||mode==='prop'||mode==='rxn');$('desc').textContent=m.d[lang]+(m.ready?'':' '+t.soon+'.');
 $('modes').innerHTML=M.map(function(x){return '<button class="mode'+(x.ready?' ready':'')+'" role="radio" aria-checked="'+(x.id===mode)+'" data-m="'+x.id+'"><i></i>'+x[lang]+'</button>'}).join('');
 $('try').innerHTML=(mode==='explore'||mode==='prop'||mode==='rxn')?t.tryit+['Aspirin','H2SO4','NaCl','C2H6O'].map(function(s){return '<button class="chip" data-s="'+s+'">'+s+'</button>'}).join(''):'';
 document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)})}
@@ -92,6 +101,15 @@ var s=e.target.closest('[data-s]');if(s){$('q').value=s.dataset.s;run()}});
 $('go').onclick=run;$('qx').onclick=function(){$('q').value='';$('q').focus()};
 $('fl').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var r=$('res');var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html'};if(!PG[mode]){r.hidden=false;r.innerHTML=TX[lang].unavail;return}var rd=new FileReader();rd.onload=function(){try{sessionStorage.setItem('ml-file',JSON.stringify({name:f.name,text:rd.result}))}catch(e){r.hidden=false;r.innerHTML=TX[lang].bigfile;return}location.href=PG[mode]+'?file=1'};rd.readAsText(f)};$('q').onkeydown=function(e){if(e.key==='Enter')run()};
 document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
+
+var OCLSRC='https://cdn.jsdelivr.net/npm/openchemlib@8.16.0/dist/openchemlib-full.js',oclP=null,edt=null;
+function dtx(){return lang==='zh'?{t:'绘制结构',s:'搜索这个结构',c:'清除',l:'正在加载编辑器…',f:'编辑器加载失败。请检查网络后重试。',e:'请先画出一个结构。',d:'画结构'}:{t:'Draw a structure',s:'Search this structure',c:'Clear',l:'Loading editor…',f:'The editor failed to load. Check your connection and try again.',e:'Draw a structure first.',d:'Draw'}}
+function loadOCL(){if(window.OCL)return Promise.resolve();if(!oclP)oclP=new Promise(function(ok,no){var s=document.createElement('script');s.src=OCLSRC;s.onload=ok;s.onerror=function(){oclP=null;no(new Error('load'))};document.head.appendChild(s)});return oclP}
+function mkEdt(){$('edt').innerHTML='';edt=OCL.StructureEditor.createSVGEditor('edt',1)}
+async function openDraw(){var t=dtx();$('ov').hidden=false;$('dt').textContent=t.t;$('ds').textContent=t.s;$('dc').textContent=t.c;$('dn').textContent=t.l;try{await loadOCL();mkEdt();$('dn').textContent=''}catch(e){$('dn').textContent=t.f}}
+function drawGo(){var t=dtx(),smi='';try{var m=edt.getMolecule();if(m.getAllAtoms()>0)smi=m.toSmiles()}catch(e){}if(!smi){$('dn').textContent=t.e;return}$('ov').hidden=true;DRAWCB(smi)}
+function DRAWCB(smi){var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html'};if(PG[mode]){location.href=PG[mode]+'?q='+encodeURIComponent(smi)+'&t=smiles'}else{var r=$('res');r.hidden=false;r.innerHTML=TX[lang].unavail}}
+$('dr').onclick=openDraw;$('dx').onclick=function(){$('ov').hidden=true};$('dc').onclick=function(){if(window.OCL)mkEdt()};$('ds').onclick=drawGo;
 paint();
 /* background: drifting molecular lattice that reacts to the pointer */
 var cv=$('bg'),g=cv.getContext('2d'),N=[],W,H,D,mx=-999,my=-999,still=matchMedia('(prefers-reduced-motion:reduce)').matches;

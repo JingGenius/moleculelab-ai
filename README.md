@@ -7,7 +7,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 
 ## 现在能做什么
 
-- 用名称、分子式、SMILES 或 MOL/SDF 文件查找分子
+- 用名称、分子式、SMILES 或 MOL/SDF 文件查找分子；自动识别输入类型，识别错了可以一键改选；也可以点“画结构”画出结构后搜索（编辑器在点击时才从网络加载）
 - 分子式会返回多个候选结构，不假定唯一结构
 - 2D 结构、3D 结构、描述符、16 种常见官能团（可在 2D 图中高亮）
 - 性质表分"本地计算（RDKit）"和"数据库（PubChem）"两列，数值来源一目了然
