@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My molecules · MoleculeLab AI</title>
+<title>My Molecules · MoleculeLab AI</title>
 <style>
 :root{--bg:#f4f7fb;--panel:#fff;--ink:#0e1726;--mute:#5b6878;--line:#d3dce8;--acc:#2540ff;--acc2:#00a3b8;--accbg:rgba(37,64,255,.08);--warn:#8a5a00;--warnbg:#fff4dc;--bad:#b3261e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1319;--panel:#161e28;--ink:#e8eef6;--mute:#93a1b2;--line:#2a3745;--acc:#7c93ff;--acc2:#3fd0e3;--accbg:rgba(124,147,255,.12);--warn:#f1c36b;--warnbg:#2e2412;--bad:#ff8a80;color-scheme:dark}}
@@ -54,7 +54,7 @@ a.chip{text-decoration:none;display:inline-block}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
 <script>
-var L={en:{ttl:'My molecules',ph:'Search name, formula, SMILES, tag or note',so:['Newest first','Name A–Z','Molecular weight'],ej:'Export JSON',ec:'Export CSV',imp:'Import JSON',
+var L={en:{ttl:'My Molecules',ph:'Search name, formula, SMILES, tag or note',so:['Newest first','Name A–Z','Molecular weight'],ej:'Export JSON',ec:'Export CSV',imp:'Import JSON',
 count:'{n} molecules',empty:'Nothing here yet. Open Molecular Exploration, search a molecule and click “Save to library”.',nomatch:'No molecule matches your search.',
 local:'Your library is stored only in this browser on this computer. Clearing browser data or switching computers will lose it, so export a backup regularly.',
 del:'Delete',delc:'Delete this molecule from your library?',tags:'Tags, comma separated',note:'Notes',cmp:'Compare',cmpHint:'Select at least 2 molecules (up to 4) to compare them side by side.',max4:'You can compare up to 4 molecules.',
@@ -110,7 +110,7 @@ el.innerHTML='<div class="card"><h3 style="margin:0 0 8px">'+t.cmp+'</h3><div cl
 +R.map(function(r){return '<tr><th>'+t.r[r[0]]+'</th>'+ms.map(function(m){return '<td>'+r[1](m)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div><p class="note">'+t.snap.replace('{v}',esc(((ms[0].d||{}).rdkit)||''))+'</p></div>';
 ready.then(function(){document.querySelectorAll('[data-sv2]').forEach(function(c){var m=byId(c.dataset.sv2),r=m&&RD.get_mol(m.smiles);if(r){c.innerHTML=r.get_svg(200,150);r.delete()}})}).catch(function(){})}
 function dl(name,text,type){var b=new Blob([text],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
-function navPaint(a){var z=lang==='zh',N=[['explorer.html','Molecular Exploration','分子探索'],['property.html','Molecular Properties','分子性质'],['reaction.html','Reactions &amp; Synthesis','反应与合成'],['','AI Molecular Design','AI 分子设计'],['','Materials','材料与功能分子'],['library.html','My molecules','我的分子库']];
+function navPaint(a){var z=lang==='zh',N=[['explorer.html','Molecular Exploration','分子探索'],['property.html','Molecular Properties','分子性质'],['reaction.html','Reactions &amp; Synthesis','反应与合成'],['','AI Molecular Design','AI 分子设计'],['','Materials','材料与功能分子'],['library.html','My Molecules','我的分子库']];
 $('nav').innerHTML=N.map(function(n){var l=z?n[2]:n[1];return !n[0]?'<i title="'+(z?'后续开放':'Coming soon')+'">'+l+'</i>':'<a href="'+n[0]+'"'+(n[0]===a?' class="on"':'')+'>'+l+'</a>'}).join('')}
 function lbl(){var t=L[lang];navPaint('library.html');$('ttl').textContent=t.ttl;$('s').placeholder=t.ph;$('ej').textContent=t.ej;$('ec').textContent=t.ec;$('it').textContent=t.imp;$('loc').textContent=t.local;
 var so=$('so'),v=so.value||'new';so.innerHTML=['new','name','mw'].map(function(k,i){return '<option value="'+k+'">'+t.so[i]+'</option>'}).join('');so.value=v;

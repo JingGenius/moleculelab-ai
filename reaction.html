@@ -212,7 +212,7 @@ function DRAWCB(smi){$('q').value=smi;go(smi,'smiles')}
 $('dr').onclick=openDraw;$('dx').onclick=function(){$('ov').hidden=true};$('dc').onclick=function(){if(window.OCL)mkEdt()};$('ds').onclick=drawGo;
 function hint(k,q,ty){var h=$('hint');if(!h)return;if(ty!=='auto'){h.innerHTML='';return}var t=L[lang],nm={name:t.ty[1],formula:t.ty[2],smiles:t.ty[3]};
 h.innerHTML=t.idAs.replace('{k}','<b>'+nm[k]+'</b>')+' '+t.retry+' '+['name','formula','smiles'].filter(function(x){return x!==k}).map(function(a){return '<button class="chip" data-as="'+a+'">'+nm[a]+'</button>'}).join(' ')}
-function navPaint(a){var z=lang==='zh',N=[['explorer.html','Molecular Exploration','分子探索'],['property.html','Molecular Properties','分子性质'],['reaction.html','Reactions &amp; Synthesis','反应与合成'],['','AI Molecular Design','AI 分子设计'],['','Materials','材料与功能分子'],['library.html','My molecules','我的分子库']];
+function navPaint(a){var z=lang==='zh',N=[['explorer.html','Molecular Exploration','分子探索'],['property.html','Molecular Properties','分子性质'],['reaction.html','Reactions &amp; Synthesis','反应与合成'],['','AI Molecular Design','AI 分子设计'],['','Materials','材料与功能分子'],['library.html','My Molecules','我的分子库']];
 $('nav').innerHTML=N.map(function(n){var l=z?n[2]:n[1];return !n[0]?'<i title="'+(z?'后续开放':'Coming soon')+'">'+l+'</i>':'<a href="'+n[0]+'"'+(n[0]===a?' class="on"':'')+'>'+l+'</a>'}).join('')}
 
 function lbl(){var t=L[lang];navPaint('reaction.html');$('ttl').textContent=t.ttl;$('q').placeholder=t.ph;$('go').textContent=t.go;$('fbt').textContent=t.file;$('dr').textContent=dtx().d;
