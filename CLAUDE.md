@@ -31,7 +31,8 @@ MoleculeLab AI：一个运行在浏览器里的分子研究工作台，纯网页
 - RDKit MinimalLib（`@rdkit/rdkit@2025.3.3-1.0.0`，jsDelivr）做本地计算；3Dmol.js 显示 3D；OpenChemLib 的结构编辑器在点击"画结构"时才加载。
 - 数据来源：PubChem PUG REST 与 PUG View，NCBI E-utilities（PubMed）。遵守请求频率：PubChem ≤5 次/秒；NCBI ≤3 次/秒，请求带 `tool` 参数。
 - 分子库存在浏览器 `localStorage`（键 `ml-library`），语言偏好键 `ml-lang`。
-- 中英文双语：所有用户可见文字要有 EN 和 中文 两份，不要只加一种。
+- 当前草稿版只做英文界面：中文切换按钮已隐藏（各页 `ZH_UI=false`），新增内容只写英文，不再同步写中文。中文界面等全部完成后统一翻译，到时把 `ZH_UI` 改回 true 并删掉 `.lang{display:none!important}` 那行 CSS。已有的中文文字和数据列保留，不要删。
+- 将来做中文界面时，只翻译通用词（反应、偶联、重排、键形成、氧化、还原等）和界面文字；人名反应和专有名词保留英文，如 `Suzuki 偶联`、`Wittig 反应`，不要逐个查译名。
 - 浏览器端不能随意访问第三方网站；新增外部接口前先确认它允许跨站请求（CORS）。
 - 把外部返回的内容放进页面前一律转义，导入的文件当作不可信内容处理。
 
@@ -70,4 +71,5 @@ MoleculeLab AI：一个运行在浏览器里的分子研究工作台，纯网页
 1. 开始前运行 `git pull`（或让用户在 GitHub Desktop 点 Fetch/Pull）。
 2. 一次只改一个页面；改完用 `node --check` 之类检查脚本语法。
 3. 你无法在本机联网测试 PubChem/PubMed，改完要让用户在已发布的网站上测并截图反馈。
-4. 提交信息用英文或中文一句话说明。不要提交文件夹外的文件（计划书、PDF 等资料不属于仓库）。
+4. 提交信息格式固定为 `区域: 一句英文祈使句`，不写日期（GitHub 自动记录时间）。区域只用这几个：`home`、`explorer`、`property`、`reaction`、`library`（对应页面）、`site`（多页或全站，如界面语言、导航）、`data`（数据文件）、`docs`（README、CLAUDE.md 等）。例：`reaction: add encyclopedia to the search tab`、`site: default to English UI`、`data: update reaction master list`。一次提交只做一件事。
+5. 不要提交文件夹外的文件（计划书、PDF 等资料不属于仓库）。仓库里的 `reference-books` 文件夹存放教材 PDF，只放本机，绝不能提交或 push；如果它出现在 Changes 里，立即告诉用户并不要提交。

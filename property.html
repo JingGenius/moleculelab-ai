@@ -59,6 +59,8 @@ button.fb{font:inherit;font-size:14px}
 #edt{width:100%;height:min(440px,58vh);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .x2{border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;line-height:1}
 @media (max-width:760px){header{padding:12px 16px}main{padding:20px 14px 50px}}
+/* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
+.lang{display:none!important}
 </style>
 </head>
 <body>
@@ -114,7 +116,7 @@ PF='Title,MolecularFormula,MolecularWeight,ExactMass,SMILES,ConnectivitySMILES,X
 RD=null,cur=null,cands=null,view='home',pid=null,lang='en',LT={scope:0,j:'',rev:0,free:0,off:0,so:'relevance',res:null,err:null,busy:0},JN=['','JAMA','N Engl J Med','Lancet','BMJ','Nature','Science','J Med Chem'];
 var $=function(i){return document.getElementById(i)},E=encodeURIComponent,MET=/^(Li|Na|K|Rb|Cs|Be|Mg|Ca|Sr|Ba|Al|Ga|Sn|Pb|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Zr|Mo|Ru|Rh|Pd|Ag|Cd|Pt|Au|Hg)$/;
 var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
-try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
+var ZH_UI=false;/* English-only draft: set ZH_UI=true and delete the .lang{display:none!important} CSS line to bring the Chinese UI back */try{lang=ZH_UI?(localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')):'en'}catch(e){}
 function J(u,o){return fetch(u,o).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
 function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

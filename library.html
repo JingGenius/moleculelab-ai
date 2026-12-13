@@ -43,6 +43,8 @@ a.chip{text-decoration:none;display:inline-block}
 .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--line);color:var(--mute);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;font-size:15px;padding:0}
 .ib input:placeholder-shown+.x{display:none}
 @media (max-width:760px){header{padding:12px 16px}main{padding:18px 14px 50px}}
+/* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
+.lang{display:none!important}
 </style>
 </head>
 <body>
@@ -75,7 +77,7 @@ g:{hydroxyl:'羟基',carbonyl:'羰基',carboxylic:'羧酸',ester:'酯',ether:'�
 var LK='ml-library',lang='en',lib=[],sel=[],RD=null,RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/';
 var $=function(i){return document.getElementById(i)};
 var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
-try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
+var ZH_UI=false;/* English-only draft: set ZH_UI=true and delete the .lang{display:none!important} CSS line to bring the Chinese UI back */try{lang=ZH_UI?(localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')):'en'}catch(e){}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sub(f){return esc(f).replace(/\d+/g,'<sub>$&</sub>')}
 function fm(v,n){return v==null||v===''||isNaN(v)?'—':(+v).toFixed(n)}

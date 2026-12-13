@@ -54,6 +54,8 @@ button.fb{font:inherit;font-size:14px}
 #edt{width:100%;height:min(440px,58vh);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .x2{border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;line-height:1}
 @media (max-width:760px){.two{grid-template-columns:1fr}header{padding:12px 16px}main{padding:20px 14px 50px}}
+/* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
+.lang{display:none!important}
 </style>
 </head>
 <body>
@@ -96,7 +98,7 @@ var MET=/^(Li|Na|K|Rb|Cs|Be|Mg|Ca|Sr|Ba|Al|Ga|Sn|Pb|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Zr
 var G=[['hydroxyl',['[OX2H][#6;!$([#6]=[O,S,N])]']],['carbonyl',['[#6X3]=[OX1]']],['carboxylic',['[CX3](=O)[OX2H1,OX1-]']],['ester',['[#6][CX3](=O)[OX2H0][#6]']],['ether',['[OD2]([#6;!$([#6]=O)])[#6;!$([#6]=O)]']],['amine',['[NX3;+0;!$(N-C=[O,S,N]);!$(N-S(=O)=O);!$(N-[#7,#8])]']],['amide',['[NX3][CX3](=[OX1])[#6,#1]']],['aldehyde',['[CX3H1](=O)']],['ketone',['[#6][CX3](=O)[#6]']],['nitrile',['[CX2]#[NX1]']],['nitro',['[$([NX3](=O)=O),$([NX3+](=O)[O-])][!#8]']],['halogen',['[F,Cl,Br,I]']],['aromatic',['a1aaaaa1','a1aaaa1']],['alkene',['[CX3]=[CX3]']],['alkyne',['[CX2]#[CX2]']],['thiol',['[SX2H]']]];
 var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));
 ready.catch(function(){});
-try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
+var ZH_UI=false;/* English-only draft: set ZH_UI=true and delete the .lang{display:none!important} CSS line to bring the Chinese UI back */try{lang=ZH_UI?(localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')):'en'}catch(e){}
 function J(u,o){return fetch(u,o).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
 function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
 function hill(f){var c={};(function add(s,m){var r=/([A-Z][a-z]?)(\d*)|\(([^()]*)\)(\d*)/g,x;while((x=r.exec(s)))x[1]?c[x[1]]=(c[x[1]]||0)+(+x[2]||1)*m:add(x[3],m*(+x[4]||1))})(f,1);

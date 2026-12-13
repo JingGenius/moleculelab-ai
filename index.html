@@ -59,6 +59,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .sm{border:0;border-radius:10px;background:var(--acc);color:var(--bg);font:inherit;font-weight:600;cursor:pointer;padding:8px 14px;font-size:13.5px}.sm.o{background:none;color:var(--ink);border:1px solid var(--line)}.note{font-size:13px;color:var(--mute)}
 .search .x{flex:none;border:0;background:var(--line);color:var(--mute);width:24px;height:24px;border-radius:50%;cursor:pointer;line-height:1;font-size:16px;padding:0}.search input:placeholder-shown+.x{display:none}
 @media (max-width:640px){header{padding:14px 16px}.search{height:auto;min-height:58px;flex-wrap:wrap;padding:8px 10px;row-gap:6px}.search input{min-width:50%;height:42px}.go{padding:0 16px}.mode{padding:8px 12px;font-size:14px}}
+/* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
+.lang{display:none!important}
 </style>
 </head>
 <body>
@@ -86,7 +88,7 @@ stub:'The results view is the next milestone. It will use real calculations (RDK
 zh:{tag:'理解、比较和改造分子，每个数据都能追溯到来源。',libl:'我的分子库',go:'搜索',ty:['自动','名称','分子式','SMILES'],file:'文件',bigfile:'文件太大，无法从首页传递。请进入功能页后再上传。',tryit:'试试',soon:'后续阶段开放',
 stub:'结果页是下一个里程碑，将使用真实计算（RDKit）和 PubChem 记录，并为每个数据标注来源。',unavail:'该模块计划在后续阶段开放。'}};
 var lang='en',mode='explore',$=function(i){return document.getElementById(i)};
-try{lang=localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
+var ZH_UI=false;/* English-only draft: set ZH_UI=true and delete the .lang{display:none!important} CSS line to bring the Chinese UI back */try{lang=ZH_UI?(localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')):'en'}catch(e){}
 function cur(){return M.filter(function(m){return m.id===mode})[0]}
 function paint(){var t=TX[lang],m=cur();document.documentElement.lang=lang==='zh'?'zh-CN':'en';
 $('tag').textContent=t.tag;$('libl').textContent=t.libl;$('go').textContent=t.go;$('q').placeholder=m.p[lang];var tv=$('ty').value||'auto';$('ty').innerHTML=['auto','name','formula','smiles'].map(function(k,i){return '<option value="'+k+'">'+t.ty[i]+'</option>'}).join('');$('ty').value=tv;$('fbt').textContent=t.file;$('dr').textContent=dtx().d;$('ctl').hidden=!(mode==='explore'||mode==='prop'||mode==='rxn');$('desc').textContent=m.d[lang]+(m.ready?'':' '+t.soon+'.');
