@@ -138,14 +138,15 @@ var simSeq=0;
 function fpS(smi){var m=RD.get_mol(smi),s=null;if(m){try{s=m.get_morgan_fp(JSON.stringify({radius:2,nBits:2048}))}catch(e){}m.delete()}return s}
 function tan(a,b){var i=0,u=0;for(var k=0;k<a.length;k++){var x=a[k]==='1',y=b[k]==='1';if(x&&y)i++;if(x||y)u++}return u?i/u:0}
 async function findSimilar(){var c=cur,el=$('simres');if(!c||!c.smiles)return;var sq=++simSeq,th=$('sth').value;el.innerHTML='<p class="note">Searching PubChem…</p>';
-try{var r=await fetch(PUG+'/compound/fastsimilarity_2d/smiles/cids/JSON?Threshold='+th+'&MaxRecords=24',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'smiles='+encodeURIComponent(c.smiles)});
+try{var r=await fetch(PUG+'/compound/fastsimilarity_2d/smiles/cids/JSON?Threshold='+th+'&MaxRecords=100',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'smiles='+encodeURIComponent(c.smiles)});
 if(!r.ok)throw new Error('HTTP '+r.status);var j=await r.json();if(sq!==simSeq||cur!==c)return;
-var ids=((j.IdentifierList||{}).CID||[]).filter(function(x){return x!==c.cid}).slice(0,24);
+var ids=((j.IdentifierList||{}).CID||[]).filter(function(x){return x!==c.cid});
 if(!ids.length){el.innerHTML='<p class="note">No molecules found at this similarity. Try a lower threshold.</p>';return}
-var p=await J(PUG+'/compound/cid/'+ids.join(',')+'/property/Title,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES/JSON');if(sq!==simSeq||cur!==c)return;
+var p=await J(PUG+'/compound/cid/property/Title,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES/JSON',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'cid='+ids.join(',')});if(sq!==simSeq||cur!==c)return;
 var f0=fpS(c.smiles),rows=p.PropertyTable.Properties.map(function(x){var s=x.SMILES||x.ConnectivitySMILES||'',f=s&&fpS(s);return {p:x,s:s,t:f0&&f?tan(f0,f):null}});
 rows.sort(function(a,b){return (b.t==null?-1:b.t)-(a.t==null?-1:a.t)});
-el.innerHTML='<p class="note">'+rows.length+' molecules at or above '+th+'% PubChem 2D similarity, listed by Morgan-fingerprint Tanimoto against your molecule.</p><div class="sim">'+rows.map(function(r){var m=r.s&&RD.get_mol(r.s),sv='';if(m){try{sv=m.get_svg(170,120)}catch(e){}m.delete()}
+var found=rows.length;rows=rows.slice(0,24);
+el.innerHTML='<p class="note">PubChem returned '+found+' molecules at or above '+th+'% 2D similarity (this search asks for at most 100, and PubChem does not return them in order of similarity). The '+rows.length+' with the highest Morgan-fingerprint Tanimoto against your molecule are shown.</p><div class="sim">'+rows.map(function(r){var m=r.s&&RD.get_mol(r.s),sv='';if(m){try{sv=m.get_svg(170,120)}catch(e){}m.delete()}
 return '<div class="cand" style="display:block"><div style="background:#fff;border-radius:8px;text-align:center">'+sv+'</div><b>'+esc(r.p.Title||('CID '+r.p.CID))+'</b> <span class="mono">'+sub(esc(r.p.MolecularFormula))+' · '+esc(r.p.MolecularWeight)+' g/mol</span><div class="note" style="margin:2px 0">Tanimoto '+(r.t==null?'—':r.t.toFixed(2))+' · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+r.p.CID+'" target="_blank" rel="noopener">CID '+r.p.CID+'</a></div><button class="sm" data-cid="'+r.p.CID+'">Open</button></div>'}).join('')+'</div><p class="note">The search runs on PubChem (2D fingerprint, Tanimoto threshold); the score shown is computed here with RDKit Morgan fingerprints (radius 2, 2048 bits), so the two do not match exactly. Similar structure does not mean similar properties or activity. Source: PubChem PUG REST.</p>'}
 catch(e){if(sq===simSeq)el.innerHTML='<p class="note" style="color:var(--bad)">Could not search PubChem ('+esc(e.message)+'). Try again in a moment.</p>'}}
 function xl(p){return cur.cid?p+'?cid='+cur.cid:p+'?q='+encodeURIComponent(cur.smiles)+'&t=smiles'}
