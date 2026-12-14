@@ -1,0 +1,3 @@
+# Local-only reference material (textbooks): never commit
+reference-books/
+*.pdf
