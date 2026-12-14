@@ -49,7 +49,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 
 ## 数据来源与第三方工具
 
-PubChem、PubMed（NCBI）、RDKit、3Dmol.js、OpenChemLib；教材概述参照 Klein《Organic Chemistry》第 3 版的章节和页码，文字为本项目自行改写。各自的使用条款和署名要求请以其官方页面为准（项目尚未逐项核实，对外正式使用前需要核对）。
+PubChem、PubMed（NCBI）、RDKit、3Dmol.js、OpenChemLib；教材概述参照 Klein《Organic Chemistry》第 3 版的章节和页码，文字为本项目自行改写。设计页另用 Open Targets（数据 CC0 1.0）和 ChEMBL（数据 CC BY-SA 3.0，需署名并相同方式共享），于 2026-12-14 查对过官方页面；其余来源的条款和署名要求请以官方页面为准，对外正式使用前需要逐项核对。
 
 ## 许可证
 
