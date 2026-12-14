@@ -91,7 +91,7 @@ button.fb{font:inherit;font-size:14px}
 <div id="ares"></div></div>
 
 <div class="card" id="s3" hidden><h3>3. Filter by structure and properties</h3>
-<div class="search"><span class="ib"><input id="fq" autocomplete="off" placeholder="Must contain (SMILES or SMARTS), e.g. c1ccccc1"><button type="button" class="x" id="fqx" aria-label="Clear">×</button></span></div>
+<div class="search"><span class="ib"><input id="fq" autocomplete="off" placeholder="Must contain, e.g. c1ccccc1"><button type="button" class="x" id="fqx" aria-label="Clear">×</button></span></div>
 <p class="note">Quick fills: <span id="pre"></span></p>
 <div class="ctr" style="margin-top:8px" id="flt"></div>
 <div id="fres"></div></div>
@@ -100,7 +100,7 @@ button.fb{font:inherit;font-size:14px}
 <div class="search"><span class="ib"><input id="cq" autocomplete="off" placeholder="Your molecule as SMILES"><button type="button" class="x" id="cqx" aria-label="Clear">×</button></span><select id="cl" style="height:44px"></select><button class="go" id="cgo" style="height:44px">Compare</button></div>
 <div id="cres"></div></div>
 
-<div class="card" id="src"><h3>Sources and methods</h3><div id="srcb" class="note">Nothing has been loaded yet.</div></div>
+<div class="card" id="src"><h3>Sources and methods</h3><div id="srcb" class="note">Nothing has been loaded yet.</div><h3 style="margin-top:16px">Limits to keep in mind</h3><ul class="note" style="margin:6px 0 0 18px;padding:0"><li>Potencies from different papers use different assays, enzyme sources and conditions, so they are not strictly comparable. Always read the source paper.</li><li>Only the first 300 measurements in the chosen order are loaded, so this is a sample of what ChEMBL holds, not the complete set.</li><li>A high disease–target score means strong evidence of association, not that the target is druggable or that a drug will work.</li><li>Properties and similarity are computed here from the structure; they are not measurements and do not predict activity.</li><li>Only exact IC50 or Ki values are used. Records reported as “&gt;” or “&lt;” are left out, so weakly active or inactive compounds are mostly missing.</li></ul></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
 <script>
