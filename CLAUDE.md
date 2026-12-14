@@ -23,6 +23,7 @@ MoleculeLab AI：一个运行在浏览器里的分子研究工作台，纯网页
 | `reaction.html` | 反应与合成，三个标签页：**Reaction Search**（官能团反应 + 174 条反应百科，其中 92 条有基于 Klein《Organic Chemistry》3e 的概述和页码草稿；文献检索标题优先，可按提及次数排序）、**Reaction Transformations**（25 条规则式转化，用 RDKit 反应模板对已加载分子给出形式产物，不是预测）、**Retrosynthesis**（14 条官能团切断思路，链接百科） |
 | `design.html` | AI 分子设计（第一阶段）：疾病 → 靶点（Open Targets）→ 已知活性分子（ChEMBL，只取精确值且有 pChEMBL、排除重复和有效性标记记录）→ RDKit 子结构与性质过滤 → Morgan 指纹相似度比较候选分子；示例：阿尔茨海默症/AChE、帕金森、抑郁症、高血压、肺腺癌；不生成、不预测药效、不给合成路线 |
 | `about.html` | 关于与方法：用途、原则、各页功能、数据来源与许可（ChEMBL、Open Targets 已查对）、已知局限；首页右上角有链接 |
+| `terms.html` | 使用条款（英文草稿，商业化前需请律师审阅）：禁止复制内容、批量抓取、反向工程；无担保、非专业建议；数据在本机浏览器 |
 | `library.html` | 我的分子库：保存、备注、标签、搜索、排序、并排比较、JSON/CSV 导出导入 |
 | `README.md` / `CONTRIBUTING.md` | 公开说明和协作约定 |
 

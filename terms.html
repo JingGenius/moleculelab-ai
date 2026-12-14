@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terms of use · MoleculeLab AI</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#0e1726;--mute:#5b6878;--line:#d3dce8;--acc:#2540ff;--acc2:#00a3b8;--accbg:rgba(37,64,255,.08);--warn:#8a5a00;--warnbg:#fff4dc;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1319;--panel:#161e28;--ink:#e8eef6;--mute:#93a1b2;--line:#2a3745;--acc:#7c93ff;--acc2:#3fd0e3;--accbg:rgba(124,147,255,.12);--warn:#f1c36b;--warnbg:#2e2412;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+header a{color:var(--mute);text-decoration:none;font:600 15px ui-monospace,Consolas,monospace}
+header span{flex:1;color:var(--acc);font-weight:600}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--mute);padding:5px 12px;font:inherit;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--panel)}
+main{max-width:1100px;margin:0 auto;padding:26px 22px 60px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1;min-width:230px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+.search select,.ctr select{padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.ctr select{padding:6px 8px;border-radius:8px}
+.fb{display:inline-flex;align-items:center;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
+.go,.sm{border:0;border-radius:10px;background:var(--acc);color:var(--panel);font:inherit;font-weight:600;cursor:pointer}
+.go{padding:0 26px;height:48px}.sm{padding:6px 14px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#msg{margin:14px 0;color:var(--mute)}#msg.err{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.head h2{margin:0;font-size:26px;font-weight:600}
+.mono{font:13px ui-monospace,Consolas,monospace;color:var(--mute);word-break:break-all}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:8px;font-size:14px;margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.pc{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.pc:hover{border-color:var(--acc)}.pc b{font-size:15px}.pc span{color:var(--mute);font-size:13.5px}
+.pc em{font-style:normal;color:var(--acc);font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 12px;border-radius:99px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}td:nth-child(2),td:nth-child(3){text-align:right}
+.ok{color:var(--acc2);font-weight:600}.no{color:var(--bad);font-weight:600}
+.ctr{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.lit ul{list-style:none;padding:0;margin:10px 0 0}.lit li{padding:10px 0;border-bottom:1px solid var(--line)}
+.lit li a{font-weight:600;color:var(--acc);text-decoration:none}.lit li a:hover{text-decoration:underline}
+.bar{display:flex;gap:8px;margin-top:10px}
+.cand{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+header nav{flex:1;display:flex;gap:4px;overflow-x:auto}header nav a,header nav i{padding:6px 12px;border-radius:6px;color:var(--mute);white-space:nowrap;font:500 14px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;font-style:normal}header nav a:hover{color:var(--acc)}header nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}header nav i{opacity:.5}
+a.chip{text-decoration:none;display:inline-block}
+.ib{position:relative;flex:1;min-width:230px;display:flex}.ib input{width:100%;padding-right:38px}
+.x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--line);color:var(--mute);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;font-size:15px;padding:0}
+.ib input:placeholder-shown+.x{display:none}
+#ty{display:none}
+button.fb{font:inherit;font-size:14px}
+.sm.o{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.tl td,.tl th{text-align:left!important}
+.ov{position:fixed;inset:0;background:rgba(10,18,28,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.ov[hidden]{display:none}
+.dg{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;width:min(780px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dg .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+#edt{width:100%;height:min(440px,58vh);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.x2{border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;line-height:1}
+@media (max-width:760px){header{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}header nav{order:3;flex:0 0 100%;flex-wrap:wrap}main{padding:20px 14px 50px}}
+/* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
+.lang{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="index.html">← MoleculeLab AI</a><nav id="nav"></nav></header>
+<main>
+<h1 style="margin:0 0 6px;font-size:28px">Terms of use</h1>
+<p class="note" style="margin:0 0 6px">Last updated 14 December 2026. By using MoleculeLab AI you agree to these terms.</p>
+
+<div class="card"><h3>1. Using the site</h3>
+<p>You may use MoleculeLab AI, and the results it shows, for your own learning, research and internal work. The site is provided free of charge and may change or be withdrawn at any time.</p></div>
+
+<div class="card"><h3>2. What you may not do</h3>
+<ul>
+<li>Copy, mirror, republish or redistribute the site’s code, design, text or curated content (for example the reaction encyclopedia and its overviews), in whole or in substantial part, without written permission.</li>
+<li>Use automated tools to scrape the site, or to send bulk or repeated automated requests through it.</li>
+<li>Reverse engineer the site or use it to build a competing product or service.</li>
+<li>Remove or alter copyright or attribution notices.</li></ul>
+<p class="note">Quoting a short passage with a link back to the site is fine.</p></div>
+
+<div class="card"><h3>3. Third-party data and tools</h3>
+<p>Results come from public services and open-source libraries (see <a href="about.html">About and methods</a>). Their data and software remain under their own licences and terms, and those apply to that material. The site is not affiliated with or endorsed by any of them.</p></div>
+
+<div class="card"><h3>4. No professional advice, no warranty</h3>
+<p>The site is for information and education. It is not medical, safety, regulatory or professional advice, and must not be used for clinical, safety or regulatory decisions. Computed values are estimates, reaction content is a reference and not a prediction, and data from third parties may contain errors. Check primary sources before relying on anything shown here.</p>
+<p>The site is provided “as is”, without warranties of any kind. To the extent the law allows, the owner is not liable for losses arising from its use.</p></div>
+
+<div class="card"><h3>5. Your data</h3>
+<p>Molecules you save are stored in your own browser and are not sent to the site’s owner. To show results, your browser sends the molecules, names or search terms you enter to the third-party services named in <a href="about.html">About and methods</a>; their privacy policies apply to those requests. The page also loads open-source libraries from public content delivery networks (jsDelivr and cdnjs). The site does not use accounts, advertising or analytics of its own.</p></div>
+
+<div class="card"><h3>6. Ownership and changes</h3>
+<p>© 2026 MoleculeLab AI. All rights reserved. These terms may be updated; the date above shows the latest version. Continued use after an update means you accept it.</p></div>
+</main>
+<script>
+(function(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','AI Molecular Design'],['','Materials'],['library.html','My Molecules']];
+document.getElementById('nav').innerHTML=N.map(function(n){return !n[0]?'<i title="Coming soon">'+n[1]+'</i>':'<a href="'+n[0]+'">'+n[1]+'</a>'}).join('')})();
+</script>
+</body>
+</html>

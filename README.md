@@ -32,6 +32,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 | `property.html` | 性质页：性质词条和相关文献 |
 | `design.html` | AI 分子设计：疾病 → 靶点（Open Targets）→ 已知活性分子（ChEMBL）→ RDKit 结构与性质过滤 → 与自己的候选分子比较；不生成新分子、不预测药效、不给合成路线 |
 | `about.html` | 关于与方法：站点用途、原则、数据来源与许可、已知局限（英文） |
+| `terms.html` | 使用条款（英文草稿）：可用于学习研究，禁止复制、抓取、反向工程 |
 | `library.html` | 我的分子库 |
 | `reaction.html` | 反应与合成：反应检索与百科、规则式转化、逆合成思路 |
 | `CONTRIBUTING.md` | 协作说明：怎么修改、怎么更新网站 |
