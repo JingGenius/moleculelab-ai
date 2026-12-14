@@ -81,7 +81,7 @@ button.fb{font:inherit;font-size:14px}
 <div id="tdir"></div></div>
 
 <div class="card" id="s2" hidden><h3>2. Known active molecules</h3>
-<div id="tbanner"></div>
+<div id="tbanner"></div><div id="drugs"></div>
 <div class="ctr" style="margin-top:10px">
 <label>Measurement <select id="at"><option value="IC50">IC50</option><option value="Ki">Ki</option></select></label>
 <label>at most <input id="av" type="number" value="1000" min="0.001" step="any" style="width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit"> nM</label>
@@ -153,7 +153,18 @@ S.cand=l;$('tdir').innerHTML='<p class="note">Choose the target:</p><div class="
 catch(e){$('tdir').innerHTML='<p class="note" style="color:var(--bad)">Could not reach ChEMBL ('+esc(e.message)+').</p>'}}
 function setTarget(t){S.tg=t;S.mols=[];S.view=[];$('s2').hidden=false;$('s3').hidden=true;$('s4').hidden=true;$('ares').innerHTML='';
 $('tbanner').innerHTML='<p style="margin:0"><b>'+esc(t.name)+'</b> · '+esc(t.org)+' · <a href="https://www.ebi.ac.uk/chembl/explore/target/'+esc(t.id)+'" target="_blank" rel="noopener">ChEMBL '+esc(t.id)+'</a>'+(t.sym?' · gene '+esc(t.sym):'')+(t.score!=null&&S.dis?' · Open Targets score for '+esc(S.dis.name)+': '+t.score.toFixed(2):'')+'</p>';
-$('s2').scrollIntoView({behavior:'smooth',block:'start'})}
+$('drugs').innerHTML='';loadDrugs(t);$('s2').scrollIntoView({behavior:'smooth',block:'start'})}
+/* ---- drugs with a recorded mechanism on this target ---- */
+async function loadDrugs(t){var el=$('drugs');el.innerHTML='';if(!t||!t.id)return;var seq=S.seq;
+try{var m=await chj('mechanism.json?target_chembl_id='+E(t.id)+'&limit=100'),ms=m.mechanisms||[];if(S.tg!==t||!ms.length)return;
+var mech={};ms.forEach(function(x){if(!mech[x.molecule_chembl_id])mech[x.molecule_chembl_id]=x});var ids=Object.keys(mech).slice(0,60);
+var mo=await chj('molecule.json?molecule_chembl_id__in='+ids.join(',')+'&limit=60'),seen={},rows=[];
+await ready;if(S.tg!==t)return;
+(mo.molecules||[]).forEach(function(x){if(!x.molecule_structures||!x.molecule_structures.canonical_smiles)return;var par=(x.molecule_hierarchy&&x.molecule_hierarchy.parent_chembl_id)||x.molecule_chembl_id;if(seen[par])return;seen[par]=1;
+var smi=x.molecule_structures.canonical_smiles.split('.').sort(function(a,b){return b.length-a.length})[0];rows.push({id:x.molecule_chembl_id,name:x.pref_name,ph:Number(x.max_phase),smi:smi,mech:mech[x.molecule_chembl_id]})});
+rows.sort(function(a,b){return (b.ph||0)-(a.ph||0)});S.drugs=rows;if(!rows.length)return;
+el.innerHTML='<details style="margin-top:10px"><summary><b>'+rows.length+' drugs and clinical candidates with a recorded mechanism on this target</b></summary><p class="note">From ChEMBL’s mechanism-of-action records. They may have been developed or approved for other conditions, and some are activators or reverse the target’s effect. “Phase 4” is ChEMBL’s code for approved. Salts are shown as the largest fragment.</p><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">'+rows.map(function(r,i){return '<div class="card" style="margin:0;padding:10px"><div style="background:#fff;border-radius:8px;text-align:center">'+svgOf(r.smi,200,130)+'</div><p style="margin:6px 0 2px"><b>'+esc(r.name||r.id)+'</b></p><p class="note" style="margin:0">'+esc(String(r.mech.action_type||'').toLowerCase())+' · '+(r.ph>=4?'approved (phase 4)':'highest phase '+(isFinite(r.ph)?r.ph:'unknown'))+'</p><p class="note" style="margin:0"><a href="https://www.ebi.ac.uk/chembl/explore/compound/'+esc(r.id)+'" target="_blank" rel="noopener">'+esc(r.id)+'</a></p><button class="sm o" data-drug="'+i+'" style="margin-top:6px">Use as candidate</button></div>'}).join('')+'</div></details>'}
+catch(e){}}
 /* ---- step 2: activities ---- */
 function props(smi){var m=RD.get_mol(smi);if(!m)return null;var d={};try{d=JSON.parse(m.get_descriptors())}catch(e){}dl(m);
 return {mw:d.amw,lp:d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,tp:d.tpsa,hd:d.NumHBD,ha:d.NumHBA}}
@@ -237,6 +248,7 @@ if(e.target.id==='flp'){$('f_mw').value=500;$('f_lp').value=5;$('f_hd').value=5;
 if((b=e.target.closest('[data-pg]'))){S.pg+=+b.dataset.pg;drawList();$('s3').scrollIntoView();return}
 if((b=e.target.closest('[data-save]'))){saveMol(+b.dataset.save);return}
 if((b=e.target.closest('[data-use]'))){$('cq').value=S.view[+b.dataset.use].smi;$('s4').scrollIntoView({behavior:'smooth'});return}
+if((b=e.target.closest('[data-drug]'))){$('cq').value=S.drugs[+b.dataset.drug].smi;if(S.mols.length){$('s4').scrollIntoView({behavior:'smooth'});compare()}else say('Load the known actives in step 2 first, then compare in step 4.');return}
 if(e.target.id==='cgo'){compare();return}
 ['dq','tq','fq','cq'].forEach(function(id){if(e.target.id===id+'x'){$(id).value='';$(id).focus()}})});
 $('dgo').onclick=findDisease;$('tgo').onclick=findTargetDirect;
