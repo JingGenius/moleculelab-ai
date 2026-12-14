@@ -31,6 +31,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 | `explorer.html` | 分子探索页：查找分子、结构、描述符、官能团 |
 | `property.html` | 性质页：性质词条和相关文献 |
 | `design.html` | AI 分子设计：疾病 → 靶点（Open Targets）→ 已知活性分子（ChEMBL）→ RDKit 结构与性质过滤 → 与自己的候选分子比较；不生成新分子、不预测药效、不给合成路线 |
+| `functional.html` | 功能小分子百科：第一类为溶剂（62 个，ICH Q3C(R8) 分类与限值，PubChem 结构，RDKit 计算性质）；其余 9 类待做 |
 | `about.html` | 关于与方法：站点用途、原则、数据来源与许可、已知局限（英文） |
 | `terms.html` | 使用条款（英文草稿）：可用于学习研究，禁止复制、抓取、反向工程 |
 | `library.html` | 我的分子库 |
