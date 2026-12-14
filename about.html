@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About and methods · MoleculeLab AI</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#0e1726;--mute:#5b6878;--line:#d3dce8;--acc:#2540ff;--acc2:#00a3b8;--accbg:rgba(37,64,255,.08);--warn:#8a5a00;--warnbg:#fff4dc;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1319;--panel:#161e28;--ink:#e8eef6;--mute:#93a1b2;--line:#2a3745;--acc:#7c93ff;--acc2:#3fd0e3;--accbg:rgba(124,147,255,.12);--warn:#f1c36b;--warnbg:#2e2412;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+header a{color:var(--mute);text-decoration:none;font:600 15px ui-monospace,Consolas,monospace}
+header span{flex:1;color:var(--acc);font-weight:600}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--mute);padding:5px 12px;font:inherit;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--panel)}
+main{max-width:1100px;margin:0 auto;padding:26px 22px 60px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1;min-width:230px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+.search select,.ctr select{padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.ctr select{padding:6px 8px;border-radius:8px}
+.fb{display:inline-flex;align-items:center;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
+.go,.sm{border:0;border-radius:10px;background:var(--acc);color:var(--panel);font:inherit;font-weight:600;cursor:pointer}
+.go{padding:0 26px;height:48px}.sm{padding:6px 14px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#msg{margin:14px 0;color:var(--mute)}#msg.err{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.head h2{margin:0;font-size:26px;font-weight:600}
+.mono{font:13px ui-monospace,Consolas,monospace;color:var(--mute);word-break:break-all}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:8px;font-size:14px;margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.pc{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.pc:hover{border-color:var(--acc)}.pc b{font-size:15px}.pc span{color:var(--mute);font-size:13.5px}
+.pc em{font-style:normal;color:var(--acc);font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 12px;border-radius:99px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}td:nth-child(2),td:nth-child(3){text-align:right}
+.ok{color:var(--acc2);font-weight:600}.no{color:var(--bad);font-weight:600}
+.ctr{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.lit ul{list-style:none;padding:0;margin:10px 0 0}.lit li{padding:10px 0;border-bottom:1px solid var(--line)}
+.lit li a{font-weight:600;color:var(--acc);text-decoration:none}.lit li a:hover{text-decoration:underline}
+.bar{display:flex;gap:8px;margin-top:10px}
+.cand{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+header nav{flex:1;display:flex;gap:4px;overflow-x:auto}header nav a,header nav i{padding:6px 12px;border-radius:6px;color:var(--mute);white-space:nowrap;font:500 14px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;font-style:normal}header nav a:hover{color:var(--acc)}header nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}header nav i{opacity:.5}
+a.chip{text-decoration:none;display:inline-block}
+.ib{position:relative;flex:1;min-width:230px;display:flex}.ib input{width:100%;padding-right:38px}
+.x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--line);color:var(--mute);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;font-size:15px;padding:0}
+.ib input:placeholder-shown+.x{display:none}
+#ty{display:none}
+button.fb{font:inherit;font-size:14px}
+.sm.o{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.tl td,.tl th{text-align:left!important}
+.ov{position:fixed;inset:0;background:rgba(10,18,28,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.ov[hidden]{display:none}
+.dg{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;width:min(780px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dg .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+#edt{width:100%;height:min(440px,58vh);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.x2{border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;line-height:1}
+@media (max-width:760px){header{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}header nav{order:3;flex:0 0 100%;flex-wrap:wrap}main{padding:20px 14px 50px}}
+/* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
+.lang{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="index.html">← MoleculeLab AI</a><nav id="nav"></nav></header>
+<main>
+<h1 style="margin:0 0 6px;font-size:28px">About and methods</h1>
+<p class="note" style="margin:0 0 6px">What this site is, how its numbers are produced, where the data come from, and what it cannot do.</p>
+
+<div class="card"><h3>What MoleculeLab AI is</h3>
+<p>A chemistry workbench that runs in your browser. There is no server and no account. Structures are drawn and properties are calculated on your own computer with RDKit; lookups go directly from your browser to public databases (PubChem, PubMed, Open Targets, ChEMBL). Molecules you save are kept in this browser only.</p>
+<p>It is a reference and exploration tool for learning and for first-pass comparison. It is not a replacement for primary literature, a safety data sheet, or professional judgement.</p></div>
+
+<div class="card"><h3>Principles</h3>
+<ul>
+<li>Every number or statement carries its source and method, so you can check it.</li>
+<li>A molecular formula does not identify a unique structure. When a formula matches several molecules, the site asks you to choose.</li>
+<li>Where a property does not apply (for example logP for a salt, an inorganic compound or a metal), the site says “not applicable” and does not show a number.</li>
+<li>The 3D view is a computed conformer, not an experimental structure.</li>
+<li>No value is invented. Where data are missing, the site says so. Nothing on the site is called an “AI prediction” unless a validated model stands behind it, and at present none does.</li></ul></div>
+
+<div class="card"><h3>The pages</h3>
+<ul>
+<li><b>Molecular Exploration</b>: look up a molecule by name, formula, SMILES or file; 2D and 3D views; computed properties; functional groups; similar molecules from PubChem, re-ranked locally.</li>
+<li><b>Molecular Properties</b>: what each property means, experimental values with their sources where PubChem has them, and related papers from PubMed.</li>
+<li><b>Reactions and Synthesis</b>: a reaction encyclopedia, common reactions and formal rule-based transformations of a molecule, and textbook-style disconnection ideas. It does not predict reaction outcomes or plan routes.</li>
+<li><b>AI Molecular Design</b>: from a disease to a protein target, the known active molecules measured against it, structure and property filters, and a comparison with your own candidate. It does not generate molecules, predict activity or propose synthesis routes.</li>
+<li><b>My Molecules</b>: your saved molecules, with notes, tags, comparison and export.</li></ul></div>
+
+<div class="card"><h3>Data sources and licences</h3>
+<div style="overflow-x:auto"><table class="tl"><thead><tr><th>Source</th><th>Used for</th><th>Licence or terms</th></tr></thead><tbody>
+<tr><td><a href="https://pubchem.ncbi.nlm.nih.gov" target="_blank" rel="noopener">PubChem</a> (NCBI)</td><td>Names, identifiers, database properties, experimental values, similar molecules</td><td>Records come from many contributors; see PubChem’s data usage policies. PubChem asks scripts to stay under 5 requests per second.</td></tr>
+<tr><td><a href="https://pubmed.ncbi.nlm.nih.gov" target="_blank" rel="noopener">PubMed</a> (NCBI E-utilities)</td><td>Related papers (titles, authors, journals, links)</td><td>NCBI usage guidelines. Abstracts are used only to count term mentions and are not reproduced.</td></tr>
+<tr><td><a href="https://www.ebi.ac.uk/chembl/" target="_blank" rel="noopener">ChEMBL</a> (EMBL-EBI)</td><td>Measured activities, drugs and their mechanisms</td><td>CC BY-SA 3.0: attribution and share-alike. The site does not store ChEMBL data; it queries them live. Cite Zdrazil et al., <i>Nucleic Acids Res</i> 2024;52:D1180–D1192.</td></tr>
+<tr><td><a href="https://platform.opentargets.org" target="_blank" rel="noopener">Open Targets Platform</a></td><td>Disease–target associations</td><td>Platform data CC0 1.0; each source it integrates keeps its own licence. Licences for ChEMBL and Open Targets were checked on the providers’ pages on 2026-12-14.</td></tr>
+<tr><td><a href="https://www.rdkit.org" target="_blank" rel="noopener">RDKit</a> (MinimalLib 2025.03.3)</td><td>Structures, descriptors, fingerprints, substructure matching, reaction transforms</td><td>Open source; runs in your browser.</td></tr>
+<tr><td>3Dmol.js 2.0.1, OpenChemLib</td><td>3D viewer, structure editor</td><td>Open source libraries loaded in your browser; licences not yet checked line by line.</td></tr>
+<tr><td>Klein, <i>Organic Chemistry</i>, 3rd edition</td><td>Chapter and page references for reaction overviews</td><td>Reference only. The overview text on the site is written for this project, not copied from the book.</td></tr>
+</tbody></table></div>
+<p class="note">Check each provider’s terms before reusing data from this site elsewhere.</p></div>
+
+<div class="card"><h3>Known limitations</h3>
+<ul>
+<li>Computed properties (RDKit) are estimates from structure. They are not measurements and can differ from database values.</li>
+<li>Reaction overviews are drafts checked against the textbook by script, not yet reviewed by an expert; about 45 reaction entries are not covered by the textbook used.</li>
+<li>Formal transformations are generic rules without stereochemistry; they show what a rule gives, not what will happen in a flask.</li>
+<li>Ranking papers by how often a name appears in the title and abstract is a heuristic. It can favour papers that merely mention a term.</li>
+<li>Potency values in the design page come from many papers with different assays and are not strictly comparable. Some are data-entry errors; read the source.</li>
+<li>Similarity and property filters describe structure. They say nothing certain about activity, safety or efficacy.</li></ul></div>
+
+<div class="card"><h3>About the project</h3>
+<p>MoleculeLab AI is an independent, open project that is still being built. Source code: <a href="https://github.com/JingGenius/moleculelab-ai" target="_blank" rel="noopener">github.com/JingGenius/moleculelab-ai</a>. An open-source licence for the project itself has not yet been chosen.</p>
+<p class="note">Do not use this site for clinical, safety or regulatory decisions.</p></div>
+</main>
+<script>
+(function(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','AI Molecular Design'],['','Materials'],['library.html','My Molecules']];
+document.getElementById('nav').innerHTML=N.map(function(n){return !n[0]?'<i title="Coming soon">'+n[1]+'</i>':'<a href="'+n[0]+'">'+n[1]+'</a>'}).join('')})();
+</script>
+</body>
+</html>
