@@ -187,8 +187,8 @@ function svgOf(smi,w,h){var m=RD.get_mol(smi),s='';if(m){try{s=m.get_svg(w,h)}ca
 function card(m,i){var b=m.best,doc=b.document_chembl_id?'<a href="https://www.ebi.ac.uk/chembl/explore/document/'+esc(b.document_chembl_id)+'" target="_blank" rel="noopener">'+esc(b.document_chembl_id)+'</a>':'',
 q=E(m.smi);
 return '<div class="card" style="margin:0;padding:12px"><div style="background:#fff;border-radius:8px;text-align:center">'+svgOf(m.smi,260,170)+'</div>'
-+'<p style="margin:8px 0 2px"><b>'+esc(m.name||m.id)+'</b> · <a href="https://www.ebi.ac.uk/chembl/explore/compound/'+esc(m.id)+'" target="_blank" rel="noopener">'+esc(m.id)+'</a></p>'
-+'<p style="margin:2px 0"><span class="ok">'+esc(b.standard_type)+' '+nm(b.standard_value)+' nM</span> <span class="note">(pChEMBL '+esc(b.pchembl_value)+(m.n>1?'; best of '+m.n+' loaded measurements':'')+')</span></p>'
++'<p style="margin:8px 0 2px">'+(m.name?'<b>'+esc(m.name)+'</b> · ':'')+'<a href="https://www.ebi.ac.uk/chembl/explore/compound/'+esc(m.id)+'" target="_blank" rel="noopener"><b>'+esc(m.id)+'</b></a></p>'
++'<p style="margin:2px 0"><span class="ok">'+esc(b.standard_type)+' '+nm(b.standard_value)+' nM</span> <span class="note">(pChEMBL '+esc(b.pchembl_value)+(m.n>1?'; best of '+m.n+' loaded measurements':'')+')</span>'+(Number(b.standard_value)<0.1?' <span style="color:var(--bad)" title="Values this low are often unit or data-entry errors">check the source paper</span>':'')+'</p>'
 +'<p class="note" style="margin:2px 0">'+esc(AT[b.assay_type]||'assay')+': '+esc(String(b.assay_description||'').slice(0,150))+'</p>'
 +'<p class="note" style="margin:2px 0">Source: '+esc(b.document_journal||'')+' '+esc(b.document_year||'')+' · '+doc+' · '+esc(b.assay_chembl_id||'')+'</p>'
 +'<p class="mono" style="margin:4px 0">MW '+fnum(m.p.mw,1)+' · LogP '+fnum(m.p.lp)+' · TPSA '+fnum(m.p.tp,1)+' · HBD '+m.p.hd+' · HBA '+m.p.ha+'</p>'
