@@ -155,7 +155,7 @@ function setTarget(t){S.tg=t;S.mols=[];S.view=[];$('s2').hidden=false;$('s3').hi
 $('tbanner').innerHTML='<p style="margin:0"><b>'+esc(t.name)+'</b> · '+esc(t.org)+' · <a href="https://www.ebi.ac.uk/chembl/explore/target/'+esc(t.id)+'" target="_blank" rel="noopener">ChEMBL '+esc(t.id)+'</a>'+(t.sym?' · gene '+esc(t.sym):'')+(t.score!=null&&S.dis?' · Open Targets score for '+esc(S.dis.name)+': '+t.score.toFixed(2):'')+'</p>';
 $('drugs').innerHTML='';loadDrugs(t);$('s2').scrollIntoView({behavior:'smooth',block:'start'})}
 /* ---- drugs with a recorded mechanism on this target ---- */
-async function loadDrugs(t){var el=$('drugs');el.innerHTML='';if(!t||!t.id)return;var seq=S.seq;
+async function loadDrugs(t,tries){var el=$('drugs');S.drugs=[];if(!tries){el.innerHTML='';tries=0}if(!t||!t.id)return;
 try{var m=await chj('mechanism.json?target_chembl_id='+E(t.id)+'&limit=100'),ms=m.mechanisms||[];if(S.tg!==t||!ms.length)return;
 var mech={};ms.forEach(function(x){if(!mech[x.molecule_chembl_id])mech[x.molecule_chembl_id]=x});var ids=Object.keys(mech).slice(0,60);
 var mo=await chj('molecule.json?molecule_chembl_id__in='+ids.join(',')+'&limit=60'),seen={},rows=[];
@@ -164,7 +164,7 @@ await ready;if(S.tg!==t)return;
 var smi=x.molecule_structures.canonical_smiles.split('.').sort(function(a,b){return b.length-a.length})[0];rows.push({id:x.molecule_chembl_id,name:x.pref_name,ph:Number(x.max_phase),smi:smi,mech:mech[x.molecule_chembl_id]})});
 rows.sort(function(a,b){return (b.ph||0)-(a.ph||0)});S.drugs=rows;if(!rows.length)return;
 el.innerHTML='<details style="margin-top:10px"><summary><b>'+rows.length+' drugs and clinical candidates with a recorded mechanism on this target</b></summary><p class="note">From ChEMBL’s mechanism-of-action records. They may have been developed or approved for other conditions, and some are activators or reverse the target’s effect. “Phase 4” is ChEMBL’s code for approved. Salts are shown as the largest fragment.</p><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">'+rows.map(function(r,i){return '<div class="card" style="margin:0;padding:10px"><div style="background:#fff;border-radius:8px;text-align:center">'+svgOf(r.smi,200,130)+'</div><p style="margin:6px 0 2px"><b>'+esc(r.name||r.id)+'</b></p><p class="note" style="margin:0">'+esc(String(r.mech.action_type||'').toLowerCase())+' · '+(r.ph>=4?'approved (phase 4)':'highest phase '+(isFinite(r.ph)?r.ph:'unknown'))+'</p><p class="note" style="margin:0"><a href="https://www.ebi.ac.uk/chembl/explore/compound/'+esc(r.id)+'" target="_blank" rel="noopener">'+esc(r.id)+'</a></p><button class="sm o" data-drug="'+i+'" style="margin-top:6px">Use as candidate</button></div>'}).join('')+'</div></details>'}
-catch(e){}}
+catch(e){if(S.tg!==t)return;if(tries<2){await sleep(1200);return loadDrugs(t,tries+1)}el.innerHTML='<p class="note">Could not load the drug records from ChEMBL just now. Choose the target again to retry.</p>'}}
 /* ---- step 2: activities ---- */
 function props(smi){var m=RD.get_mol(smi);if(!m)return null;var d={};try{d=JSON.parse(m.get_descriptors())}catch(e){}dl(m);
 return {mw:d.amw,lp:d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,tp:d.tpsa,hd:d.NumHBD,ha:d.NumHBA}}
