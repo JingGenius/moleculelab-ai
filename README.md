@@ -54,4 +54,4 @@ PubChem、PubMed（NCBI）、RDKit、3Dmol.js、OpenChemLib；教材概述参照
 
 ## 许可证
 
-尚未确定。
+保留所有权利（All rights reserved）。可以使用和查看网站，但未经许可不得复制、修改或再分发代码和内容。第三方库和数据各有各的许可，见上文。项目有商业化的可能，不采用开源许可证。
