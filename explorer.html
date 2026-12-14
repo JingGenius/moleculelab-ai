@@ -56,6 +56,7 @@ button.fb{font:inherit;font-size:14px}
 @media (max-width:760px){.two{grid-template-columns:1fr}header{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}header nav{order:3;flex:0 0 100%;flex-wrap:wrap}main{padding:20px 14px 50px}}
 /* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
 .lang{display:none!important}
+.sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 </style>
 </head>
 <body>
@@ -133,6 +134,20 @@ function drawCands(){if(!cands)return;var t=L[lang],c=cands;
 if(c.file){$('cands').innerHTML='<div class="card"><h3>'+t.pickfile+'</h3>'+c.recs.map(function(r,i){return '<div class="cand"><div><b>'+esc(r.name)+'</b><div class="mono">'+esc(r.smi)+'</div></div><button class="sm" data-rec="'+i+'">'+t.use+'</button></div>'}).join('')+'</div>';return}
 var vis=c.l.filter(function(p){return !(c.iso&&/\[\d+[A-Za-z]/.test(p.SMILES||p.ConnectivitySMILES||''))}),hid=c.l.length-vis.length;
 $('cands').innerHTML='<div class="card"><h3>'+(c.f?t.pickf:t.pick)+'</h3><label class="note"><input type="checkbox" id="iso"'+(c.iso?' checked':'')+'> '+t.iso+(hid?' ('+hid+')':'')+'</label>'+vis.map(function(p){return '<div class="cand"><div><b>'+esc(p.Title)+'</b> <span class="mono">'+sub(esc(p.MolecularFormula))+' · '+esc(p.MolecularWeight)+' g/mol · CID '+p.CID+'</span><div class="mono">'+esc(p.SMILES||p.ConnectivitySMILES||'')+'</div></div><button class="sm" data-cid="'+p.CID+'">'+t.use+'</button></div>'}).join('')+'<div class="bar"><span>'+t.shown.replace('{a}',c.n).replace('{b}',c.ids.length)+'</span>'+(c.n<c.ids.length?'<button class="sm" id="more">'+t.more+'</button>':'')+'</div></div>'}
+var simSeq=0;
+function fpS(smi){var m=RD.get_mol(smi),s=null;if(m){try{s=m.get_morgan_fp(JSON.stringify({radius:2,nBits:2048}))}catch(e){}m.delete()}return s}
+function tan(a,b){var i=0,u=0;for(var k=0;k<a.length;k++){var x=a[k]==='1',y=b[k]==='1';if(x&&y)i++;if(x||y)u++}return u?i/u:0}
+async function findSimilar(){var c=cur,el=$('simres');if(!c||!c.smiles)return;var sq=++simSeq,th=$('sth').value;el.innerHTML='<p class="note">Searching PubChem…</p>';
+try{var r=await fetch(PUG+'/compound/fastsimilarity_2d/smiles/cids/JSON?Threshold='+th+'&MaxRecords=24',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'smiles='+encodeURIComponent(c.smiles)});
+if(!r.ok)throw new Error('HTTP '+r.status);var j=await r.json();if(sq!==simSeq||cur!==c)return;
+var ids=((j.IdentifierList||{}).CID||[]).filter(function(x){return x!==c.cid}).slice(0,24);
+if(!ids.length){el.innerHTML='<p class="note">No molecules found at this similarity. Try a lower threshold.</p>';return}
+var p=await J(PUG+'/compound/cid/'+ids.join(',')+'/property/Title,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES/JSON');if(sq!==simSeq||cur!==c)return;
+var f0=fpS(c.smiles),rows=p.PropertyTable.Properties.map(function(x){var s=x.SMILES||x.ConnectivitySMILES||'',f=s&&fpS(s);return {p:x,s:s,t:f0&&f?tan(f0,f):null}});
+rows.sort(function(a,b){return (b.t==null?-1:b.t)-(a.t==null?-1:a.t)});
+el.innerHTML='<p class="note">'+rows.length+' molecules at or above '+th+'% PubChem 2D similarity, listed by Morgan-fingerprint Tanimoto against your molecule.</p><div class="sim">'+rows.map(function(r){var m=r.s&&RD.get_mol(r.s),sv='';if(m){try{sv=m.get_svg(170,120)}catch(e){}m.delete()}
+return '<div class="cand" style="display:block"><div style="background:#fff;border-radius:8px;text-align:center">'+sv+'</div><b>'+esc(r.p.Title||('CID '+r.p.CID))+'</b> <span class="mono">'+sub(esc(r.p.MolecularFormula))+' · '+esc(r.p.MolecularWeight)+' g/mol</span><div class="note" style="margin:2px 0">Tanimoto '+(r.t==null?'—':r.t.toFixed(2))+' · <a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+r.p.CID+'" target="_blank" rel="noopener">CID '+r.p.CID+'</a></div><button class="sm" data-cid="'+r.p.CID+'">Open</button></div>'}).join('')+'</div><p class="note">The search runs on PubChem (2D fingerprint, Tanimoto threshold); the score shown is computed here with RDKit Morgan fingerprints (radius 2, 2048 bits), so the two do not match exactly. Similar structure does not mean similar properties or activity. Source: PubChem PUG REST.</p>'}
+catch(e){if(sq===simSeq)el.innerHTML='<p class="note" style="color:var(--bad)">Could not search PubChem ('+esc(e.message)+'). Try again in a moment.</p>'}}
 function xl(p){return cur.cid?p+'?cid='+cur.cid:p+'?q='+encodeURIComponent(cur.smiles)+'&t=smiles'}
 var LK='ml-library';
 function saveMol(){var c=cur,t=L[lang],d=c.d||{},pc=c.pc||{},o=c.cls==='org',a;try{a=JSON.parse(localStorage.getItem(LK)||'[]');if(!Array.isArray(a))a=[]}catch(e){a=[]}
@@ -179,8 +194,9 @@ h+='<div class="bar"><button class="sm" id="sv">'+t.save+'</button><a href="libr
 h+='<div class="card"><h3>'+t.p3d+'</h3><div class="v" id="v3">'+(c.cls==='ionic'||c.cls==='metal'?'—':'…')+'</div>'+(c.cls==='ionic'||c.cls==='metal'?'':'<div class="bar">'+['bs','st','ln'].map(function(k){return '<button class="chip" data-m="'+k+'" aria-pressed="'+(m3===k)+'">'+t[k]+'</button>'}).join('')+'</div><p class="note">'+(c.src==='file'?t.compf:t.comp)+'</p>')+'</div></div>';
 h+='<div class="card"><h3>'+t.props+'</h3><table><tr><th>'+t.prop+'</th><th>'+t.loc+' '+(RD?RD.version():'')+'</th><th>'+t.db+'</th></tr>'+R.filter(function(r){return o||!r[5]}).map(function(r){return '<tr><td>'+t.rows[r[0]]+'</td><td>'+fmt(r[1],r[2])+'</td><td>'+(c.cid?fmt(r[3],r[4]):'—')+'</td></tr>'}).join('')+'</table><p class="note">'+t.note+'</p></div>';
 h+='<div class="card"><h3>'+t.groups+'</h3>'+(o?(c.g.length?'<div class="bar">'+c.g.map(function(x){return '<button class="chip" data-g="'+x.k+'" aria-pressed="'+(hlg===x.k)+'">'+t.g[x.k]+' ×'+x.c+'</button>'}).join('')+'</div><p class="note">'+t.click+'</p>':'<p class="note">'+t.none+'</p>'):'<p class="note">'+(c.cls==='inorg'?t.inorgN:'—')+'</p>')+'</div>';
+if(o)h+='<div class="card"><h3>Similar molecules</h3><div class="bar"><label class="note">Minimum similarity <select id="sth"><option value="90">90%</option><option value="80" selected>80%</option><option value="70">70%</option></select></label><button class="sm" id="simgo">Find similar molecules</button></div><div id="simres"></div></div>';
 h+='<div class="card"><h3>'+t.src+'</h3><p class="note">'+(c.cid?'PubChem PUG REST, CID '+c.cid+'. ':'')+'RDKit '+(RD?RD.version():'')+' (WebAssembly, local). 3Dmol.js 2.0.1. '+t.got+': '+c.time+'</p></div>';
-$('res').innerHTML=h;drawInfo();$('sv').onclick=saveMol;$('dl').onclick=function(){var b=new Blob([svg2d()],{type:'image/svg+xml'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(c.title||'molecule')+'.svg';a.click()};if(c.sdf)show3d()}
+$('res').innerHTML=h;drawInfo();$('sv').onclick=saveMol;if($('simgo'))$('simgo').onclick=findSimilar;$('dl').onclick=function(){var b=new Blob([svg2d()],{type:'image/svg+xml'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(c.title||'molecule')+'.svg';a.click()};if(c.sdf)show3d()}
 async function load3d(){var c=cur;if(!c||!c.cid||c.cls==='ionic'||c.cls==='metal')return;
 try{var r=await fetch(PUG+'/compound/cid/'+c.cid+'/record/SDF?record_type=3d');if(!r.ok)throw 0;c.sdf=await r.text();if(cur===c)show3d()}catch(e){if(cur===c&&$('v3'))$('v3').textContent=L[lang].no3d}}
 function show3d(){var el=$('v3');if(!el||!cur.sdf||typeof $3Dmol==='undefined'||cur.cls==='ionic'||cur.cls==='metal')return;el.innerHTML='';v3=$3Dmol.createViewer(el,{backgroundColor:'white'});v3.addModel(cur.sdf,'sdf');sty();v3.zoomTo();v3.render()}
