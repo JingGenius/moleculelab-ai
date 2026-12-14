@@ -74,7 +74,7 @@ button.fb{font:inherit;font-size:14px}
 
 <div class="card" id="s1"><h3>1. Choose a disease, then a target</h3>
 <div class="search"><span class="ib"><input id="dq" autocomplete="off" placeholder="Disease, e.g. Alzheimer disease"><button type="button" class="x" id="dqx" aria-label="Clear">×</button></span><button class="go" id="dgo" style="height:44px">Find disease</button></div>
-<p class="note">Example: <button class="chip" data-ex="1">Alzheimer disease</button> <button class="chip" data-ex="2">Parkinson disease</button></p>
+<p class="note">Example: <button class="chip" data-ex="1">Alzheimer disease</button> <button class="chip" data-ex="2">Parkinson disease</button> <button class="chip" data-ex="3" data-q="depressive disorder">Depression</button> <button class="chip" data-ex="4" data-q="hypertension">Hypertension</button> <button class="chip" data-ex="5" data-q="lung adenocarcinoma">Lung adenocarcinoma</button></p>
 <div id="dres"></div><div id="tres"></div>
 <h3 style="margin-top:18px">Or search for a target directly</h3>
 <div class="search"><span class="ib"><input id="tq" autocomplete="off" placeholder="Protein name or gene, e.g. acetylcholinesterase"><button type="button" class="x" id="tqx" aria-label="Clear">×</button></span><button class="go" id="tgo" style="height:44px">Find target</button></div>
@@ -224,7 +224,7 @@ if(g&&g.when)h+='<p>Query: target '+esc(t.id)+', '+esc(g.type)+' ≤ '+esc(g.lim
 h+='<p>Check each source’s terms of use and attribution requirements before reusing the data (not yet verified for this project). Your candidate molecule stays in your browser, but the target and activity requests go to Open Targets and ChEMBL.</p>';$('srcb').innerHTML=h}
 /* ---- events ---- */
 document.addEventListener('click',function(e){var b;
-if((b=e.target.closest('[data-ex]'))){$('dq').value=b.textContent;findDisease();return}
+if((b=e.target.closest('[data-ex]'))){$('dq').value=b.dataset.q||b.textContent;findDisease();return}
 if((b=e.target.closest('[data-dis]'))){S.dis=S.hits[+b.dataset.dis];$('dres').innerHTML='<p class="note">Disease: <b>'+esc(S.dis.name)+'</b> ('+esc(S.dis.id)+')</p>';loadTargets('');return}
 if(e.target.id==='tfb'){loadTargets($('tf').value.trim());return}
 if((b=e.target.closest('[data-tg]'))){pickTarget(+b.dataset.tg);return}
