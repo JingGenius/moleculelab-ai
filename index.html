@@ -81,7 +81,7 @@ var M=[
 {id:'explore',ready:1,en:'Molecular Exploration',zh:'分子探索',d:{en:'Enter a name, formula or SMILES to see its structure, molecular description and functional groups.',zh:'输入名称、分子式或 SMILES，查看结构、分子描述和官能团。'},p:{en:'Search a molecule: aspirin, H2SO4, SMILES…',zh:'搜索分子：阿司匹林、H2SO4、SMILES…'}},
 {id:'prop',ready:1,en:'Molecular Properties',zh:'分子性质',d:{en:'See a molecule’s properties and what they mean, or search a property such as lipophilicity. Related papers included.',zh:'查看分子的各项性质及其含义，或直接搜索一个性质（如亲水性），并附相关文献。'},p:{en:'Molecule or property, e.g. aspirin, lipophilicity',zh:'分子或性质，例如 aspirin、亲水性'}},
 {id:'rxn',ready:1,en:'Reactions & Synthesis',zh:'反应与合成',d:{en:'Search a reaction encyclopedia, see common reactions and formal transformations of a molecule, and textbook disconnection ideas, with papers (reference edition, not route prediction).',zh:'检索反应百科，查看分子的常见反应和形式转化、教科书切断思路，并附文献（参考版，不是路线预测）。'},p:{en:'Molecule or reaction, e.g. aspirin, Suzuki',zh:'分子或反应，例如 aspirin、Suzuki'}},
-{id:'design',en:'AI Molecular Design',zh:'AI 分子设计',d:{en:'Describe the properties you want and explore candidate molecules.',zh:'描述想要的性质，探索候选分子。'},p:{en:'Describe the molecule you need',zh:'描述你需要的分子'}},
+{id:'design',ready:1,en:'AI Molecular Design',zh:'AI 分子设计',d:{en:'Pick a disease and a protein target, see known active molecules from ChEMBL, filter them by structure and properties, and compare your own candidate. Not a generator and not an efficacy predictor.',zh:'选择疾病和蛋白靶点，查看 ChEMBL 中已知的活性分子，按结构和性质筛选，并与你自己的候选分子比较。不是分子生成器，也不预测药效。'},p:{en:'Disease, e.g. Alzheimer disease',zh:'疾病，例如 Alzheimer disease'}},
 {id:'mat',en:'Materials & Functional Molecules',zh:'材料与功能分子',d:{en:'Study functional small molecules and how structure relates to use.',zh:'研究功能性小分子，以及结构与用途的关系。'},p:{en:'Search a functional molecule or material',zh:'搜索功能分子或材料'}}];
 var TX={en:{tag:'Understand, compare and redesign molecules, with every data point traced to its source.',libl:'My Molecules',go:'Search',ty:['Auto','Name','Formula','SMILES'],file:'File',bigfile:'This file is too large to hand over from the home page. Open the page and upload it there.',tryit:'Try',soon:'Coming in a later phase',
 stub:'The results view is the next milestone. It will use real calculations (RDKit) and PubChem records, each labelled with its source.',unavail:'This module is planned for a later phase.'},
@@ -95,13 +95,13 @@ $('tag').textContent=t.tag;$('libl').textContent=t.libl;$('go').textContent=t.go
 $('modes').innerHTML=M.map(function(x){return '<button class="mode'+(x.ready?' ready':'')+'" role="radio" aria-checked="'+(x.id===mode)+'" data-m="'+x.id+'"><i></i>'+x[lang]+'</button>'}).join('');
 $('try').innerHTML=(mode==='explore'||mode==='prop'||mode==='rxn')?t.tryit+['Aspirin','H2SO4','NaCl','C2H6O'].map(function(s){return '<button class="chip" data-s="'+s+'">'+s+'</button>'}).join(''):'';
 document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)})}
-function run(){var q=$('q').value.trim();if(!q)return;var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html'};if(PG[mode]){location.href=PG[mode]+'?q='+encodeURIComponent(q)+'&t='+$('ty').value;return}var t=TX[lang],m=cur(),r=$('res');r.hidden=false;
+function run(){var q=$('q').value.trim();if(!q)return;var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html',design:'design.html'};if(PG[mode]){location.href=PG[mode]+'?q='+encodeURIComponent(q)+'&t='+$('ty').value;return}var t=TX[lang],m=cur(),r=$('res');r.hidden=false;
 r.innerHTML='<b>'+m[lang]+'</b> · '+q.replace(/[<>&]/g,'')+'<br>'+(m.ready?t.stub:t.unavail)}
 document.addEventListener('click',function(e){var a=e.target.closest('[data-m]');if(a){mode=a.dataset.m;$('res').hidden=true;paint()}
 var l=e.target.closest('[data-l]');if(l){lang=l.dataset.l;try{localStorage.setItem('ml-lang',lang)}catch(x){}paint();if(!$('res').hidden)run()}
 var s=e.target.closest('[data-s]');if(s){$('q').value=s.dataset.s;run()}});
 $('go').onclick=run;$('qx').onclick=function(){$('q').value='';$('q').focus()};
-$('fl').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var r=$('res');var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html'};if(!PG[mode]){r.hidden=false;r.innerHTML=TX[lang].unavail;return}var rd=new FileReader();rd.onload=function(){try{sessionStorage.setItem('ml-file',JSON.stringify({name:f.name,text:rd.result}))}catch(e){r.hidden=false;r.innerHTML=TX[lang].bigfile;return}location.href=PG[mode]+'?file=1'};rd.readAsText(f)};$('q').onkeydown=function(e){if(e.key==='Enter')run()};
+$('fl').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var r=$('res');var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html',design:'design.html'};if(!PG[mode]){r.hidden=false;r.innerHTML=TX[lang].unavail;return}var rd=new FileReader();rd.onload=function(){try{sessionStorage.setItem('ml-file',JSON.stringify({name:f.name,text:rd.result}))}catch(e){r.hidden=false;r.innerHTML=TX[lang].bigfile;return}location.href=PG[mode]+'?file=1'};rd.readAsText(f)};$('q').onkeydown=function(e){if(e.key==='Enter')run()};
 document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
 
 var OCLSRC='https://cdn.jsdelivr.net/npm/openchemlib@8.16.0/dist/openchemlib-full.js',oclP=null,edt=null;
@@ -110,7 +110,7 @@ function loadOCL(){if(window.OCL)return Promise.resolve();if(!oclP)oclP=new Prom
 function mkEdt(){$('edt').innerHTML='';edt=OCL.StructureEditor.createSVGEditor('edt',1)}
 async function openDraw(){var t=dtx();$('ov').hidden=false;$('dt').textContent=t.t;$('ds').textContent=t.s;$('dc').textContent=t.c;$('dn').textContent=t.l;try{await loadOCL();mkEdt();$('dn').textContent=''}catch(e){$('dn').textContent=t.f}}
 function drawGo(){var t=dtx(),smi='';try{var m=edt.getMolecule();if(m.getAllAtoms()>0)smi=m.toSmiles()}catch(e){}if(!smi){$('dn').textContent=t.e;return}$('ov').hidden=true;DRAWCB(smi)}
-function DRAWCB(smi){var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html'};if(PG[mode]){location.href=PG[mode]+'?q='+encodeURIComponent(smi)+'&t=smiles'}else{var r=$('res');r.hidden=false;r.innerHTML=TX[lang].unavail}}
+function DRAWCB(smi){var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html',design:'design.html'};if(PG[mode]){location.href=PG[mode]+'?q='+encodeURIComponent(smi)+'&t=smiles'}else{var r=$('res');r.hidden=false;r.innerHTML=TX[lang].unavail}}
 $('dr').onclick=openDraw;$('dx').onclick=function(){$('ov').hidden=true};$('dc').onclick=function(){if(window.OCL)mkEdt()};$('ds').onclick=drawGo;
 paint();
 /* background: drifting molecular lattice that reacts to the pointer */

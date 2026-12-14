@@ -245,7 +245,7 @@ $('fq').addEventListener('keydown',function(e){if(e.key==='Enter')applyFilters()
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='tf')loadTargets($('tf').value.trim())});
 $('cl').onchange=function(){var a=getLib(),v=this.value;if(v!=='')$('cq').value=a[+v].smiles};
 nav();fillLib();
-var P=new URLSearchParams(location.search);if(P.get('target')){setTarget({id:P.get('target'),name:P.get('target'),org:'',sym:''});chj('target/'+E(P.get('target'))+'.json').then(function(t){setTarget({id:t.target_chembl_id,name:t.pref_name,org:t.organism})}).catch(function(){})}
+var P=new URLSearchParams(location.search);if(P.get('q')&&!P.get('target')){$('dq').value=P.get('q');findDisease()}if(P.get('target')){setTarget({id:P.get('target'),name:P.get('target'),org:'',sym:''});chj('target/'+E(P.get('target'))+'.json').then(function(t){setTarget({id:t.target_chembl_id,name:t.pref_name,org:t.organism})}).catch(function(){})}
 </script>
 </body>
 </html>
