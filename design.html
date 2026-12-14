@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Molecular Design · MoleculeLab AI</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#0e1726;--mute:#5b6878;--line:#d3dce8;--acc:#2540ff;--acc2:#00a3b8;--accbg:rgba(37,64,255,.08);--warn:#8a5a00;--warnbg:#fff4dc;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1319;--panel:#161e28;--ink:#e8eef6;--mute:#93a1b2;--line:#2a3745;--acc:#7c93ff;--acc2:#3fd0e3;--accbg:rgba(124,147,255,.12);--warn:#f1c36b;--warnbg:#2e2412;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+header a{color:var(--mute);text-decoration:none;font:600 15px ui-monospace,Consolas,monospace}
+header span{flex:1;color:var(--acc);font-weight:600}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--mute);padding:5px 12px;font:inherit;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--panel)}
+main{max-width:1100px;margin:0 auto;padding:26px 22px 60px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1;min-width:230px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+.search select,.ctr select{padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.ctr select{padding:6px 8px;border-radius:8px}
+.fb{display:inline-flex;align-items:center;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
+.go,.sm{border:0;border-radius:10px;background:var(--acc);color:var(--panel);font:inherit;font-weight:600;cursor:pointer}
+.go{padding:0 26px;height:48px}.sm{padding:6px 14px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#msg{margin:14px 0;color:var(--mute)}#msg.err{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.head h2{margin:0;font-size:26px;font-weight:600}
+.mono{font:13px ui-monospace,Consolas,monospace;color:var(--mute);word-break:break-all}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{background:var(--warnbg);color:var(--warn);padding:9px 12px;border-radius:8px;font-size:14px;margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.pc{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.pc:hover{border-color:var(--acc)}.pc b{font-size:15px}.pc span{color:var(--mute);font-size:13.5px}
+.pc em{font-style:normal;color:var(--acc);font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 12px;border-radius:99px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}td:nth-child(2),td:nth-child(3){text-align:right}
+.ok{color:var(--acc2);font-weight:600}.no{color:var(--bad);font-weight:600}
+.ctr{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.lit ul{list-style:none;padding:0;margin:10px 0 0}.lit li{padding:10px 0;border-bottom:1px solid var(--line)}
+.lit li a{font-weight:600;color:var(--acc);text-decoration:none}.lit li a:hover{text-decoration:underline}
+.bar{display:flex;gap:8px;margin-top:10px}
+.cand{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+header nav{flex:1;display:flex;gap:4px;overflow-x:auto}header nav a,header nav i{padding:6px 12px;border-radius:6px;color:var(--mute);white-space:nowrap;font:500 14px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;font-style:normal}header nav a:hover{color:var(--acc)}header nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}header nav i{opacity:.5}
+a.chip{text-decoration:none;display:inline-block}
+.ib{position:relative;flex:1;min-width:230px;display:flex}.ib input{width:100%;padding-right:38px}
+.x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--line);color:var(--mute);width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1;font-size:15px;padding:0}
+.ib input:placeholder-shown+.x{display:none}
+#ty{display:none}
+button.fb{font:inherit;font-size:14px}
+.sm.o{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.tl td,.tl th{text-align:left!important}
+.ov{position:fixed;inset:0;background:rgba(10,18,28,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.ov[hidden]{display:none}
+.dg{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;width:min(780px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dg .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+#edt{width:100%;height:min(440px,58vh);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.x2{border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;line-height:1}
+[hidden]{display:none!important}
+@media (max-width:760px){header{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}header nav{order:3;flex:0 0 100%;flex-wrap:wrap}main{padding:20px 14px 50px}}
+/* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
+.lang{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="index.html">← MoleculeLab AI</a><nav id="nav"></nav></header>
+<main>
+<h1 style="margin:0 0 6px;font-size:26px">AI Molecular Design</h1>
+<p class="note" style="margin:0">Find known active molecules for a disease target, filter them by structure and properties, and compare your own candidate with them.</p>
+<div class="warn"><b>What this page is, and is not.</b> It searches and filters <b>existing, published data</b> (Open Targets for disease–target links, ChEMBL for measured activities). It does <b>not</b> generate new molecules, predict activity, or give synthesis routes. A known active is not a drug: its measured potency says nothing about safety, selectivity or clinical effect. Similar structure does not mean similar activity.</div>
+<div id="msg"></div>
+
+<div class="card" id="s1"><h3>1. Choose a disease, then a target</h3>
+<div class="search"><span class="ib"><input id="dq" autocomplete="off" placeholder="Disease, e.g. Alzheimer disease"><button type="button" class="x" id="dqx" aria-label="Clear">×</button></span><button class="go" id="dgo" style="height:44px">Find disease</button></div>
+<p class="note">Example: <button class="chip" data-ex="1">Alzheimer disease</button> <button class="chip" data-ex="2">Parkinson disease</button></p>
+<div id="dres"></div><div id="tres"></div>
+<h3 style="margin-top:18px">Or search for a target directly</h3>
+<div class="search"><span class="ib"><input id="tq" autocomplete="off" placeholder="Protein name or gene, e.g. acetylcholinesterase"><button type="button" class="x" id="tqx" aria-label="Clear">×</button></span><button class="go" id="tgo" style="height:44px">Find target</button></div>
+<div id="tdir"></div></div>
+
+<div class="card" id="s2" hidden><h3>2. Known active molecules</h3>
+<div id="tbanner"></div>
+<div class="ctr" style="margin-top:10px">
+<label>Measurement <select id="at"><option value="IC50">IC50</option><option value="Ki">Ki</option></select></label>
+<label>at most <input id="av" type="number" value="1000" min="0.001" step="any" style="width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit"> nM</label>
+<label>Sort <select id="as"><option value="standard_value">Most potent first</option><option value="-document_year">Most recent first</option></select></label>
+<button class="sm" id="ago">Load activities</button></div>
+<p class="note">Loads up to 300 measurements. Only exact (“=”) values with a ChEMBL standardised pChEMBL value are used; records ChEMBL flags as duplicates or as having a data-validity problem are left out. The most potent entries are sometimes unit or transcription errors, so check the source of anything that looks too good.</p>
+<div id="ares"></div></div>
+
+<div class="card" id="s3" hidden><h3>3. Filter by structure and properties</h3>
+<div class="search"><span class="ib"><input id="fq" autocomplete="off" placeholder="Must contain (SMILES or SMARTS), e.g. c1ccccc1"><button type="button" class="x" id="fqx" aria-label="Clear">×</button></span></div>
+<p class="note">Quick fills: <span id="pre"></span></p>
+<div class="ctr" style="margin-top:8px" id="flt"></div>
+<div id="fres"></div></div>
+
+<div class="card" id="s4" hidden><h3>4. Compare your candidate with the known actives</h3>
+<div class="search"><span class="ib"><input id="cq" autocomplete="off" placeholder="Your molecule as SMILES"><button type="button" class="x" id="cqx" aria-label="Clear">×</button></span><select id="cl" style="height:44px"></select><button class="go" id="cgo" style="height:44px">Compare</button></div>
+<div id="cres"></div></div>
+
+<div class="card" id="src"><h3>Sources and methods</h3><div id="srcb" class="note">Nothing has been loaded yet.</div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
+<script>
+var NCBI_EMAIL='';
+var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',OT='https://api.platform.opentargets.org/api/v4/graphql',CH='https://www.ebi.ac.uk/chembl/api/data/';
+var $=function(i){return document.getElementById(i)},E=encodeURIComponent,RD=null,LK='ml-library';
+var S={dis:null,rows:[],tg:null,mols:[],view:[],pg:0,seq:0,ver:{},got:{},fp:{}},PER=12;
+var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
+function dl(x){try{if(x&&x.delete)x.delete()}catch(e){}}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function chj(p){return fetch(CH+p).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
+function gq(q,v){return fetch(OT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,variables:v||{}})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(j.errors)throw new Error(j.errors[0].message);return j.data})}
+function nav(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','AI Molecular Design'],['','Materials'],['library.html','My Molecules']];
+$('nav').innerHTML=N.map(function(n){return !n[0]?'<i title="Coming soon">'+n[1]+'</i>':'<a href="'+n[0]+'"'+(n[0]==='design.html'?' class="on"':'')+'>'+n[1]+'</a>'}).join('')}
+function fnum(x,d){return x==null||isNaN(x)?'—':Number(x).toFixed(d==null?2:d)}
+function nm(v){var x=Number(v);if(!isFinite(x))return String(v);return x>=100?x.toFixed(0):x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toPrecision(2)}
+var DT={genetic_association:'genetic association',somatic_mutation:'somatic mutation',known_drug:'known drug',clinical:'clinical',affected_pathway:'affected pathway',rna_expression:'RNA expression',literature:'literature',animal_model:'animal model',genetic_literature:'genetic literature'};
+var AT={B:'binding assay',F:'functional assay',A:'ADMET assay',T:'toxicity assay',P:'physicochemical assay',U:'unassigned'};
+var PRE=[['Aromatic ring','c1ccccc1'],['Tertiary amine','[NX3;H0;!$(N-C=O);!$(N-a)]([#6])([#6])[#6]'],['Quaternary ammonium','[N+;X4]'],['Carbamate','[NX3]C(=O)O[#6]'],['Hydroxyl','[OX2H][#6]'],['Carboxylic acid','C(=O)[OH]'],['Amide','C(=O)[NX3]'],['Halogen','[F,Cl,Br,I]']];
+var FL=[['mw','Molecular weight ≤',600],['lp','LogP ≤',6],['tp','TPSA ≤',160],['hd','H-bond donors ≤',6],['ha','H-bond acceptors ≤',12]];
+/* ---- step 1: disease and targets ---- */
+async function findDisease(){var q=$('dq').value.trim();if(!q)return;say('');$('dres').innerHTML='<p class="note">Searching Open Targets…</p>';$('tres').innerHTML='';
+try{var d=await gq('query($q:String!){search(queryString:$q,entityNames:["disease"],page:{index:0,size:8}){hits{id name description}}}',{q:q});var h=d.search.hits;
+if(!h.length){$('dres').innerHTML='<p class="note">No disease matched. Try another spelling or a more general term.</p>';return}
+$('dres').innerHTML='<p class="note">Choose the disease:</p><div class="grid3">'+h.map(function(x,i){return '<button class="pc" data-dis="'+i+'"><b>'+esc(x.name)+'</b><span>'+esc((x.description||'').slice(0,140))+'</span><em>'+esc(x.id)+'</em></button>'}).join('')+'</div>';S.hits=h}
+catch(e){$('dres').innerHTML='<p class="note" style="color:var(--bad)">Could not reach Open Targets ('+esc(e.message)+'). Check your connection and try again.</p>'}}
+async function loadTargets(filter){var dis=S.dis;if(!dis)return;$('tres').innerHTML='<p class="note">Loading targets for '+esc(dis.name)+'…</p>';
+try{var d=await gq('query($id:String!,$f:String){disease(efoId:$id){id name associatedTargets(BFilter:$f,page:{index:0,size:25}){count rows{score datatypeScores{id score} target{id approvedSymbol approvedName proteinIds{id source}}}}}}',{id:dis.id,f:filter||null});
+var at=d.disease.associatedTargets;S.rows=at.rows;S.tcount=at.count;drawTargets(filter)}
+catch(e){$('tres').innerHTML='<p class="note" style="color:var(--bad)">Could not load targets ('+esc(e.message)+').</p>'}}
+function drawTargets(filter){var dis=S.dis,rows=S.rows;
+var h='<h3 style="margin-top:16px">Targets linked to '+esc(dis.name)+'</h3><div class="ctr"><input id="tf" placeholder="Filter targets by name, e.g. acetylcholinesterase" value="'+esc(filter||'')+'" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit"><button class="sm" id="tfb">Filter</button></div>';
+h+='<p class="note">'+(rows.length?'Showing the '+rows.length+' highest-scoring of '+S.tcount+' linked targets':'No linked target matches this filter')+'. The score (0–1) is Open Targets’ combined strength of evidence that the target is associated with the disease. It does not say that the target is druggable or a good choice.</p>';
+if(rows.length)h+='<div style="overflow-x:auto"><table class="tl"><thead><tr><th>Target</th><th>Name</th><th>Score</th><th>Strongest evidence types</th><th></th></tr></thead><tbody>'+rows.map(function(r,i){var ev=(r.datatypeScores||[]).slice().sort(function(a,b){return b.score-a.score}).slice(0,3).map(function(x){return (DT[x.id]||x.id)+' '+x.score.toFixed(2)}).join(', ');
+return '<tr><td><a href="https://platform.opentargets.org/target/'+esc(r.target.id)+'" target="_blank" rel="noopener"><b>'+esc(r.target.approvedSymbol)+'</b></a></td><td>'+esc(r.target.approvedName)+'</td><td>'+r.score.toFixed(2)+'</td><td class="note" style="margin:0">'+esc(ev)+'</td><td><button class="sm" data-tg="'+i+'">Find known actives</button></td></tr>'}).join('')+'</tbody></table></div>';
+$('tres').innerHTML=h}
+async function pickTarget(i){var r=S.rows[i],t=r.target,acc=(t.proteinIds||[]).filter(function(p){return p.source==='uniprot_swissprot'})[0];
+if(!acc){say('Open Targets lists no reviewed UniProt protein for '+t.approvedSymbol+', so it cannot be matched to ChEMBL here.',1);return}
+say('Looking up '+t.approvedSymbol+' in ChEMBL…');
+try{var j=await chj('target.json?target_components__accession='+E(acc.id)+'&limit=20'),c=(j.targets||[]).filter(function(x){return x.target_type==='SINGLE PROTEIN'&&x.organism==='Homo sapiens'})[0];
+if(!c){say('ChEMBL has no single-protein human target for '+t.approvedSymbol+' ('+acc.id+').',1);return}
+say('');setTarget({id:c.target_chembl_id,name:c.pref_name,org:c.organism,sym:t.approvedSymbol,acc:acc.id,ens:t.id,score:r.score})}
+catch(e){say('Could not reach ChEMBL ('+e.message+').',1)}}
+async function findTargetDirect(){var q=$('tq').value.trim();if(!q)return;$('tdir').innerHTML='<p class="note">Searching ChEMBL…</p>';
+try{var j=await chj('target/search.json?q='+E(q)+'&limit=20'),l=(j.targets||[]).filter(function(x){return x.target_type==='SINGLE PROTEIN'});
+if(!l.length){$('tdir').innerHTML='<p class="note">No single-protein target found. Try the protein’s full name.</p>';return}
+S.cand=l;$('tdir').innerHTML='<p class="note">Choose the target:</p><div class="grid3">'+l.map(function(x,i){return '<button class="pc" data-ct="'+i+'"><b>'+esc(x.pref_name)+'</b><span>'+esc(x.organism)+'</span><em>'+esc(x.target_chembl_id)+'</em></button>'}).join('')+'</div>'}
+catch(e){$('tdir').innerHTML='<p class="note" style="color:var(--bad)">Could not reach ChEMBL ('+esc(e.message)+').</p>'}}
+function setTarget(t){S.tg=t;S.mols=[];S.view=[];$('s2').hidden=false;$('s3').hidden=true;$('s4').hidden=true;$('ares').innerHTML='';
+$('tbanner').innerHTML='<p style="margin:0"><b>'+esc(t.name)+'</b> · '+esc(t.org)+' · <a href="https://www.ebi.ac.uk/chembl/explore/target/'+esc(t.id)+'" target="_blank" rel="noopener">ChEMBL '+esc(t.id)+'</a>'+(t.sym?' · gene '+esc(t.sym):'')+(t.score!=null&&S.dis?' · Open Targets score for '+esc(S.dis.name)+': '+t.score.toFixed(2):'')+'</p>';
+$('s2').scrollIntoView({behavior:'smooth',block:'start'})}
+/* ---- step 2: activities ---- */
+function props(smi){var m=RD.get_mol(smi);if(!m)return null;var d={};try{d=JSON.parse(m.get_descriptors())}catch(e){}dl(m);
+return {mw:d.amw,lp:d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,tp:d.tpsa,hd:d.NumHBD,ha:d.NumHBA}}
+async function loadActs(){var t=S.tg;if(!t)return;var seq=++S.seq,ty=$('at').value,v=parseFloat($('av').value),so=$('as').value;if(!(v>0))return say('Enter a positive potency limit in nM.',1);
+try{await ready}catch(e){return say('The chemistry engine (RDKit) could not be loaded. Check your connection and reload.',1)}
+say('');$('ares').innerHTML='<p class="note" id="prog">Loading from ChEMBL…</p>';var raw=[],total=null;
+try{for(var off=0;off<300;off+=100){var u='activity.json?target_chembl_id='+E(t.id)+'&standard_type='+E(ty)+'&standard_relation=%3D&standard_units=nM&standard_value__lte='+v+'&pchembl_value__isnull=false&data_validity_comment__isnull=true&potential_duplicate=0&order_by='+E(so)+'&limit=100&offset='+off,j=await chj(u);if(seq!==S.seq)return;
+total=j.page_meta.total_count;raw=raw.concat(j.activities||[]);$('prog').textContent='Loaded '+raw.length+' of '+Math.min(total,300)+'…';if(!j.page_meta.next)break;await sleep(250)}}
+catch(e){$('ares').innerHTML='<p class="note" style="color:var(--bad)">Could not load activities ('+esc(e.message)+'). Try again, or loosen the limit.</p>';return}
+var by={},order=[];raw.forEach(function(a){if(!a.canonical_smiles||!a.molecule_chembl_id)return;var k=a.molecule_chembl_id;if(!by[k]){by[k]={id:k,name:a.molecule_pref_name,smi:a.canonical_smiles,best:a,n:0};order.push(k)}by[k].n++;if(so==='standard_value'&&Number(a.standard_value)<Number(by[k].best.standard_value))by[k].best=a});
+var ms=[];order.forEach(function(k){var m=by[k],p=props(m.smi);if(p){m.p=p;ms.push(m)}});
+S.mols=ms;S.fp={};S.total=total;S.got={type:ty,limit:v,sort:so,n:raw.length,molecules:ms.length,when:new Date().toISOString()};
+$('ares').innerHTML='<p class="note">'+ms.length+' distinct molecules from '+raw.length+' measurements ('+total+' matched in ChEMBL'+(total>raw.length?'; only the first '+raw.length+' in this order were loaded':'')+').</p>';
+if(!ms.length){$('s3').hidden=true;$('s4').hidden=true;return}
+$('s3').hidden=false;$('s4').hidden=false;buildFilters();applyFilters();loadVersions();fillLib()}
+/* ---- step 3: filters ---- */
+function buildFilters(){if($('flt').dataset.b)return;$('flt').dataset.b=1;
+$('pre').innerHTML=PRE.map(function(p,i){return '<button class="chip" data-pre="'+i+'">'+esc(p[0])+'</button>'}).join(' ');
+$('flt').innerHTML=FL.map(function(f){return '<label>'+f[1]+' <input id="f_'+f[0]+'" type="number" placeholder="any" step="any" style="width:80px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit"></label>'}).join('')+'<button class="sm" id="fgo">Apply filters</button><button class="sm o" id="frs">Reset</button><button class="sm o" id="flp">Lipinski limits</button>'}
+function applyFilters(){if(!S.mols.length)return;var q=$('fq').value.trim(),qm=null;
+if(q){try{qm=RD.get_qmol(q)}catch(e){qm=null}if(!qm){$('fres').innerHTML='<p class="note" style="color:var(--bad)">That substructure could not be parsed. Use a SMILES or SMARTS string.</p>';return}}
+var lim={};FL.forEach(function(f){var v=parseFloat($('f_'+f[0]).value);if(isFinite(v))lim[f[0]]=v});
+S.view=S.mols.filter(function(m){for(var k in lim)if(m.p[k]!=null&&m.p[k]>lim[k])return false;if(qm){var mol=RD.get_mol(m.smi),ok=false;if(mol){try{var r=JSON.parse(mol.get_substruct_match(qm));ok=r&&Object.keys(r).length>0&&(r.atoms&&r.atoms.length>0)}catch(e){}dl(mol)}if(!ok)return false}return true});
+dl(qm);S.pg=0;drawList()}
+function drawList(){var v=S.view,h='<p class="note">'+v.length+' of '+S.mols.length+' molecules match the filters. Properties are computed locally by RDKit (Crippen LogP, TPSA, Lipinski-style counts); they are not measured values.</p>';
+if(!v.length){$('fres').innerHTML=h;return}var a=S.pg*PER,pg=v.slice(a,a+PER);
+h+='<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">'+pg.map(function(m,i){return card(m,a+i)}).join('')+'</div>';
+var pages=Math.ceil(v.length/PER);if(pages>1)h+='<div class="ctr" style="margin-top:12px"><button class="sm o" data-pg="-1"'+(S.pg?'':' disabled')+'>Previous</button><span>Page '+(S.pg+1)+' of '+pages+'</span><button class="sm o" data-pg="1"'+(S.pg<pages-1?'':' disabled')+'>Next</button></div>';
+$('fres').innerHTML=h}
+function svgOf(smi,w,h){var m=RD.get_mol(smi),s='';if(m){try{s=m.get_svg(w,h)}catch(e){}dl(m)}return s}
+function card(m,i){var b=m.best,doc=b.document_chembl_id?'<a href="https://www.ebi.ac.uk/chembl/explore/document/'+esc(b.document_chembl_id)+'" target="_blank" rel="noopener">'+esc(b.document_chembl_id)+'</a>':'',
+q=E(m.smi);
+return '<div class="card" style="margin:0;padding:12px"><div style="background:#fff;border-radius:8px;text-align:center">'+svgOf(m.smi,260,170)+'</div>'
++'<p style="margin:8px 0 2px"><b>'+esc(m.name||m.id)+'</b> · <a href="https://www.ebi.ac.uk/chembl/explore/compound/'+esc(m.id)+'" target="_blank" rel="noopener">'+esc(m.id)+'</a></p>'
++'<p style="margin:2px 0"><span class="ok">'+esc(b.standard_type)+' '+nm(b.standard_value)+' nM</span> <span class="note">(pChEMBL '+esc(b.pchembl_value)+(m.n>1?'; best of '+m.n+' loaded measurements':'')+')</span></p>'
++'<p class="note" style="margin:2px 0">'+esc(AT[b.assay_type]||'assay')+': '+esc(String(b.assay_description||'').slice(0,150))+'</p>'
++'<p class="note" style="margin:2px 0">Source: '+esc(b.document_journal||'')+' '+esc(b.document_year||'')+' · '+doc+' · '+esc(b.assay_chembl_id||'')+'</p>'
++'<p class="mono" style="margin:4px 0">MW '+fnum(m.p.mw,1)+' · LogP '+fnum(m.p.lp)+' · TPSA '+fnum(m.p.tp,1)+' · HBD '+m.p.hd+' · HBA '+m.p.ha+'</p>'
++'<div class="ctr" style="margin-top:6px"><button class="sm" data-save="'+i+'">Save to library</button><button class="sm o" data-use="'+i+'">Use as candidate</button><a class="chip" href="property.html?q='+q+'&t=smiles">Properties</a><a class="chip" href="reaction.html?q='+q+'&t=smiles#retro">Retrosynthesis ideas</a></div></div>'}
+/* ---- library ---- */
+function getLib(){try{var a=JSON.parse(localStorage.getItem(LK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function saveMol(i){var m=S.view[i],a=getLib(),b=m.best,t=S.tg;if(a.some(function(x){return x.smiles===m.smi}))return say('This molecule is already in your library.');
+var mol=RD.get_mol(m.smi),d={};if(mol){try{d=JSON.parse(mol.get_descriptors())}catch(e){}dl(mol)}
+a.push({id:'m'+Date.now().toString(36),name:m.name||m.id,smiles:m.smi,cid:null,formula:'',cls:'org',src:'smiles',created:new Date().toISOString(),
+note:'From ChEMBL '+m.id+': '+b.standard_type+' '+nm(b.standard_value)+' nM on '+t.name+' ('+t.id+'); '+(b.document_chembl_id||'')+' '+(b.document_year||'')+'. Measured value from the source paper via ChEMBL, not verified here.',tags:['chembl',t.sym||t.name],
+d:{mw:d.amw,em:d.exactmw,logp:d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,tpsa:d.tpsa,hbd:d.NumHBD,hba:d.NumHBA,rot:d.NumRotatableBonds,rings:d.NumRings,heavy:d.NumHeavyAtoms,fsp3:d.FractionCSP3,charge:null,rdkit:RD.version()},pc:{},groups:[],rec:[]});
+try{localStorage.setItem(LK,JSON.stringify(a));say('Saved. Your library now has '+a.length+' molecules.');fillLib()}catch(e){say('Could not save. Browser storage may be full or disabled.',1)}}
+function fillLib(){var a=getLib();$('cl').innerHTML='<option value="">From my library…</option>'+a.map(function(x,i){return '<option value="'+i+'">'+esc(x.name||x.smiles)+'</option>'}).join('')}
+/* ---- step 4: compare ---- */
+function fpOf(smi){var m=RD.get_mol(smi),s=null;if(m){try{s=m.get_morgan_fp(JSON.stringify({radius:2,nBits:2048}))}catch(e){}dl(m)}return s}
+function tani(a,b){var i=0,u=0;for(var k=0;k<a.length;k++){var x=a[k]==='1',y=b[k]==='1';if(x&&y)i++;if(x||y)u++}return u?i/u:0}
+function med(a){var s=a.filter(function(x){return x!=null&&isFinite(x)}).sort(function(x,y){return x-y});if(!s.length)return null;var n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+function compare(){if(!S.mols.length)return;var q=$('cq').value.trim();if(!q)return;var m=RD.get_mol(q);if(!m){$('cres').innerHTML='<p class="note" style="color:var(--bad)">That SMILES could not be parsed.</p>';return}
+var can=m.get_smiles();dl(m);var cf=fpOf(can),cp=props(can);if(!cf||!cp)return;
+var sc=S.mols.map(function(x,i){if(!S.fp[x.id])S.fp[x.id]=fpOf(x.smi);return {m:x,s:S.fp[x.id]?tani(cf,S.fp[x.id]):0}}).sort(function(a,b){return b.s-a.s}).slice(0,10);
+var h='<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px"><div style="background:#fff;border-radius:8px">'+svgOf(can,220,150)+'</div><div><b>Your candidate</b><p class="mono" style="margin:4px 0">'+esc(can)+'</p><p class="mono" style="margin:4px 0">MW '+fnum(cp.mw,1)+' · LogP '+fnum(cp.lp)+' · TPSA '+fnum(cp.tp,1)+' · HBD '+cp.hd+' · HBA '+cp.ha+'</p></div></div>';
+h+='<h3 style="margin-top:16px">Most similar known actives</h3><div style="overflow-x:auto"><table class="tl"><thead><tr><th>Structure</th><th>ChEMBL</th><th>Tanimoto</th><th>Measured</th><th>Source</th></tr></thead><tbody>'+sc.map(function(r){var b=r.m.best;return '<tr><td style="background:#fff">'+svgOf(r.m.smi,150,100)+'</td><td><a href="https://www.ebi.ac.uk/chembl/explore/compound/'+esc(r.m.id)+'" target="_blank" rel="noopener">'+esc(r.m.name||r.m.id)+'</a></td><td><b>'+r.s.toFixed(2)+'</b></td><td>'+esc(b.standard_type)+' '+nm(b.standard_value)+' nM</td><td class="note" style="margin:0">'+esc(b.document_journal||'')+' '+esc(b.document_year||'')+' · '+esc(b.document_chembl_id||'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+h+='<p class="note">Similarity: Morgan fingerprint (radius 2, 2048 bits), Tanimoto coefficient, computed locally by RDKit against the '+S.mols.length+' loaded molecules. A high value means similar structure, not similar activity, and a low value does not rule out activity.</p>';
+var rows=[['MW','mw',1],['LogP','lp',2],['TPSA','tp',1],['HBD','hd',0],['HBA','ha',0]];
+h+='<h3 style="margin-top:16px">Properties against the known actives</h3><table class="tl"><thead><tr><th>Property</th><th>Your candidate</th><th>Actives: min</th><th>median</th><th>max</th></tr></thead><tbody>'+rows.map(function(r){var v=S.mols.map(function(x){return x.p[r[1]]}).filter(function(x){return x!=null}),mn=Math.min.apply(null,v),mx=Math.max.apply(null,v);return '<tr><td>'+r[0]+'</td><td><b>'+fnum(cp[r[1]],r[2])+'</b></td><td>'+fnum(mn,r[2])+'</td><td>'+fnum(med(v),r[2])+'</td><td>'+fnum(mx,r[2])+'</td></tr>'}).join('')+'</tbody></table><p class="note">All values here are RDKit calculations, not measurements.</p>';
+$('cres').innerHTML=h}
+/* ---- sources ---- */
+async function loadVersions(){try{var s=await chj('status.json');S.ver.chembl=s.chembl_db_version+' ('+s.chembl_release_date+')'}catch(e){}
+try{var d=await gq('{meta{apiVersion{x y z} dataVersion{year month}}}');var v=d.meta.dataVersion;S.ver.ot='data '+v.year+'.'+v.month+', API '+d.meta.apiVersion.x+'.'+d.meta.apiVersion.y+'.'+d.meta.apiVersion.z}catch(e){}drawSources()}
+function drawSources(){var g=S.got,t=S.tg,h='';if(!t){return}
+h+='<p>Disease–target links: <a href="https://platform.opentargets.org" target="_blank" rel="noopener">Open Targets Platform</a>'+(S.ver.ot?' ('+esc(S.ver.ot)+')':'')+'. Measured activities: <a href="https://www.ebi.ac.uk/chembl/" target="_blank" rel="noopener">ChEMBL</a> (EMBL-EBI)'+(S.ver.chembl?' release '+esc(S.ver.chembl):'')+'. Structures, descriptors, fingerprints and substructure matching: RDKit '+(RD?esc(RD.version()):'')+' running in your browser.</p>';
+if(g&&g.when)h+='<p>Query: target '+esc(t.id)+', '+esc(g.type)+' ≤ '+esc(g.limit)+' nM, exact values with pChEMBL, duplicates and flagged records excluded, '+(g.sort==='standard_value'?'most potent first':'most recent first')+', first '+g.n+' measurements loaded. Retrieved '+esc(g.when)+'.</p>';
+h+='<p>Check each source’s terms of use and attribution requirements before reusing the data (not yet verified for this project). Your candidate molecule stays in your browser, but the target and activity requests go to Open Targets and ChEMBL.</p>';$('srcb').innerHTML=h}
+/* ---- events ---- */
+document.addEventListener('click',function(e){var b;
+if((b=e.target.closest('[data-ex]'))){$('dq').value=b.textContent;findDisease();return}
+if((b=e.target.closest('[data-dis]'))){S.dis=S.hits[+b.dataset.dis];$('dres').innerHTML='<p class="note">Disease: <b>'+esc(S.dis.name)+'</b> ('+esc(S.dis.id)+')</p>';loadTargets('');return}
+if(e.target.id==='tfb'){loadTargets($('tf').value.trim());return}
+if((b=e.target.closest('[data-tg]'))){pickTarget(+b.dataset.tg);return}
+if((b=e.target.closest('[data-ct]'))){var c=S.cand[+b.dataset.ct];S.dis=null;setTarget({id:c.target_chembl_id,name:c.pref_name,org:c.organism});return}
+if(e.target.id==='ago'){loadActs();return}
+if((b=e.target.closest('[data-pre]'))){$('fq').value=PRE[+b.dataset.pre][1];applyFilters();return}
+if(e.target.id==='fgo'){applyFilters();return}
+if(e.target.id==='frs'){$('fq').value='';FL.forEach(function(f){$('f_'+f[0]).value=''});applyFilters();return}
+if(e.target.id==='flp'){$('f_mw').value=500;$('f_lp').value=5;$('f_hd').value=5;$('f_ha').value=10;$('f_tp').value='';applyFilters();return}
+if((b=e.target.closest('[data-pg]'))){S.pg+=+b.dataset.pg;drawList();$('s3').scrollIntoView();return}
+if((b=e.target.closest('[data-save]'))){saveMol(+b.dataset.save);return}
+if((b=e.target.closest('[data-use]'))){$('cq').value=S.view[+b.dataset.use].smi;$('s4').scrollIntoView({behavior:'smooth'});return}
+if(e.target.id==='cgo'){compare();return}
+['dq','tq','fq','cq'].forEach(function(id){if(e.target.id===id+'x'){$(id).value='';$(id).focus()}})});
+$('dgo').onclick=findDisease;$('tgo').onclick=findTargetDirect;
+$('dq').addEventListener('keydown',function(e){if(e.key==='Enter')findDisease()});$('tq').addEventListener('keydown',function(e){if(e.key==='Enter')findTargetDirect()});
+$('fq').addEventListener('keydown',function(e){if(e.key==='Enter')applyFilters()});$('cq').addEventListener('keydown',function(e){if(e.key==='Enter')compare()});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='tf')loadTargets($('tf').value.trim())});
+$('cl').onchange=function(){var a=getLib(),v=this.value;if(v!=='')$('cq').value=a[+v].smiles};
+nav();fillLib();
+var P=new URLSearchParams(location.search);if(P.get('target')){setTarget({id:P.get('target'),name:P.get('target'),org:'',sym:''});chj('target/'+E(P.get('target'))+'.json').then(function(t){setTarget({id:t.target_chembl_id,name:t.pref_name,org:t.organism})}).catch(function(){})}
+</script>
+</body>
+</html>
