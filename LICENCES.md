@@ -10,7 +10,7 @@
 | RDKit（MinimalLib 2025.03.3，经 jsDelivr 加载） | BSD 3 条款 | RDKit 官方仓库自述“Code released under the BSD license”，并称其“business friendly” | 已查清。使用的具体版本未逐一比对 |
 | 3Dmol.js 2.0.1 | BSD 3 条款 | npm 包页面列出 BSD-3-Clause；原论文称“permissive BSD open source license”；项目方请求引用其 Bioinformatics 论文 | 已查清当前包。2.0.1 版本未单独核对。About 页已写明引用 |
 | OpenChemLib（JavaScript 移植版） | BSD 3 条款 | cheminfo/openchemlib-js 仓库 About 与 README 写 BSD-3-Clause | JS 移植版已查清。上游 Java 库的许可未查 |
-| jsDelivr（CDN） | 未查 | | 商业化时要看 CDN 的服务条款，或改为自己托管文件 |
+| jsDelivr（CDN） | 条款允许个人和商业使用 | jsDelivr 条款（2026-05-30 生效版）写明个人和商业使用均免费，无带宽和请求次数限制；经其访问的内容须符合来源平台的条款 | 已查清（2026-12-15）。仍须遵守其禁止滥用的条款；想完全不依赖第三方可自托管 |
 
 ## 二、数据与文献来源
 
@@ -19,13 +19,13 @@
 | ChEMBL | 活性数据（实时查询，不存储） | CC BY-SA 3.0：需署名；改编需同许可 | 已查清。需继续署名并引用 Zdrazil 等 2024 |
 | Open Targets | 疾病—靶点关联 | 平台数据 CC0；其整合的各来源各有许可 | 已查清平台层面。各子来源未逐一查 |
 | PubChem | 名称、性质、相似分子 | 数据来自众多提供者；请求频率每秒不超过 5 次 | 频率限制已遵守。各提供者的条款未逐一查 |
-| ICH Q3C(R8) 残留溶剂 | 溶剂分类与限值 | EMA 公布的指南文本；版权声明本次核查中未确认 | 列表由模型从原文读出，监管用途前必须对照现行版本。需要再确认版权声明 |
+| ICH Q3C 残留溶剂 | 溶剂分类与限值 | ICH 文件的法律声明（PMDA 所载 R9 副本）以“受版权保护，除 ICH 标志外可使用、复制……”开头，后半段本次抓取被截断，未读全。同一声明在其他 ICH 文件中的完整版本是“须注明 ICH 版权；改编须标明”。 | 站上数值读自 R8；现行版是 R9（2024-01-24），修订记录只列第 3.4 节一处改动、无 PDE 变动，但未逐项重读 R9。商用前需读全 R9 的法律声明并逐项复核 |
 | ICH M7(R2) 及附录 | 突变杂质分级与化合物专属限值 | ICH 声明允许复制并并入其他作品，须注明 ICH 版权 | 已查清。数值从 PMDA 与 FDA 两份副本分别读取且一致。M7(R3) 在制定中，上线前需再查现行版本 |
 | Kirsch 等 Molecules 2019 | 片段三原则、配体效率 | CC BY 4.0 | 已查清 |
 | Gupta 等 Molecules 2018 | 盐型反离子名单 | CC BY 4.0 | 已查清 |
 | Huuskonen 溶解度数据（来自 RDKit 随附文件） | 溶解度模型训练与测试 | RDKit 的数据说明称文件源自 Huuskonen 数据集，未给出数据本身的使用条款 | **未查清**。这是商业化前最需要解决的一项：要么找到数据条款，要么换用许可明确的数据重训模型 |
 | CHEM21 溶剂指南 | 只放链接，未复制排名表 | CC BY-NC | 已规避（不复制） |
-| Martell & Smith pKa（经 Harvey《Analytical Chemistry 2.1》转载） | 酸碱 pKa | pKa 数值是事实数据。转载教材的许可我记得是 CC BY-NC-SA，**本次未核实** | **待核实**。若确为 NC，建议改从原始文献或许可明确的来源取值，或确认事实数据的使用不受限 |
+| Martell & Smith 数据（经 Harvey《Analytical Chemistry 2.1》附录 16.12 转载） | 酸碱与配位常数 | 该页面为 CC BY-NC-SA 4.0（2026-12-15 核实：“shared under a CC BY-NC-SA 4.0 license … authored … by David Harvey”），数据出处为 Martell & Smith《Critical Stability Constants》（Plenum，1976）。NC 条款对商用有影响 | **已确认限制**。商用前建议改从原始文献或许可明确的来源取值，或不再转载该页的表格形式。注意：该页是稳定常数，本站 pKa 具体取自哪一页需再对照 |
 | Sigma-Aldrich 缓冲液参考表 | 缓冲液 pKa | 厂商的参考数据，条款未查 | 待核实 |
 | Bryn Mawr 指示剂表 | pH 指示剂变色范围 | 教学网站，条款未查 | 待核实 |
 | Tolman 1977 与 NPTEL、PMC 表格；三邻甲苯基膦锥角取自维基百科 | 膦配体锥角与 TEP | 数值为事实。维基百科文字为 CC BY-SA | 待核实。建议换成原始文献来源 |
@@ -36,6 +36,7 @@
 
 ## 三、商业化前建议顺序
 1. 解决 Huuskonen 数据条款，或换数据重训溶解度模型。
-2. 核实酸碱 pKa、缓冲液、指示剂、锥角几处来源的条款，必要时换成原始文献。
-3. 检查 CDN 条款，或改为自托管。
-4. 请律师审阅 terms 页和以上清单。
+2. 酸碱数据：Harvey 转载页已确认为 CC BY-NC-SA 4.0（有 NC 限制），需换原始文献或许可明确的来源；缓冲液、指示剂、锥角几处来源的条款仍待核实。
+3. 读全 ICH Q3C(R9) 的法律声明，并把溶剂列表对照 R9 逐项复核。
+4. CDN 条款已查清（免费可商用）；可选自托管以减少第三方依赖。
+5. 请律师审阅 terms 页和以上清单。
