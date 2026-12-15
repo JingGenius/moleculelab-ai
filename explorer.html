@@ -79,7 +79,7 @@ src:'Sources and methods',cls:'Classification (automatic, heuristic)',
 c:{org:'Organic compound',inorg:'Inorganic compound',ionic:'Ionic / multi-component',metal:'Metal-containing (limited support)'},
 rows:{mw:'Molecular weight',em:'Exact mass',logp:'LogP',tpsa:'TPSA',hbd:'H-bond donors',hba:'H-bond acceptors',rot:'Rotatable bonds',rings:'Ring count',heavy:'Heavy atoms',charge:'Formal charge',fsp3:'Fraction Csp3'},
 note:'LogP: RDKit uses the Crippen method, PubChem uses XLogP3. They are different algorithms and can disagree. H-bond counts also follow different definitions. PubChem’s TPSA, hydrogen-bond counts and rotatable bonds are computed by Cactvs. These are computed values, not experimental measurements.',
-svg:'Download SVG',bs:'Ball & stick',st:'Stick',ln:'Line',nopc:'Not found in PubChem: only local RDKit results are shown.',got:'Retrieved',
+svg:'Download SVG',bs:'Ball & stick',st:'Stick',nopc:'Not found in PubChem: only local RDKit results are shown.',got:'Retrieved',
 g:{hydroxyl:'Hydroxyl',carbonyl:'Carbonyl',carboxylic:'Carboxylic acid',ester:'Ester',ether:'Ether',amine:'Amine',amide:'Amide',aldehyde:'Aldehyde',ketone:'Ketone',nitrile:'Nitrile',nitro:'Nitro',halogen:'Halogen',aromatic:'Aromatic ring',alkene:'Alkene',alkyne:'Alkyne',thiol:'Thiol'}},
 zh:{ttl:'分子探索',ph:'名称、分子式或 SMILES，例如 aspirin、H2SO4、CC(=O)O',go:'搜索',ty:['自动','名称','分子式','SMILES'],load:'正在查询 PubChem 并计算…',
 nf:'没有找到匹配的化合物。请检查拼写，或换一种输入类型。',badsmi:'这个 SMILES 无法解析，请检查。',nonet:'无法从本页完成 PubChem 请求。详情：',rdfail:'化学计算引擎（RDKit）加载失败。请检查网络后刷新。',
@@ -91,7 +91,7 @@ src:'来源与方法',cls:'化合物分类（自动判断，仅为启发式）',
 c:{org:'有机化合物',inorg:'无机化合物',ionic:'离子 / 多组分',metal:'含金属（有限支持）'},
 rows:{mw:'分子量',em:'精确质量',logp:'LogP',tpsa:'TPSA',hbd:'氢键供体',hba:'氢键受体',rot:'可旋转键',rings:'环数量',heavy:'非氢原子数',charge:'形式电荷',fsp3:'Fsp3（sp3 碳比例）'},
 note:'LogP：RDKit 用 Crippen 方法，PubChem 用 XLogP3，两者算法不同，结果可能不一致。氢键数量的定义也不同。PubChem 的 TPSA、氢键数量和可旋转键由 Cactvs 计算。这些都是计算值，不是实验测定值。',
-svg:'下载 SVG',bs:'球棍',st:'棍状',ln:'线状',nopc:'PubChem 中未找到：仅显示本地 RDKit 结果。',got:'查询时间',
+svg:'下载 SVG',bs:'球棍',st:'棍状',nopc:'PubChem 中未找到：仅显示本地 RDKit 结果。',got:'查询时间',
 g:{hydroxyl:'羟基',carbonyl:'羰基',carboxylic:'羧酸',ester:'酯',ether:'醚',amine:'胺',amide:'酰胺',aldehyde:'醛',ketone:'酮',nitrile:'腈',nitro:'硝基',halogen:'卤素',aromatic:'芳香环',alkene:'烯',alkyne:'炔',thiol:'硫醇'}}};
 var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',RD=null,cur=null,cands=null,lang='en',v3=null,hlg=null,m3='bs',lastQ=null;
 var $=function(i){return document.getElementById(i)},E=encodeURIComponent;
@@ -193,7 +193,7 @@ var h='<div class="head"><h2>'+esc(c.title)+'</h2><span class="formula mono">'+s
 if(!c.cid)h+='<div class="warn">'+(c.src==='file'?t.fromfile:t.nopc)+'</div>';
 if(c.cls==='ionic')h+='<div class="warn">'+t.ionicN+'</div>';if(c.cls==='metal')h+='<div class="warn">'+t.metalN+'</div>';
 h+='<div class="bar"><button class="sm" id="sv">'+t.save+'</button><a href="library.html">'+t.lib+'</a><a href="'+xl('property.html')+'">→ '+t.toProp+'</a><a href="'+xl('reaction.html')+'">→ '+t.toRxn+'</a></div><div id="fi"></div><div class="two"><div class="card"><h3>'+t.p2d+'</h3><div class="v" id="v2">'+svg2d()+'</div><div class="bar"><button class="sm" id="dl">'+t.svg+'</button><button class="sm o" id="dlp">PNG</button><button class="chip" id="idxb" aria-pressed="'+idx+'">Atom numbers</button></div></div>';
-h+='<div class="card"><h3>'+t.p3d+'</h3><div class="v" id="v3">'+(c.cls==='ionic'||c.cls==='metal'?'—':'…')+'</div>'+(c.cls==='ionic'||c.cls==='metal'?'':'<div class="bar">'+['bs','st','ln'].map(function(k){return '<button class="chip" data-m="'+k+'" aria-pressed="'+(m3===k)+'">'+t[k]+'</button>'}).join('')+'</div><p class="note">'+(c.src==='file'?t.compf:t.comp)+'</p>')+'</div></div>';
+h+='<div class="card"><h3>'+t.p3d+'</h3><div class="v" id="v3">'+(c.cls==='ionic'||c.cls==='metal'?'—':'…')+'</div>'+(c.cls==='ionic'||c.cls==='metal'?'':'<div class="bar">'+['bs','st'].map(function(k){return '<button class="chip" data-m="'+k+'" aria-pressed="'+(m3===k)+'">'+t[k]+'</button>'}).join('')+'</div><p class="note">'+(c.src==='file'?t.compf:t.comp)+'</p>')+'</div></div>';
 h+='<div class="card"><h3>'+t.props+'</h3><table><tr><th>'+t.prop+'</th><th>'+t.loc+' '+(RD?RD.version():'')+'</th><th>'+t.db+'</th></tr>'+R.filter(function(r){return o||!r[5]}).map(function(r){return '<tr><td>'+t.rows[r[0]]+'</td><td>'+fmt(r[1],r[2])+'</td><td>'+(c.cid?fmt(r[3],r[4]):'—')+'</td></tr>'}).join('')+'</table><p class="note">'+t.note+'</p></div>';
 h+='<div class="card"><h3>'+t.groups+'</h3>'+(o?(c.g.length?'<div class="bar">'+c.g.map(function(x){return '<button class="chip" data-g="'+x.k+'" aria-pressed="'+(hlg===x.k)+'">'+t.g[x.k]+' ×'+x.c+'</button>'}).join('')+'</div><p class="note">'+t.click+'</p>':'<p class="note">'+t.none+'</p>'):'<p class="note">'+(c.cls==='inorg'?t.inorgN:'—')+'</p>')+'</div>';
 if(o)h+='<div class="card"><h3>Similar molecules</h3><div class="bar"><label class="note">Minimum similarity <select id="sth"><option value="90">90%</option><option value="80" selected>80%</option><option value="70">70%</option></select></label><button class="sm" id="simgo">Find similar molecules</button></div><div id="simres"></div></div>';
@@ -202,7 +202,7 @@ $('res').innerHTML=h;drawInfo();$('sv').onclick=saveMol;if($('simgo'))$('simgo')
 async function load3d(){var c=cur;if(!c||!c.cid||c.cls==='ionic'||c.cls==='metal')return;
 try{var r=await fetch(PUG+'/compound/cid/'+c.cid+'/record/SDF?record_type=3d');if(!r.ok)throw 0;c.sdf=await r.text();if(cur===c)show3d()}catch(e){if(cur===c&&$('v3'))$('v3').textContent=L[lang].no3d}}
 function show3d(){var el=$('v3');if(!el||!cur.sdf||typeof $3Dmol==='undefined'||cur.cls==='ionic'||cur.cls==='metal')return;el.innerHTML='';v3=$3Dmol.createViewer(el,{backgroundColor:'white'});v3.addModel(cur.sdf,'sdf');sty();v3.zoomTo();v3.render()}
-function sty(){if(!v3)return;var s={bs:{stick:{radius:.14},sphere:{scale:.26}},st:{stick:{radius:.18}},ln:{line:{}}}[m3];v3.setStyle({},s);v3.render()}
+function sty(){if(!v3)return;var s={bs:{stick:{radius:.14},sphere:{scale:.26}},st:{stick:{radius:.18}}}[m3];v3.setStyle({},s);v3.render()}
 var OCLSRC='https://cdn.jsdelivr.net/npm/openchemlib@8.16.0/dist/openchemlib-full.js',oclP=null,edt=null;
 function dtx(){return lang==='zh'?{t:'绘制结构',s:'搜索这个结构',c:'清除',l:'正在加载编辑器…',f:'编辑器加载失败。请检查网络后重试。',e:'请先画出一个结构。',d:'画结构'}:{t:'Draw a structure',s:'Search this structure',c:'Clear',l:'Loading editor…',f:'The editor failed to load. Check your connection and try again.',e:'Draw a structure first.',d:'Draw'}}
 function loadOCL(){if(window.OCL)return Promise.resolve();if(!oclP)oclP=new Promise(function(ok,no){var s=document.createElement('script');s.src=OCLSRC;s.onload=ok;s.onerror=function(){oclP=null;no(new Error('load'))};document.head.appendChild(s)});return oclP}
