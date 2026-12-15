@@ -61,6 +61,8 @@ button.fb{font:inherit;font-size:14px}
 [hidden]{display:none!important}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:99px;font:inherit;font-size:13.5px;cursor:pointer}.tab[aria-selected="true"]{background:var(--acc);color:var(--panel);border-color:var(--acc)}.tab.soon{color:var(--mute)}.cls1{color:var(--bad)}.cls2{color:var(--warn)}.cls3{color:var(--acc2)}.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}@media (max-width:760px){header{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}header nav{order:3;flex:0 0 100%;flex-wrap:wrap}main{padding:20px 14px 50px}}
 /* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
 .lang{display:none!important}
+.acts a.chip,.acts button.chip{font-size:12.5px;padding:3px 10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}#toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -68,8 +70,10 @@ button.fb{font:inherit;font-size:14px}
 <main>
 <h1 style="margin:0 0 6px;font-size:28px">Functional Molecules</h1>
 <p class="note" style="margin:0">A reference of the small molecules chemists use as tools in drug discovery and synthesis, with every fact tied to its source. It is being built one category at a time.</p>
+<div class="search" style="margin-top:14px"><span class="ib"><input id="gq" autocomplete="off" placeholder="Search all categories, e.g. toluene, Boc, EDC, hydrazine"><button type="button" class="x" id="gqx" aria-label="Clear">×</button></span></div>
 <div class="tabs" id="tabs" role="tablist"></div>
 <div id="pane"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div class="card" id="src"><h3>Sources and methods</h3><div class="note" id="srcb"></div></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
@@ -275,11 +279,11 @@ var AL=[
 {n:'Vinyl acetate',s:'C=COC(C)=O',cas:'108-05-4',v:'2,000 oral; 758 by all other routes',b:'Oral value based on average food intake for acetaldehyde'},
 {n:'p-Chloroaniline (and its hydrochloride)',s:'Nc1ccc(Cl)cc1',cas:'106-47-8; 20265-96-7',v:'34',b:'Based on liver tumours, where a mutagenic mode of action cannot be ruled out'},
 {n:'Dimethyl sulfate',s:'COS(=O)(=O)OC',cas:'77-78-1',v:'1.5',b:'Carcinogenicity data exist but are not adequate for a compound-specific value, so the default limit applies'}];
-var slf='All';var inf='All';var abf='All';var rgf='All';var pgf='All';var cur='solvents',flt='0',qs='';try{qs=(new URLSearchParams(location.search).get('q')||'').trim().toLowerCase()}catch(e){}
-function tabs(){$('tabs').innerHTML=CATS.map(function(c){return '<button class="tab'+(c[2]?'':' soon')+'" role="tab" data-t="'+c[0]+'" aria-selected="'+(c[0]===cur)+'">'+esc(c[1])+(c[2]?'':' · soon')+'</button>'}).join('')}
+var slf='All';var inf='All';var abf='All';var rgf='All';var pgf='All';var cur='solvents',flt='0',qs='',gs='';try{gs=(new URLSearchParams(location.search).get('q')||'').trim().toLowerCase()}catch(e){}
+function tabs(){$('tabs').innerHTML=CATS.map(function(c){return '<button class="tab'+(c[2]?'':' soon')+'" role="tab" data-t="'+c[0]+'" aria-selected="'+(c[0]===cur&&!gs)+'">'+esc(c[1])+(c[2]?'':' · soon')+'</button>'}).join('')}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function lim(x){return x.c===1?'Limit '+x.ppm+' ppm (to be avoided)':x.c===2?'PDE '+x.pde+' mg/day · limit '+x.ppm+' ppm':'PDE 50 mg/day or more · 5000 ppm general limit'}
-function svgOf(smi){if(!RD)return '';var m=RD.get_mol(smi),s='';if(m){try{s=m.get_svg(220,140)}catch(e){}m.delete()}return s}
+function svgOf(smi){var mk='<i hidden data-smi="'+esc(smi)+'"></i>';if(!RD)return mk;var m=RD.get_mol(smi),s='';if(m){try{s=m.get_svg(220,140)}catch(e){}m.delete()}return mk+s}
 function props(smi){if(!RD)return '';var m=RD.get_mol(smi);if(!m)return '';var d={};try{d=JSON.parse(m.get_descriptors())}catch(e){}m.delete();return 'MW '+(d.amw!=null?d.amw.toFixed(1):'—')+' · LogP '+((d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP)!=null?(d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP).toFixed(2):'—')+' · TPSA '+(d.tpsa!=null?d.tpsa.toFixed(1):'—')}
 var fsmi='';
 function fragProps(smi){if(!RD)return null;var m=RD.get_mol(smi);if(!m)return null;var d={};try{d=JSON.parse(m.get_descriptors())}catch(e){}m.delete();function g(a,b){return d[a]!=null?d[a]:d[b]}return {mw:d.amw,lp:g('CrippenClogP','CrippenLogP'),hbd:g('lipinskiHBD','NumHBD'),hba:g('lipinskiHBA','NumHBA'),rb:d.NumRotatableBonds,tp:d.tpsa,ha:d.NumHeavyAtoms}}
@@ -296,7 +300,7 @@ var h=$('fha'),l=$('flp');if(h&&l){h.value=p.ha;l.value=p.lp.toFixed(2);fragLE()
 function fragLE(){var o=$('fleo');if(!o)return;var pa=parseFloat($('fpa').value),n=parseFloat($('fha').value),lp=parseFloat($('flp').value);if(isNaN(pa)||isNaN(n)||isNaN(lp)||n<=0){o.innerHTML='<p class="note" style="margin:0">Enter potency, heavy atoms and logP to see the three values.</p>';return}
 var le=1.4*pa/n,lle=pa-lp,la=0.111+1.37*lle/n;var f=function(v){return v>=0.3?'<span class="ok">at least 0.3</span>':'<span class="no">below 0.3</span>'};
 o.innerHTML='<p style="margin:0"><b>LE</b> '+le.toFixed(2)+' kcal/mol per heavy atom · '+f(le)+'</p><p style="margin:4px 0 0"><b>LLE</b> '+lle.toFixed(2)+' <span class="note">(the review gives no threshold)</span></p><p style="margin:4px 0 0"><b>LLEAT</b> '+la.toFixed(2)+' · '+f(la)+'</p>'}
-function pane(){var c=CATS.filter(function(x){return x[0]===cur})[0];
+function pane0(){var c=CATS.filter(function(x){return x[0]===cur})[0];
 if(!c[2]){$('pane').innerHTML='<div class="card"><h3>'+esc(c[1])+'</h3><p>'+esc(c[3])+'</p><p class="note">This category is not built yet. Each entry will carry its structure, what it is used for, and a cited source.</p></div>';return}
 if(cur==='alerts'){var al=AL.filter(function(x){return !qs||(x.n+' '+x.cas).toLowerCase().indexOf(qs)>=0});
 var CL=[['1','Known mutagenic carcinogen','Control at or below the compound-specific limit.'],['2','Known mutagen, carcinogenic potential unknown (positive in a bacterial test, no rodent cancer data)','Control at or below the TTC-based limit.'],['3','Has an alerting structure that is not shared with the drug substance, and has no mutagenicity data','Control at or below the TTC-based limit, or run a bacterial mutagenicity test. A negative test makes it Class 5. A positive test makes it Class 2.'],['4','Has an alerting structure shared with the drug substance or related compounds that have been tested and found non-mutagenic','Treat as non-mutagenic.'],['5','Has no structural alert, or has an alert but enough data to show it is not mutagenic or carcinogenic','Treat as non-mutagenic.']];
@@ -353,7 +357,44 @@ function src(){var c=CATS.filter(function(x){return x[0]===cur})[0];if(cur==='al
 function nav(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','AI Molecular Design'],['functional.html','Functional Molecules'],['library.html','My Molecules']];
 $('nav').innerHTML=N.map(function(n){return '<a href="'+n[0]+'"'+(n[0]==='functional.html'?' class="on"':'')+'>'+n[1]+'</a>'}).join('')}
 document.addEventListener('click',function(e){var b;if((b=e.target.closest('[data-t]'))){cur=b.dataset.t;qs='';tabs();pane();src()}else if((b=e.target.closest('[data-f]'))){flt=b.dataset.f;pane()}else if((b=e.target.closest('[data-g]'))){pgf=b.dataset.g;pane()}else if((b=e.target.closest('[data-r]'))){rgf=b.dataset.r;pane()}else if((b=e.target.closest('[data-a]'))){abf=b.dataset.a;pane()}else if((b=e.target.closest('[data-i]'))){inf=b.dataset.i;pane()}else if((b=e.target.closest('[data-s2]'))){slf=b.dataset.s2;pane()}else if((b=e.target.closest('[data-ex]'))){fsmi=b.dataset.ex;$('fsmi').value=fsmi;fragRes()}});
-nav();tabs();pane();src();ready.then(function(){pane()}).catch(function(){});
+
+var SRCH=[['solvents','Solvents',D,function(x){return x.n+' '+(x.t||'')},function(x){return 'Class '+x.c}],
+['catalysts','Catalysts and ligands',CT,function(x){return x.n+' '+x.a},function(x){return 'Cone angle '+x.ca+'°'}],
+['reagents','Reagents',RG,function(x){return x.n+' '+x.f+' '+x.g},function(x){return x.g}],
+['pg','Protecting groups',PG,function(x){return x.n+' '+x.f+' '+x.g},function(x){return 'Protects: '+x.g}],
+['acids','Acids, bases and buffers',AB,function(x){return x.n+' '+x.f+' '+x.g},function(x){return x.g+', pKa '+x.k}],
+['probes','Indicators',IN,function(x){return x.n+' '+x.g},function(x){return x.st}],
+['blocks','Fragments',[],function(x){return ''},function(x){return ''}],
+['warheads','Covalent warheads',WH,function(x){return x.n+' '+x.t},function(x){return x.t}],
+['salts','Salt forms and counterions',SL,function(x){return x.n+' '+x.g},function(x){return x.g}],
+['alerts','Mutagenic impurities (ICH M7)',AL,function(x){return x.n+' '+x.cas},function(x){return 'Limit: '+x.v}]];
+function globalView(){var o=$('pane'),tot=0,h='',MAXN=8;
+SRCH.forEach(function(g){var l=g[2].filter(function(x){return g[3](x).toLowerCase().indexOf(gs)>=0});if(!l.length)return;tot+=l.length;
+h+='<div class="card" style="margin-bottom:0"><h3 style="display:inline">'+esc(g[1])+'</h3> <span class="note">'+l.length+' match'+(l.length>1?'es':'')+'</span> <button class="chip" data-go="'+g[0]+'" style="margin-left:8px">Open this category</button></div><div class="sg" style="margin-top:10px">'
++l.slice(0,MAXN).map(function(x){return '<div class="card" style="margin:0;padding:12px"><div style="background:#fff;border-radius:8px;text-align:center">'+svgOf(x.s)+'</div><p style="margin:8px 0 2px"><b>'+esc(x.n)+'</b></p><p class="note" style="margin:2px 0">'+esc(g[4](x))+'</p></div>'}).join('')+'</div>'+(l.length>MAXN?'<p class="note">Showing '+MAXN+' of '+l.length+'. Open the category to see all.</p>':'')});
+o.innerHTML=tot?'<p class="note" style="margin:14px 0 0">'+tot+' result'+(tot>1?'s':'')+' for “'+esc(gs)+'” across all categories.</p>'+h:'<div class="card"><p>No entry matches “'+esc(gs)+'”. Names, abbreviations, full names and CAS numbers (for the mutagenic impurity list) are searched. Try a shorter word.</p></div>';
+$('srcb').innerHTML='<p>Search results come from the categories listed above. Open a category to see its sources, methods and limits.</p>'}
+function pane(){tabs();if(gs){globalView()}else{pane0()}decorate()}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},3200)}
+function decorate(){var cs=document.querySelectorAll('#pane .sg .card');for(var i=0;i<cs.length;i++){var c=cs[i];if(c.querySelector('.acts'))continue;var m=c.querySelector('i[data-smi]');if(!m)continue;var smi=m.getAttribute('data-smi'),b=c.querySelector('b'),nm=b?b.textContent:smi;var has=!!c.querySelector('a[href^="property.html"]');
+var d=document.createElement('div');d.className='ctr acts';d.style.marginTop='6px';
+d.innerHTML=(has?'':'<a class="chip" href="property.html?t=smiles&q='+encodeURIComponent(smi)+'">Properties</a><a class="chip" href="explorer.html?t=smiles&q='+encodeURIComponent(smi)+'">Explore</a>')+'<button class="chip" data-sv="'+esc(smi)+'" data-nm="'+esc(nm)+'">Save to My Molecules</button>';c.appendChild(d)}}
+var METAL=function(z){return z===3||z===4||z===11||z===12||z===13||(z>=19&&z<=31)||(z>=37&&z<=50)||(z>=55&&z<=84)||z>=87};
+function saveMolecule(smi,nm){if(!RD){toast('The chemistry engine is still loading. Try again in a moment.');return}
+var a=[];try{a=JSON.parse(localStorage.getItem('ml-library')||'[]');if(!Array.isArray(a))a=[]}catch(e){a=[]}
+if(a.some(function(x){return x.smiles===smi})){toast('Already in My Molecules.');return}
+var mol=RD.get_mol(smi);if(!mol){toast('Could not read this structure.');return}var d={},zs=[],chg=false;
+try{d=JSON.parse(mol.get_descriptors())}catch(e){}
+try{var j=JSON.parse(mol.get_json());var at=(j.molecules&&j.molecules[0]&&j.molecules[0].atoms)||[];at.forEach(function(q){zs.push(q.z||6);if(q.chg)chg=true})}catch(e){}
+mol.delete();
+var cls=zs.some(METAL)?'metal':(smi.indexOf('.')>=0||chg)?'ionic':(zs.indexOf(6)<0?'inorg':'org');
+a.push({id:'m'+Date.now().toString(36),name:nm,smiles:smi,cid:null,formula:'',cls:cls,src:'smiles',created:new Date().toISOString(),note:'From MoleculeLab Functional Molecules. See the category page for the source.',tags:['functional'],d:{mw:d.amw,em:d.exactmw,logp:d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,tpsa:d.tpsa,hbd:d.NumHBD,hba:d.NumHBA,rot:d.NumRotatableBonds,rings:d.NumRings,heavy:d.NumHeavyAtoms,fsp3:d.FractionCSP3,charge:null,rdkit:RD.version()},pc:{},groups:[],rec:[]});
+try{localStorage.setItem('ml-library',JSON.stringify(a));toast('Saved. My Molecules now has '+a.length+'.')}catch(e){toast('Could not save. Browser storage may be full or disabled.')}}
+document.addEventListener('click',function(e){var b;if((b=e.target.closest('[data-t]'))){gs='';$('gq').value=''}},true);
+document.addEventListener('click',function(e){var b;if((b=e.target.closest('[data-sv]'))){saveMolecule(b.getAttribute('data-sv'),b.getAttribute('data-nm'))}else if((b=e.target.closest('[data-go]'))){cur=b.getAttribute('data-go');qs=gs;gs='';$('gq').value='';tabs();pane();src()}});
+$('gq').value=gs;$('gq').oninput=function(){var was=gs;gs=this.value.trim().toLowerCase();pane();if(was&&!gs)src()};
+$('gqx').onclick=function(){$('gq').value='';gs='';pane();src()};
+nav();tabs();pane();if(!gs)src();ready.then(function(){pane()}).catch(function(){});
 </script>
 </body>
 </html>
