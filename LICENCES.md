@@ -24,6 +24,7 @@
 | Kirsch 等 Molecules 2019 | 片段三原则、配体效率 | CC BY 4.0 | 已查清 |
 | Gupta 等 Molecules 2018 | 盐型反离子名单 | CC BY 4.0 | 已查清 |
 | Lavis & Raines, ACS Chem. Biol. 2008, 3, 142–155 | 荧光染料的吸收/发射波长、ε、Φ | PMC 作者稿，抓取到的页面未显示许可声明。数值为事实数据，页面只引用数值并标注条件，未复制表格或文字 | 基本无碍。商用前确认出版社对数值引用的立场；DAPI 波长来自 IJMS 2021, 22, 4007（MDPI，通常 CC BY，抓取页未显示许可，待确认） |
+| van Leeuwen, Kamer & Reek, Pure Appl. Chem. 1999, 71, 1443–1452 | 双齿膦配体的计算咬合角与柔性范围 | 页面标 © 1999 IUPAC，抓取文本未见单独许可声明。数值为计算结果，页面只引用数值并标注表号，未复制表格或文字 | 基本无碍。商用前确认 IUPAC 对数值引用的立场；同一配体在不同表里数值不同，页面已按范围显示。另引用了维基百科 Diphosphine ligands 表中 dppe/dppp/dppb 的对照值（CC BY-SA，仅作对照数值） |
 | Huuskonen 溶解度数据（来自 RDKit 随附文件） | 溶解度模型训练与测试 | RDKit 的数据说明称文件源自 Huuskonen 数据集，未给出数据本身的使用条款 | **未查清**。这是商业化前最需要解决的一项：要么找到数据条款，要么换用许可明确的数据重训模型 |
 | CHEM21 溶剂指南 | 只放链接，未复制排名表 | CC BY-NC | 已规避（不复制） |
 | Martell & Smith 数据（经 Harvey《Analytical Chemistry 2.1》附录 16.12 转载） | 酸碱与配位常数 | 该页面为 CC BY-NC-SA 4.0（2026-12-15 核实：“shared under a CC BY-NC-SA 4.0 license … authored … by David Harvey”），数据出处为 Martell & Smith《Critical Stability Constants》（Plenum，1976）。NC 条款对商用有影响 | **已确认限制**。商用前建议改从原始文献或许可明确的来源取值，或不再转载该页的表格形式。注意：该页是稳定常数，本站 pKa 具体取自哪一页需再对照 |
