@@ -76,6 +76,9 @@ button.fb{font:inherit;font-size:14px}
 <div class="search"><span class="ib"><input id="dq" autocomplete="off" placeholder="Disease, e.g. Alzheimer disease"><button type="button" class="x" id="dqx" aria-label="Clear">×</button></span><button class="go" id="dgo" style="height:44px">Find disease</button></div>
 <p class="note">Example: <button class="chip" data-ex="1">Alzheimer disease</button> <button class="chip" data-ex="2">Parkinson disease</button> <button class="chip" data-ex="3" data-q="depressive disorder">Depression</button> <button class="chip" data-ex="4" data-q="hypertension">Hypertension</button> <button class="chip" data-ex="5" data-q="lung adenocarcinoma">Lung adenocarcinoma</button></p>
 <div id="dres"></div><div id="tres"></div>
+<h3 style="margin-top:18px">Or choose a virus, bacterium or parasite target</h3>
+<p class="note">The disease search above lists human proteins only. These are common targets in infectious-disease research. Each one is a ChEMBL target record, and the number shows how many exact IC50 or Ki values ChEMBL holds for it (checked 2026-12-16). Some records cover a whole polyprotein, so the measurements in them come from different proteins of the virus. Read the assay description before using a value.</p>
+<div class="grid3" id="pgrid"></div>
 <h3 style="margin-top:18px">Or search for a target directly</h3>
 <div class="search"><span class="ib"><input id="tq" autocomplete="off" placeholder="Protein name or gene, e.g. acetylcholinesterase"><button type="button" class="x" id="tqx" aria-label="Clear">×</button></span><button class="go" id="tgo" style="height:44px">Find target</button></div>
 <div id="tdir"></div></div>
@@ -100,13 +103,23 @@ button.fb{font:inherit;font-size:14px}
 <div class="search"><span class="ib"><input id="cq" autocomplete="off" placeholder="Your molecule as SMILES"><button type="button" class="x" id="cqx" aria-label="Clear">×</button></span><select id="cl" style="height:44px"></select><button class="go" id="cgo" style="height:44px">Compare</button></div>
 <div id="cres"></div></div>
 
-<div class="card" id="src"><h3>Sources and methods</h3><div id="srcb" class="note">Nothing has been loaded yet.</div><h3 style="margin-top:16px">Limits to keep in mind</h3><ul class="note" style="margin:6px 0 0 18px;padding:0"><li>Potencies from different papers use different assays, enzyme sources and conditions, so they are not strictly comparable. Always read the source paper.</li><li>Only the first 300 measurements in the chosen order are loaded, so this is a sample of what ChEMBL holds, not the complete set.</li><li>A high disease–target score means strong evidence of association, not that the target is druggable or that a drug will work.</li><li>Properties and similarity are computed here from the structure; they are not measurements and do not predict activity.</li><li>Only exact IC50 or Ki values are used. Records reported as “&gt;” or “&lt;” are left out, so weakly active or inactive compounds are mostly missing.</li></ul></div>
+<div class="card" id="src"><h3>Sources and methods</h3><div id="srcb" class="note">Nothing has been loaded yet.</div><h3 style="margin-top:16px">Limits to keep in mind</h3><ul class="note" style="margin:6px 0 0 18px;padding:0"><li>Potencies from different papers use different assays, enzyme sources and conditions, so they are not strictly comparable. Always read the source paper.</li><li>Only the first 300 measurements in the chosen order are loaded, so this is a sample of what ChEMBL holds, not the complete set.</li><li>The infectious-disease targets are chosen by the site, not ranked by evidence. ChEMBL names records by organism and protein, so a virus can have several records (strains, or the whole polyprotein). Only the records listed here are offered.</li><li>A high disease–target score means strong evidence of association, not that the target is druggable or that a drug will work.</li><li>Properties and similarity are computed here from the structure; they are not measurements and do not predict activity.</li><li>Only exact IC50 or Ki values are used. Records reported as “&gt;” or “&lt;” are left out, so weakly active or inactive compounds are mostly missing.</li></ul></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
 <script>
 var NCBI_EMAIL='';
 var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',OT='https://api.platform.opentargets.org/api/v4/graphql',CH='https://www.ebi.ac.uk/chembl/api/data/';
 var $=function(i){return document.getElementById(i)},E=encodeURIComponent,RD=null,LK='ml-library';
+var PT=[
+['CHEMBL243','HIV-1 protease','Human immunodeficiency virus 1','Cuts the viral polyprotein into working proteins.',5597],
+['CHEMBL247','HIV-1 reverse transcriptase','Human immunodeficiency virus 1','Copies the viral RNA into DNA.',8408],
+['CHEMBL4523582','SARS-CoV-2 replicase polyprotein 1ab','Severe acute respiratory syndrome coronavirus 2','In the first 300 records ChEMBL returns, most assays are on the 3C-like (main) protease, some on the papain-like protease and the polymerase.',4798],
+['CHEMBL6135','Influenza A neuraminidase','Influenza A virus','Releases new virus particles from the infected cell. Other influenza strains have separate ChEMBL records.',1468],
+['CHEMBL5980','Dengue virus 2 genome polyprotein','Dengue virus type 2','In the first 300 records ChEMBL returns, all assays are on the NS3 protease.',1654],
+['CHEMBL1849','InhA, enoyl-ACP reductase','Mycobacterium tuberculosis','A step in making the mycolic acids of the tuberculosis cell wall.',445],
+['CHEMBL3994','FabI, enoyl-ACP reductase','Staphylococcus aureus','A step in bacterial fatty-acid synthesis.',432],
+['CHEMBL1939','Dihydrofolate reductase–thymidylate synthase','Plasmodium falciparum K1','A folate-pathway enzyme of the malaria parasite.',1003],
+['CHEMBL3563','Cruzipain','Trypanosoma cruzi','A protease of the parasite that causes Chagas disease.',885]];
 var S={dis:null,rows:[],tg:null,mols:[],view:[],pg:0,seq:0,ver:{},got:{},fp:{}},PER=12;
 var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -151,8 +164,9 @@ try{var j=await chj('target/search.json?q='+E(q)+'&limit=20'),l=(j.targets||[]).
 if(!l.length){$('tdir').innerHTML='<p class="note">No single-protein target found. Try the protein’s full name.</p>';return}
 S.cand=l;$('tdir').innerHTML='<p class="note">Choose the target:</p><div class="grid3">'+l.map(function(x,i){return '<button class="pc" data-ct="'+i+'"><b>'+esc(x.pref_name)+'</b><span>'+esc(x.organism)+'</span><em>'+esc(x.target_chembl_id)+'</em></button>'}).join('')+'</div>'}
 catch(e){$('tdir').innerHTML='<p class="note" style="color:var(--bad)">Could not reach ChEMBL ('+esc(e.message)+').</p>'}}
+function drawPT(){$('pgrid').innerHTML=PT.map(function(p,i){return '<button class="pc" data-pt="'+i+'"><b>'+esc(p[1])+'</b><span>'+esc(p[2])+'</span><span style="font-size:13px">'+esc(p[3])+'</span><em>'+esc(p[0])+' · '+p[4]+' IC50/Ki values</em></button>'}).join('')}
 function setTarget(t){S.tg=t;S.mols=[];S.view=[];$('s2').hidden=false;$('s3').hidden=true;$('s4').hidden=true;$('ares').innerHTML='';
-$('tbanner').innerHTML='<p style="margin:0"><b>'+esc(t.name)+'</b> · '+esc(t.org)+' · <a href="https://www.ebi.ac.uk/chembl/explore/target/'+esc(t.id)+'" target="_blank" rel="noopener">ChEMBL '+esc(t.id)+'</a>'+(t.sym?' · gene '+esc(t.sym):'')+(t.score!=null&&S.dis?' · Open Targets score for '+esc(S.dis.name)+': '+t.score.toFixed(2):'')+'</p>';
+$('tbanner').innerHTML='<p style="margin:0"><b>'+esc(t.name)+'</b> · '+esc(t.org)+' · <a href="https://www.ebi.ac.uk/chembl/explore/target/'+esc(t.id)+'" target="_blank" rel="noopener">ChEMBL '+esc(t.id)+'</a>'+(t.sym?' · gene '+esc(t.sym):'')+(t.score!=null&&S.dis?' · Open Targets score for '+esc(S.dis.name)+': '+t.score.toFixed(2):'')+'</p>'+(t.note?'<p class="note" style="margin:6px 0 0">'+esc(t.note)+'</p>':'');
 $('drugs').innerHTML='';loadDrugs(t);$('s2').scrollIntoView({behavior:'smooth',block:'start'})}
 /* ---- drugs with a recorded mechanism on this target ---- */
 async function loadDrugs(t,tries){var el=$('drugs');S.drugs=[];if(!tries){el.innerHTML='';tries=0}if(!t||!t.id)return;
@@ -235,6 +249,7 @@ if(g&&g.when)h+='<p>Query: target '+esc(t.id)+', '+esc(g.type)+' ≤ '+esc(g.lim
 h+='<p>Licences: ChEMBL data are released under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> (attribution and share-alike); if you use them, cite Zdrazil et al., <i>Nucleic Acids Res</i> 2024;52:D1180–D1192. Open Targets Platform data are released under CC0 1.0, and each source it integrates keeps its own licence (<a href="https://platform-docs.opentargets.org/licence" target="_blank" rel="noopener">details</a>). Checked on the providers’ pages on 2026-12-14; check again before reusing the data elsewhere.</p><p>Privacy: your candidate molecule stays in your browser, but the disease, target and activity requests are sent to Open Targets and ChEMBL.</p>';$('srcb').innerHTML=h}
 /* ---- events ---- */
 document.addEventListener('click',function(e){var b;
+if((b=e.target.closest('[data-pt]'))){var p=PT[+b.dataset.pt];S.dis=null;setTarget({id:p[0],name:p[1],org:p[2],note:p[3]});return}
 if((b=e.target.closest('[data-ex]'))){$('dq').value=b.dataset.q||b.textContent;findDisease();return}
 if((b=e.target.closest('[data-dis]'))){S.dis=S.hits[+b.dataset.dis];$('dres').innerHTML='<p class="note">Disease: <b>'+esc(S.dis.name)+'</b> ('+esc(S.dis.id)+')</p>';loadTargets('');return}
 if(e.target.id==='tfb'){loadTargets($('tf').value.trim());return}
@@ -251,7 +266,7 @@ if((b=e.target.closest('[data-use]'))){$('cq').value=S.view[+b.dataset.use].smi;
 if((b=e.target.closest('[data-drug]'))){$('cq').value=S.drugs[+b.dataset.drug].smi;if(S.mols.length){$('s4').scrollIntoView({behavior:'smooth'});compare()}else say('Load the known actives in step 2 first, then compare in step 4.');return}
 if(e.target.id==='cgo'){compare();return}
 ['dq','tq','fq','cq'].forEach(function(id){if(e.target.id===id+'x'){$(id).value='';$(id).focus()}})});
-$('dgo').onclick=findDisease;$('tgo').onclick=findTargetDirect;
+drawPT();$('dgo').onclick=findDisease;$('tgo').onclick=findTargetDirect;
 $('dq').addEventListener('keydown',function(e){if(e.key==='Enter')findDisease()});$('tq').addEventListener('keydown',function(e){if(e.key==='Enter')findTargetDirect()});
 $('fq').addEventListener('keydown',function(e){if(e.key==='Enter')applyFilters()});$('cq').addEventListener('keydown',function(e){if(e.key==='Enter')compare()});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='tf')loadTargets($('tf').value.trim())});
