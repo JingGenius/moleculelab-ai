@@ -25,9 +25,10 @@
 | Gupta 等 Molecules 2018 | 盐型反离子名单 | CC BY 4.0 | 已查清 |
 | Lavis & Raines, ACS Chem. Biol. 2008, 3, 142–155 | 荧光染料的吸收/发射波长、ε、Φ | PMC 作者稿，抓取到的页面未显示许可声明。数值为事实数据，页面只引用数值并标注条件，未复制表格或文字 | 基本无碍。商用前确认出版社对数值引用的立场；DAPI 波长来自 IJMS 2021, 22, 4007（MDPI，通常 CC BY，抓取页未显示许可，待确认） |
 | van Leeuwen, Kamer & Reek, Pure Appl. Chem. 1999, 71, 1443–1452 | 双齿膦配体的计算咬合角与柔性范围 | 页面标 © 1999 IUPAC，抓取文本未见单独许可声明。数值为计算结果，页面只引用数值并标注表号，未复制表格或文字 | 基本无碍。商用前确认 IUPAC 对数值引用的立场；同一配体在不同表里数值不同，页面已按范围显示。另引用了维基百科 Diphosphine ligands 表中 dppe/dppp/dppb 的对照值（CC BY-SA，仅作对照数值） |
+| Ballatore, Huryn & Smith, ChemMedChem 2013, 8, 385–395 | 羧酸等电子体的近似 pKa | PMC 作者稿，页面标 © 2013 Wiley-VCH，未见开放许可。数值为事实数据，页面只引用数值（来自正文），未复制表格或文字 | 基本无碍。商用前确认 Wiley 对数值引用的立场。另：Lassalas 等 2016 年同主题论文为 ACS AuthorChoice 仅限非商用，且表格是图片，本站未使用 |
 | Huuskonen 溶解度数据（来自 RDKit 随附文件） | 溶解度模型训练与测试 | RDKit 的数据说明称文件源自 Huuskonen 数据集，未给出数据本身的使用条款 | **未查清**。这是商业化前最需要解决的一项：要么找到数据条款，要么换用许可明确的数据重训模型 |
 | CHEM21 溶剂指南 | 只放链接，未复制排名表 | CC BY-NC | 已规避（不复制） |
-| Martell & Smith 数据（经 Harvey《Analytical Chemistry 2.1》附录 16.12 转载） | 酸碱与配位常数 | 该页面为 CC BY-NC-SA 4.0（2026-12-15 核实：“shared under a CC BY-NC-SA 4.0 license … authored … by David Harvey”），数据出处为 Martell & Smith《Critical Stability Constants》（Plenum，1976）。NC 条款对商用有影响 | **已确认限制**。商用前建议改从原始文献或许可明确的来源取值，或不再转载该页的表格形式。注意：该页是稳定常数，本站 pKa 具体取自哪一页需再对照 |
+| Martell & Smith 数据（经 Harvey《Analytical Chemistry 2.1》转载；酸碱页实际引用附录 16.11，本次核实的是附录 16.12，同一本书，预期同为 CC BY-NC-SA，16.11 页本身未单独核实） | 酸碱与配位常数 | 该页面为 CC BY-NC-SA 4.0（2026-12-15 核实：“shared under a CC BY-NC-SA 4.0 license … authored … by David Harvey”），数据出处为 Martell & Smith《Critical Stability Constants》（Plenum，1976）。NC 条款对商用有影响 | **已确认限制**。商用前建议改从原始文献或许可明确的来源取值，或不再转载该页的表格形式。注意：该页是稳定常数，本站 pKa 具体取自哪一页需再对照 |
 | Sigma-Aldrich 缓冲液参考表 | 缓冲液 pKa | 厂商的参考数据，条款未查 | 待核实 |
 | Bryn Mawr 指示剂表 | pH 指示剂变色范围 | 教学网站，条款未查 | 待核实 |
 | Tolman 1977 与 NPTEL、PMC 表格；三邻甲苯基膦锥角取自维基百科 | 膦配体锥角与 TEP | 数值为事实。维基百科文字为 CC BY-SA | 待核实。建议换成原始文献来源 |
