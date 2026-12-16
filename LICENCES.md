@@ -28,6 +28,7 @@
 | Ballatore, Huryn & Smith, ChemMedChem 2013, 8, 385–395 | 羧酸等电子体的近似 pKa | PMC 作者稿，页面标 © 2013 Wiley-VCH，未见开放许可。数值为事实数据，页面只引用数值（来自正文），未复制表格或文字 | 基本无碍。商用前确认 Wiley 对数值引用的立场。另：Lassalas 等 2016 年同主题论文为 ACS AuthorChoice 仅限非商用，且表格是图片，本站未使用 |
 | Troup 2020（Explor Target Antitumor Ther）；Sheyi 2022（Pharmaceutics）；Balamkundu 2023（Biomedicines）；Jin 2021（Pharmacol Ther）；另引用 J Hematol Oncol 2022（doi 10.1186/s13045-022-01397-y）和 PMC8727783 的机制说明（作者、标题、许可均未读到） | PROTAC 连接子频率、ADC 连接子分类、已上市 ADC 对照表 | Troup 页面标“Open Access”，版权行 © Open Exploration Publishing，具体 CC 许可未在抓取内容中看到；Sheyi 和 Balamkundu 为 MDPI（通常 CC BY，抓取页未显示）；Jin 为 PMC 作者稿，未见许可行。页面只引用数值与分类并标出处，已上市药物表为事实数据，未复制文字或图 | 基本无碍，但各篇具体许可均待确认。已上市 ADC 表只到 2020 年 12 月，之后的批准未收录，页面已注明 |
 | 瑞典皇家科学院诺贝尔化学奖 2021 科学背景、2005 进阶资料 | 有机催化剂、Grubbs 催化剂的反应、年份与作者 | 文件无版权声明行，仅有诺贝尔商标说明。页面只引用事实并标出处，未复制文字或图 | 基本无碍。建议商用前向主办方确认引用条款 |
+| Chem Soc Rev 2021 (PMC8410685)；维基百科 Cyanine、Cy5、Black Hole Quencher 1；AAT Bioquest、Stratech、Eurofins 供应商页面 | Cy 染料和暗猝灭剂的波长、ε、Φ（以范围形式） | 各来源的具体许可未读到。维基百科为 CC BY-SA，仅引用事实数字；供应商页面为商业网站，仅引用公开的光谱数据。Cy 为商标，页面只称“Cy3 型”并说明是模型结构 | 数值有商标和来源差异风险，商用前建议改用论文原始数据，并确认 Cy 商标的用法 |
 | Stepan 2012 J Med Chem；PMC10301682、PMC8152580、PMC9756297、PMC9396667；York 大学论文 | 苯环替代基团、钯预催化剂分类 | Stepan 为 ACS 文章，仅引用摘要中的结论；其余为 PMC 页面，具体许可未读到。Pd(dppf)Cl2 名称取自维基百科（CC BY-SA，仅引用名称） | 基本无碍，但各篇具体许可待确认；作者、标题未读全的 PMC 条目在页面里只以 PMC 编号标注 |
 | Huuskonen 溶解度数据（来自 RDKit 随附文件） | 溶解度模型训练与测试 | RDKit 的数据说明称文件源自 Huuskonen 数据集，未给出数据本身的使用条款 | **未查清**。这是商业化前最需要解决的一项：要么找到数据条款，要么换用许可明确的数据重训模型 |
 | CHEM21 溶剂指南 | 只放链接，未复制排名表 | CC BY-NC | 已规避（不复制） |
