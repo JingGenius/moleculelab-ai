@@ -33,6 +33,7 @@
 | DMSO 中 pKa：Reich–Bordwell 汇编（organicchemistrydata.org）、Evans/Ripin 讲义、IUPAC 2025 汇编（Pure Appl Chem, doi:10.1515/pac-2024-0276） | 未收录数据，仅在酸碱页放链接和一句说明 | Reich 汇编署名 © 2024 ACS Division of Organic Chemistry，未见可复用的开放许可；Evans 讲义无许可声明；IUPAC 汇编为 CC BY-NC-ND 4.0（禁止商用与改编）。只引用氯乙酸范围一个事实，不复制表 | 暂不收录数据。若要收录，需向 ACS 有机化学分会书面询问 Reich 汇编的复用许可 |
 | FDA 指南《Recommended AI Limits for NDSRIs》(2023-08) 与《Control of Nitrosamine Impurities in Human Drugs》Rev.2 (2024-09)；ICH M7 亚硝胺附录工作计划 (2026-07)；英国 MHRA 亚硝胺页面 | 亚硝胺的 CPCA 五类限值（26.5/100/400/1500/1500 ng/天）、总量规则、ppm 换算、ICH 附录状态 | 美国联邦政府文件一般属公有领域，未见版权限制；ICH 文件按其声明可在注明版权时引用；MHRA 为英国政府页面（Open Government Licence 未核实）。只读到 Table 1 的类别限值，未读附录 A 的评分规则和表脚注，页面已写明 | 限值为法规数字，页面标注来源和日期。FDA 网页的个别化合物限值会更新，商用前需要对照最新版本；附录 A 评分与 Table 1 脚注待读 |
 | 荧光蛋白：Sensors 2016,16,1488 (PMC5038762)；Materials 2021,14,3019 (PMC8199620)；PLoS ONE 2013,8,e67902 (PMC3699464)；BioEssays 2012,34,341 (PMC3517158，作者手稿) | 5 个荧光蛋白的波长、ε、Φ、pKa | 前三篇为 MDPI/PLOS 开放获取期刊，通常为 CC BY，但具体许可页未逐篇核实；BioEssays 为 Wiley，仅用于核对 mCitrine，未复制。只取至少两个表一致的数值，不复制表格 | 基本无碍。事实性数值，已标出处；具体 CC 许可待逐篇确认 |
+| Quintavalla、Carboni & Lombardo，Molecules 2023, 28, 2234（MDPI，页面标 CC BY 4.0，2026-12-20 核实） | 有机催化剂：脯氨酰胺卡片（1 张，无数值） | 仅取家族与活化方式的定性描述，改写；需署名 |
 | Caballero-García & Goodman，N-Triflylphosphoramides（RSC，文章号 d1ob01708j，页面标 CC BY 3.0，2026-12-20 核实） | 手性 Brønsted 酸催化剂（4 张纯文字卡片，无数值、无结构图） | 仅取家族与活化方式的定性描述，用自己的话重写；未给酸性数值 | 许可清楚；页面抓取只读到约一半，且未给卷页与 DOI，期刊名由网址路径推断为 Org Biomol Chem，商用前核对引用 |
 | Flecken & Hanf，Eur J Inorg Chem 2026, e202500564（KIT 机构库页面，标 Creative Commons Attribution，版本号未写，2026-12-18 核实） | 空气稳定 Ni(0) 预催化剂（6 类，纯文字、无数值、无结构图） | 仅取家族名称与定性描述，用自己的话重写 | CC BY 允许复用；版本号待确认，商用前到出版社页面核对许可与卷页 |
 | Zhang & Meggers，Chem Soc Rev 2025，文章号 d4cs01043d（RSC 页面，标 CC BY 3.0，2026-12-18 核实） | 手性金属中心催化剂（5 类，纯文字、无数值、无结构图） | 仅取类别名称与定性描述，用自己的话重写 | 许可清楚；页面未给卷、页码和 DOI，已只写文章号；商用前补全引用 |
@@ -85,6 +86,7 @@
 | Agudo-Álvarez 等，Pure Appl Chem 2024, 96, 691（酰胺偶联综述） | CC BY-NC-ND 4.0 | 不使用 |
 | Bryden & Zysman-Colman，Chem Soc Rev 2021，DOI 10.1039/d1cs00198a（TADF 光催化，含 4CzIPN 等电位表） | CC BY-NC 3.0 | 不使用 |
 | 两篇光催化剂氧化还原电位表（PMC8796287、PMC9292135） | 只抓到表格摘录，许可未能确认 | 在 PMC 文章页确认许可为 CC BY 后再用；注意各表参比电极与溶剂不同 |
+| IUPAC Digitized pKa Dataset（Zheng、Lafontant-Joseph 等，GitHub IUPAC/Dissociation-Constants，v2.3）及其论文 Zheng 等，RSC Adv. 2026，DOI 10.1039/d6ra02418a | 数据集 CC BY-NC 4.0；RSC Adv. 论文 CC BY-NC 3.0 | 不使用（非商用）。酸碱 pKa 表仍需换成 CC BY / 公共领域来源 |
 
 ## 五、其他提醒
 - 项目专用邮箱：注册后填入 `NCBI_EMAIL`（property、reaction、design 页），不要使用个人邮箱。
