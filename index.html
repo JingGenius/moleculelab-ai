@@ -62,11 +62,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:640px){header{padding:14px 16px;flex-wrap:wrap;row-gap:8px}.hl{gap:8px;flex-wrap:wrap;row-gap:6px}.libl{padding:6px 10px;font-size:13px}.search{height:auto;min-height:58px;flex-wrap:wrap;padding:8px 10px;row-gap:6px}.search input{min-width:50%;height:42px}.go{padding:0 16px}.mode{padding:8px 12px;font-size:14px}}
 /* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
 .lang{display:none!important}
+.tov{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}.tdg{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.4)}.tdg h2{margin:0 0 8px;font-size:20px}.tdg p{margin:0 0 14px;line-height:1.55}.tdg .tr{display:flex;justify-content:space-between;align-items:center;gap:8px}.tdg button{font:inherit;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}.tdg button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.tdg .dots{font-size:13px;opacity:.7}
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<header><div class="hl"><div class="brand">MoleculeLab AI</div><a class="libl" id="libl" href="library.html"></a><a class="libl" href="about.html">About</a><a class="libl" href="terms.html">Terms</a></div><div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<header><div class="hl"><div class="brand">MoleculeLab AI</div><a class="libl" id="libl" href="library.html"></a><a class="libl" href="#" id="tourb">Guide</a><a class="libl" href="about.html">About</a><a class="libl" href="terms.html">Terms</a></div><div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
 <main>
 <h1>MoleculeLab AI</h1>
 <p class="tag" id="tag"></p>
@@ -144,5 +145,10 @@ g.globalAlpha=1;if(!still)requestAnimationFrame(frame)}
 addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;if(still)frame()});addEventListener('resize',function(){init();frame()});
 init();frame();
 </script>
+<script>(function(){var S=[['Welcome to MoleculeLab AI','A free chemistry workbench that runs in your browser. Every number shows where it comes from, and nothing here is an AI prediction. For learning and reference only.'],['Start with a search','Type a molecule name, formula or SMILES in the box on the home page, choose a page with the buttons below it, and press Search.'],['The five pages','Molecular Exploration shows structure and description. Molecular Properties explains calculated properties. Reactions and Synthesis is a reaction encyclopedia. AI Molecular Design compares molecules with known actives from ChEMBL. Functional Molecules is a reference of solvents, reagents and other tool molecules.'],['Your library stays in this browser','Save molecules to My Molecules. They are stored only in this browser on this computer, not in an account, so another browser or phone will not see them.'],['Getting around','Use the Back button under each search box to return to the previous step, and the arrow at the bottom right to jump back to the top. You can reopen this guide any time from Guide in the top bar.']];
+function open(){var k=0,o=document.createElement('div');o.className='tov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);function dr(){var s=S[k];o.innerHTML='<div class="tdg"><h2>'+s[0]+'</h2><p>'+s[1]+'</p><div class="tr"><span class="dots">'+(k+1)+' / '+S.length+'</span><span><button type="button" id="tsk">'+(k<S.length-1?'Skip':'Close')+'</button> <button type="button" class="pri" id="tnx">'+(k<S.length-1?'Next':'Got it')+'</button></span></div></div>';o.querySelector('#tsk').onclick=cl;o.querySelector('#tnx').onclick=function(){if(k<S.length-1){k++;dr()}else cl()}}function cl(){o.remove()}dr()}
+var b=document.getElementById('tourb');if(b)b.onclick=function(e){e.preventDefault();open()};
+var seen=false;try{seen=sessionStorage.getItem('ml-tour')==='1';sessionStorage.setItem('ml-tour','1')}catch(e){}
+if(!seen)open()})()</script>
 </body>
 </html>
