@@ -61,6 +61,7 @@ button.fb{font:inherit;font-size:14px}
 @media (max-width:760px){header{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}header nav{order:3;flex:0 0 100%;flex-wrap:wrap}main{padding:20px 14px 50px}}
 /* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
 .lang{display:none!important}
+details.card>summary{cursor:pointer;list-style:revert}details.card[open]>summary{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -172,7 +173,7 @@ case 'sat':return 'Fsp3 '+fm(v.fs[0],2);
 case 'rule':return t.viol+RL().lip.filter(function(r){return r.ok===false}).length;
 default:return t.noval}}
 function ruleCard(){var t=L[lang],x=RL();function ls(a){return a.map(function(r){return '<tr><td>'+r.l+'</td><td>'+fm(r.v,r.n)+'</td><td class="'+(r.ok===null?'':r.ok?'ok':'no')+'">'+(r.ok===null?'—':r.ok?t.pass:t.out)+'</td></tr>'}).join('')}
-return '<div class="card"><h3>'+t.rule+'</h3><table><tr><th>Lipinski</th><th></th><th></th></tr>'+ls(x.lip)+'<tr><th>Veber</th><th></th><th></th></tr>'+ls(x.veb)+'</table><p class="note">'+t.limit+'</p></div>'}
+return '<details class="card"><summary><b>'+t.rule+'</b></summary><table><tr><th>Lipinski</th><th></th><th></th></tr>'+ls(x.lip)+'<tr><th>Veber</th><th></th><th></th></tr>'+ls(x.veb)+'</table><p class="note">'+t.limit+'</p></details>'}
 /* ---- views ---- */
 function libHTML(){var t=L[lang],i=ix();return (cur?'<p><button class="chip" data-back="1">← '+esc(cur.title)+'</button></p>':'')+'<p class="note">'+t.tdesc+'</p><h3>'+t.libT+'</h3><p class="note">'+t.libS+'</p><div class="grid3">'+PR.map(function(p){return '<button class="pc" data-p="'+p.id+'"><b>'+p.n[i]+'</b><span>'+p.one[i]+'</span></button>'}).join('')+'</div>'}
 function xl(p){return cur.cid?p+'?cid='+cur.cid:p+'?q='+encodeURIComponent(cur.smiles)+'&t=smiles'}
@@ -180,7 +181,7 @@ function molHTML(){var t=L[lang],i=ix(),c=cur,h='<div class="head"><h2>'+esc(c.t
 if(c.bad)return h+'<div class="warn">'+t.badsmi+'</div>';
 if(c.src==='file')h+='<div class="warn">'+t.fromfile+(c.n>1?' '+t.multi.replace('{n}',c.n):'')+'</div>';
 if(!c.org)return h+'<div class="warn">'+t.nonorg+'</div>';
-return h+'<p class="note">'+t.tdesc+'</p><div class="grid3">'+PR.map(function(p){return '<button class="pc" data-p="'+p.id+'"><b>'+p.n[i]+'</b><em>'+pv(p.id)+'</em><span>'+p.one[i]+'</span></button>'}).join('')+'</div>'+ruleCard()}
+return h+((c.d||{}).amw>900?'<div class="warn">'+(lang==='zh'?'这是一个大分子（分子量超过 900）。下面的数值是按小分子经验规则算出的，对肽、蛋白等大分子不适用，请只作参考。':'This is a large molecule (molecular weight above 900). The values below come from rules built for small molecules and do not apply well to peptides, proteins or other large molecules. Treat them as rough descriptors only.')+'</div>':'')+'<p class="note">'+t.tdesc+'</p><div class="grid3">'+PR.map(function(p){return '<button class="pc" data-p="'+p.id+'"><b>'+p.n[i]+'</b><em>'+pv(p.id)+'</em><span>'+p.one[i]+'</span></button>'}).join('')+'</div>'+ruleCard()}
 function refHTML(p){var t=L[lang],cid=cur&&cur.cid?cur.cid:2244,h='<div class="card"><h3>'+t.refT+'</h3><ul class="rl">';
 if(p.mesh)h+='<li><a href="https://www.ncbi.nlm.nih.gov/mesh/?term='+encodeURIComponent(p.mesh)+'" target="_blank" rel="noopener">'+t.refMesh+'</a></li>';
 h+='<li><a href="https://www.ncbi.nlm.nih.gov/books/?term='+encodeURIComponent(p.bk)+'" target="_blank" rel="noopener">'+t.refBook.replace('{t}',esc(p.bk))+'</a></li>';
