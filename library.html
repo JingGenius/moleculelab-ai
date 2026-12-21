@@ -45,11 +45,14 @@ a.chip{text-decoration:none;display:inline-block}
 @media (max-width:760px){header{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}header nav{order:3;flex:0 0 100%;flex-wrap:wrap}main{padding:18px 14px 50px}}
 /* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
 .lang{display:none!important}
+.bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
-<header><a href="index.html">← MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<header><a href="index.html">MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
 <main>
+<p class="bkp"><button type="button" id="bkb">← Back</button></p>
+
 <div class="warn" id="loc"></div>
 <div class="tool"><input type="search" id="s" autocomplete="off"><select id="so"></select><button class="sm o" id="ej"></button><button class="sm o" id="ec"></button><label class="sm o" id="il" style="display:inline-block"><span id="it"></span><input type="file" id="fi" accept=".json,application/json" hidden></label></div>
 <div id="msg"></div><div id="cmp"></div><div id="list"></div>
@@ -131,5 +134,6 @@ $('ec').onclick=function(){dl('moleculelab-library.csv','\ufeff'+toCSV(lib),'tex
 $('fi').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var rd=new FileReader();rd.onload=function(){var r=parseImport(rd.result,lib);if(!r.ok)return say(L[lang].impBad,1);lib=lib.concat(r.add);save();list();say(L[lang].impOk.replace('{n}',r.add.length).replace('{m}',r.total))};rd.readAsText(f)};
 load();lbl();list();
 </script>
+<script>(function(){var b=document.getElementById('bkb');if(b)b.onclick=function(){if(history.length>1)history.back();else location.href='index.html'}})()</script>
 </body>
 </html>

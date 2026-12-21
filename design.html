@@ -62,10 +62,11 @@ button.fb{font:inherit;font-size:14px}
 @media (max-width:760px){header{padding:12px 16px;flex-wrap:wrap;gap:8px 12px}header nav{order:3;flex:0 0 100%;flex-wrap:wrap}main{padding:20px 14px 50px}}
 /* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
 .lang{display:none!important}
+.bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
-<header><a href="index.html">← MoleculeLab AI</a><nav id="nav"></nav></header>
+<header><a href="index.html">MoleculeLab AI</a><nav id="nav"></nav></header>
 <main>
 <h1 style="margin:0 0 6px;font-size:26px">AI Molecular Design</h1>
 <p class="note" style="margin:0">Find known active molecules for a disease target, filter them by structure and properties, and compare your own candidate with them.</p>
@@ -74,6 +75,7 @@ button.fb{font:inherit;font-size:14px}
 
 <div class="card" id="s1"><h3>1. Choose a disease, then a target</h3>
 <div class="search"><span class="ib"><input id="dq" autocomplete="off" placeholder="Disease, e.g. Alzheimer disease"><button type="button" class="x" id="dqx" aria-label="Clear">×</button></span><button class="go" id="dgo" style="height:44px">Find disease</button></div>
+<p class="bkp"><button type="button" id="bkb">← Back</button></p>
 <p class="note">Example: <button class="chip" data-ex="1">Alzheimer disease</button> <button class="chip" data-ex="2">Parkinson disease</button> <button class="chip" data-ex="3" data-q="depressive disorder">Depression</button> <button class="chip" data-ex="4" data-q="hypertension">Hypertension</button> <button class="chip" data-ex="5" data-q="lung adenocarcinoma">Lung adenocarcinoma</button></p>
 <div id="dres"></div><div id="tres"></div>
 <h3 style="margin-top:18px">Or choose a virus, bacterium or parasite target</h3>
@@ -285,5 +287,6 @@ $('cl').onchange=function(){var a=getLib(),v=this.value;if(v!=='')$('cq').value=
 nav();fillLib();
 var P=new URLSearchParams(location.search);if(P.get('q')&&!P.get('target')){$('dq').value=P.get('q');findDisease()}if(P.get('target')){setTarget({id:P.get('target'),name:P.get('target'),org:'',sym:''});chj('target/'+E(P.get('target'))+'.json').then(function(t){setTarget({id:t.target_chembl_id,name:t.pref_name,org:t.organism})}).catch(function(){})}
 </script>
+<script>(function(){var b=document.getElementById('bkb');if(b)b.onclick=function(){if(history.length>1)history.back();else location.href='index.html'}})()</script>
 </body>
 </html>

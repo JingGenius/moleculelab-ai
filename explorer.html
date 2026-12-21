@@ -57,12 +57,14 @@ button.fb{font:inherit;font-size:14px}
 /* English-only draft: Chinese switch hidden (see ZH_UI in the script) */
 .lang{display:none!important}
 .sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
-<header><a href="index.html">← MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
+<header><a href="index.html">MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
 <main>
 <div class="search"><span class="ib"><input id="q" autocomplete="off"><button type="button" class="x" id="qx" aria-label="Clear">×</button></span><select id="ty"></select><label class="fb"><span id="fbt"></span><input type="file" id="fl" accept=".mol,.sdf" hidden></label><button type="button" class="fb" id="dr"></button><button class="go" id="go"></button></div>
+<p class="bkp"><button type="button" id="bkb">← Back</button></p>
 <div id="msg"></div><div id="hint" class="note"></div><div id="cands"></div><div id="res"></div>
 </main>
 <div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
@@ -235,5 +237,6 @@ if(P.get('file')){try{var FF=JSON.parse(sessionStorage.getItem('ml-file')||'null
 else if(P.get('q')){$('q').value=P.get('q');run(P.get('q'),TOK?T0:'auto')}
 else if(P.get('cid')){var TK0=++seq;say(L[lang].load);ready.then(function(){if(TK0===seq)return loadCid(+P.get('cid'),TK0)}).then(function(){if(TK0===seq)say('')}).catch(function(x){if(TK0===seq)say(L[lang].nonet+x.message,1)})}
 </script>
+<script>(function(){var b=document.getElementById('bkb');if(b)b.onclick=function(){if(history.length>1)history.back();else location.href='index.html'}})()</script>
 </body>
 </html>

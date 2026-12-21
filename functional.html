@@ -64,14 +64,16 @@ button.fb{font:inherit;font-size:14px}
 .acts a.chip,.acts button.chip{font-size:12.5px;padding:3px 10px}
 @media (pointer:coarse){.acts a.chip,.acts button.chip{padding:9px 14px;min-height:40px;display:inline-flex;align-items:center}.tab,.chip{min-height:38px}header nav a{padding:10px 12px}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}#toast.on{opacity:1}
+.bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
-<header><a href="index.html">← MoleculeLab AI</a><nav id="nav"></nav></header>
+<header><a href="index.html">MoleculeLab AI</a><nav id="nav"></nav></header>
 <main>
 <h1 style="margin:0 0 6px;font-size:28px">Functional Molecules</h1>
 <p class="note" style="margin:0">A reference of the small molecules chemists use as tools in drug discovery and synthesis, with every fact tied to its source. It is being built one category at a time.</p>
 <div class="search" style="margin-top:14px"><span class="ib"><input id="gq" autocomplete="off" placeholder="Search all categories, e.g. toluene, Boc, EDC, hydrazine"><button type="button" class="x" id="gqx" aria-label="Clear">×</button></span></div>
+<p class="bkp"><button type="button" id="bkb">← Back</button></p>
 <div class="tabs" id="tabs" role="tablist"></div>
 <div id="pane"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -667,5 +669,6 @@ $('gq').value=gs;$('gq').oninput=function(){var was=gs;gs=this.value.trim().toLo
 $('gqx').onclick=function(){$('gq').value='';gs='';pane();src()};
 nav();tabs();pane();if(!gs)src();ready.then(function(){pane()}).catch(function(){});
 </script>
+<script>(function(){var b=document.getElementById('bkb');if(b)b.onclick=function(){if(history.length>1)history.back();else location.href='index.html'}})()</script>
 </body>
 </html>
