@@ -345,7 +345,7 @@ function rtName(j){var t=L[lang];return (RT[j].k==='biaryl'?t.biaryl:t.g[RT[j].k
 /* Card details: existing data and existing functions only. */
 function rxDetail(e){var t=L[lang],i=ix(),id=e.k+'.'+e.i,l=RXL[id],rr=[],h='<div class="rd" data-det="'+id+'">';
 RTL.forEach(function(x,j){if(x.rx.indexOf(id)>-1)rr.push(j)});
-h+='<p class="note">'+t.names+': '+e.r[0]+' · '+e.r[1]+'</p>';
+if(ZH_UI)h+='<p class="note">'+t.names+': '+e.r[0]+' · '+e.r[1]+'</p>';
 h+='<div class="fl"><span>'+t.fG+'</span>'+chipB('data-fg',e.k,S.fg===e.k,t.g[e.k])+'</div>';
 if(cur&&cur.mol&&cur.hlm&&cur.hlm[e.k])h+='<div class="fl"><span>'+t.p2d+'</span>'+chipB('data-hl2',e.k,S.hl===e.k,t.hlBtn)+'</div>';
 if(l!=null)h+='<div class="fl"><span>'+t.relLit+'</span><button type="button" class="chip" data-rl="'+l+'">'+RXQ[l][i]+'</button></div>';
