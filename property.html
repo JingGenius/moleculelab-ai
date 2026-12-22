@@ -65,7 +65,7 @@ details.card>summary{cursor:pointer;list-style:revert}details.card[open]>summary
 .bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 #totop{position:fixed;right:16px;bottom:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.2)}#totop.on{display:block}
 #edt{touch-action:none}#ov{touch-action:pan-x pan-y}
-</style>
+.sv-on{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}</style>
 </head>
 <body>
 <header><a href="index.html">MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
@@ -124,12 +124,16 @@ var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:functi
 var ZH_UI=false;/* English-only draft: set ZH_UI=true and delete the .lang{display:none!important} CSS line to bring the Chinese UI back */try{lang=ZH_UI?(localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')):'en'}catch(e){}
 function J(u,o){return fetch(u,o).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
 var LK='ml-library';
+function mlToast(t){var d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1d2b3a;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,.3)';document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function inLibS(s){try{var a=JSON.parse(localStorage.getItem(LK)||'[]');return Array.isArray(a)&&a.some(function(x){return x.smiles===s})}catch(e){return false}}
+function refreshSv(){document.querySelectorAll('[data-save]').forEach(function(b){var on=!!cur&&inLibS(cur.smiles);b.textContent=on?'Saved to library':L[lang].save;b.classList.toggle('sv-on',on)})}
+var _rn=render;render=function(){_rn.apply(this,arguments);refreshSv()};
 function saveMol(){var c=cur,t=L[lang],d=c.d||{},pc=c.pc||{},a;if(!c||!c.org)return say(t.saveOrg,1);try{a=JSON.parse(localStorage.getItem(LK)||'[]');if(!Array.isArray(a))a=[]}catch(e){a=[]}
-if(a.some(function(x){return x.smiles===c.smiles}))return say(t.dup);
+if(a.some(function(x){return x.smiles===c.smiles})){a=a.filter(function(x){return x.smiles!==c.smiles});try{localStorage.setItem(LK,JSON.stringify(a));say('Removed. Your library now has '+a.length+' molecules.');mlToast('Removed from your library')}catch(e){say(t.saveErr,1)}refreshSv();return}
 a.push({id:'m'+Date.now().toString(36),name:c.title,smiles:c.smiles,cid:c.cid||null,formula:pc.MolecularFormula||'',cls:'org',src:c.src==='file'?'file':(c.cid?'pubchem':'smiles'),created:new Date().toISOString(),note:'',tags:[],
 d:{mw:d.amw,em:d.exactmw,logp:d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,tpsa:d.tpsa,hbd:d.NumHBD,hba:d.NumHBA,rot:d.NumRotatableBonds,rings:d.NumRings,heavy:d.NumHeavyAtoms,fsp3:d.FractionCSP3,charge:null,rdkit:RD?RD.version():''},
 pc:{xlogp:pc.XLogP,tpsa:pc.TPSA,mw:pc.MolecularWeight},groups:[],rec:[]});
-try{localStorage.setItem(LK,JSON.stringify(a));say(t.saved.replace('{n}',a.length))}catch(e){say(t.saveErr,1)}}
+try{localStorage.setItem(LK,JSON.stringify(a));say(t.saved.replace('{n}',a.length));mlToast('Saved to your library')}catch(e){say(t.saveErr,1)}refreshSv()}
 function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sub(f){return (f||'').replace(/\d+/g,'<sub>$&</sub>')}

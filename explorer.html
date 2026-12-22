@@ -60,7 +60,7 @@ button.fb{font:inherit;font-size:14px}
 .bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 #totop{position:fixed;right:16px;bottom:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.2)}#totop.on{display:block}
 #edt{touch-action:none}#ov{touch-action:pan-x pan-y}
-</style>
+.sv-on{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}</style>
 </head>
 <body>
 <header><a href="index.html">MoleculeLab AI</a><span id="ttl" hidden></span><nav id="nav"></nav><div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div></header>
@@ -158,12 +158,16 @@ return '<div class="cand" style="display:block"><div style="background:#fff;bord
 catch(e){if(sq===simSeq)el.innerHTML='<p class="note" style="color:var(--bad)">Could not search PubChem ('+esc(e.message)+'). Try again in a moment.</p>'}}
 function xl(p){return cur.cid?p+'?cid='+cur.cid:p+'?q='+encodeURIComponent(cur.smiles)+'&t=smiles'}
 var LK='ml-library';
+function mlToast(t){var d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1d2b3a;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,.3)';document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function inLibS(s){try{var a=JSON.parse(localStorage.getItem(LK)||'[]');return Array.isArray(a)&&a.some(function(x){return x.smiles===s})}catch(e){return false}}
+function refreshSv(){var b=$('sv');if(!b||!cur)return;var on=inLibS(cur.smiles);b.textContent=on?'Saved to library':L[lang].save;b.classList.toggle('sv-on',on)}
+var _rn=render;render=function(){_rn.apply(this,arguments);refreshSv()};
 function saveMol(){var c=cur,t=L[lang],d=c.d||{},pc=c.pc||{},o=c.cls==='org',a;try{a=JSON.parse(localStorage.getItem(LK)||'[]');if(!Array.isArray(a))a=[]}catch(e){a=[]}
-if(a.some(function(x){return x.smiles===c.smiles}))return say(t.dup);
+if(a.some(function(x){return x.smiles===c.smiles})){a=a.filter(function(x){return x.smiles!==c.smiles});try{localStorage.setItem(LK,JSON.stringify(a));say('Removed. Your library now has '+a.length+' molecules.');mlToast('Removed from your library')}catch(e){say(t.saveErr,1)}refreshSv();return}
 a.push({id:'m'+Date.now().toString(36),name:c.title,smiles:c.smiles,cid:c.cid||null,formula:pc.MolecularFormula||'',cls:c.cls,src:c.src==='file'?'file':(c.cid?'pubchem':'smiles'),created:new Date().toISOString(),note:'',tags:[],
 d:{mw:d.amw,em:d.exactmw,logp:o?(d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP):null,tpsa:o?d.tpsa:null,hbd:o?d.NumHBD:null,hba:o?d.NumHBA:null,rot:o?d.NumRotatableBonds:null,rings:o?d.NumRings:null,heavy:d.NumHeavyAtoms,fsp3:o?d.FractionCSP3:null,charge:c.charge,rdkit:RD?RD.version():''},
 pc:{xlogp:o?pc.XLogP:null,tpsa:o?pc.TPSA:null,mw:pc.MolecularWeight},groups:(c.g||[]).map(function(x){return x.k}),rec:[]});
-try{localStorage.setItem(LK,JSON.stringify(a));say(t.saved.replace('{n}',a.length))}catch(e){say(t.saveErr,1)}}
+try{localStorage.setItem(LK,JSON.stringify(a));say(t.saved.replace('{n}',a.length));mlToast('Saved to your library')}catch(e){say(t.saveErr,1)}refreshSv()}
 function sdfInfo(rec){var ls=rec.split(/\r?\n/),f=[],k=null,v=[],end=false,title=(ls[0]||'').trim();
 ls.forEach(function(l){if(!end){if(l.indexOf('M  END')===0)end=true;return}var m=/^>.*<(.+?)>/.exec(l);if(m){if(k)f.push([k,v.join('; ')]);k=m[1];v=[]}else if(k){if(l.trim()===''){f.push([k,v.join('; ')]);k=null}else v.push(l.trim())}});if(k)f.push([k,v.join('; ')]);
 var nm=f.filter(function(x){return /name|title/i.test(x[0])&&x[1]})[0];return{title:title,fields:f.slice(0,40),name:nm?nm[1].slice(0,80):''}}
