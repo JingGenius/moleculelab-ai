@@ -65,7 +65,7 @@ button.fb{font:inherit;font-size:14px}
 .bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 .sm[disabled]{opacity:.55;cursor:default}
 #totop{position:fixed;right:16px;bottom:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.2)}#totop.on{display:block}
-.sv-on,.used{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}</style>
+.sv-on,.used{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}.sm:disabled{cursor:not-allowed}</style>
 </head>
 <body>
 <header><a href="index.html">MoleculeLab AI</a><nav id="nav"></nav></header>
@@ -155,7 +155,12 @@ var h='<h3 style="margin-top:16px">Targets linked to '+esc(dis.name)+'</h3><div 
 h+='<p class="note">'+(rows.length?'Showing the '+rows.length+' highest-scoring of '+S.tcount+' linked targets':'No linked target matches this filter')+'. The score (0–1) is Open Targets’ combined strength of evidence that the target is associated with the disease. It does not say that the target is druggable or a good choice.</p>';
 if(rows.length)h+='<div style="overflow-x:auto"><table class="tl"><thead><tr><th>Target</th><th>Name</th><th>Score</th><th>Strongest evidence types</th><th></th></tr></thead><tbody>'+rows.map(function(r,i){var ev=(r.datatypeScores||[]).slice().sort(function(a,b){return b.score-a.score}).slice(0,3).map(function(x){return (DT[x.id]||x.id)+' '+x.score.toFixed(2)}).join(', ');
 return '<tr><td><a href="https://platform.opentargets.org/target/'+esc(r.target.id)+'" target="_blank" rel="noopener"><b>'+esc(r.target.approvedSymbol)+'</b></a></td><td>'+esc(r.target.approvedName)+'</td><td>'+r.score.toFixed(2)+'</td><td class="note" style="margin:0">'+esc(ev)+'</td><td><button class="sm" data-tg="'+i+'">Find known actives</button></td></tr>'}).join('')+'</tbody></table></div>';
-$('tres').innerHTML=h}
+$('tres').innerHTML=h;if(rows.length)checkChembl(rows)}
+async function checkChembl(rows){var map={},accs=[];rows.forEach(function(r,i){var a=(r.target.proteinIds||[]).filter(function(p){return p.source==='uniprot_swissprot'})[0];if(a){map[i]=a.id;accs.push(a.id)}});
+var ok={};try{if(accs.length){var j=await chj('target.json?target_components__accession__in='+accs.join(',')+'&limit=1000');(j.targets||[]).forEach(function(x){if(x.target_type==='SINGLE PROTEIN'&&x.organism==='Homo sapiens')(x.target_components||[]).forEach(function(c){ok[c.accession]=1})})}}catch(e){return}
+if(S.rows!==rows)return;var no=0;
+document.querySelectorAll('button[data-tg]').forEach(function(b){var i=+b.dataset.tg,a=map[i];if(!a||!ok[a]){no++;b.disabled=true;b.textContent='No ChEMBL data';b.title=a?'ChEMBL has no single-protein human target for '+a:'Open Targets lists no reviewed UniProt protein for this target';var tr=b.closest('tr');if(tr)tr.style.opacity='.6'}});
+if(no&&$('tres'))$('tres').insertAdjacentHTML('beforeend','<p class="note">'+no+' of the '+rows.length+' targets shown cannot be used here: ChEMBL has no single-protein human target for them (or Open Targets lists no reviewed protein), so known actives cannot be listed. They stay in the list because Open Targets links them to the disease.</p>')}
 async function pickTarget(i){var r=S.rows[i],t=r.target,acc=(t.proteinIds||[]).filter(function(p){return p.source==='uniprot_swissprot'})[0];
 if(!acc){say('Open Targets lists no reviewed UniProt protein for '+t.approvedSymbol+', so it cannot be matched to ChEMBL here.',1);return}
 say('Looking up '+t.approvedSymbol+' in ChEMBL…');
