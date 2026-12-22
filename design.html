@@ -65,7 +65,7 @@ button.fb{font:inherit;font-size:14px}
 .bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 .sm[disabled]{opacity:.55;cursor:default}
 #totop{position:fixed;right:16px;bottom:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.2)}#totop.on{display:block}
-</style>
+.sv-on,.used{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}</style>
 </head>
 <body>
 <header><a href="index.html">MoleculeLab AI</a><nav id="nav"></nav></header>
@@ -231,13 +231,14 @@ return '<div class="card" style="margin:0;padding:12px"><div style="background:#
 +'<p class="note" style="margin:2px 0">'+esc(AT[b.assay_type]||'assay')+': '+esc(String(b.assay_description||'').slice(0,150))+'</p>'
 +'<p class="note" style="margin:2px 0">Source: '+esc(b.document_journal||'')+' '+esc(b.document_year||'')+' · '+doc+' · '+esc(b.assay_chembl_id||'')+'</p>'
 +'<p class="mono" style="margin:4px 0">MW '+fnum(m.p.mw,1)+' · LogP '+fnum(m.p.lp)+' · TPSA '+fnum(m.p.tp,1)+' · HBD '+m.p.hd+' · HBA '+m.p.ha+'</p>'
-+'<div class="ctr" style="margin-top:6px"><button class="sm" data-save="'+i+'"'+(inLib(m.smi)?' disabled':'')+'>'+(inLib(m.smi)?'Saved to library':'Save to library')+'</button><button class="sm o" data-use="'+i+'">Use as candidate</button><a class="chip" href="property.html?q='+q+'&t=smiles">Properties</a><a class="chip" href="reaction.html?q='+q+'&t=smiles#retro">Retrosynthesis ideas</a></div></div>'}
++'<div class="ctr" style="margin-top:6px"><button class="sm'+(inLib(m.smi)?' sv-on':'')+'" data-save="'+i+'">'+(inLib(m.smi)?'Saved to library':'Save to library')+'</button><button class="sm o" data-use="'+i+'">Use as candidate</button><a class="chip" href="property.html?q='+q+'&t=smiles">Properties</a><a class="chip" href="reaction.html?q='+q+'&t=smiles#retro">Retrosynthesis ideas</a></div></div>'}
 /* ---- library ---- */
 function getLib(){try{var a=JSON.parse(localStorage.getItem(LK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function inLib(s){return getLib().some(function(x){return x.smiles===s})}
 function toast(t){var d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1d2b3a;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,.3)';document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
-function markSaved(i){document.querySelectorAll('[data-save="'+i+'"]').forEach(function(b){b.disabled=true;b.textContent='Saved to library'})}
-function saveMol(i){var m=S.view[i],a=getLib(),b=m.best,t=S.tg;if(a.some(function(x){return x.smiles===m.smi})){markSaved(i);return say('This molecule is already in your library.')}
+function markSaved(i){document.querySelectorAll('[data-save="'+i+'"]').forEach(function(b){b.classList.add('sv-on');b.textContent='Saved to library'})}
+function unmarkSaved(i){document.querySelectorAll('[data-save="'+i+'"]').forEach(function(b){b.classList.remove('sv-on');b.textContent='Save to library'})}
+function saveMol(i){var m=S.view[i],a=getLib(),b=m.best,t=S.tg;if(a.some(function(x){return x.smiles===m.smi})){a=a.filter(function(x){return x.smiles!==m.smi});try{localStorage.setItem(LK,JSON.stringify(a));say('Removed. Your library now has '+a.length+' molecules.');toast('Removed from your library');unmarkSaved(i);fillLib()}catch(e){say('Could not update the library. Browser storage may be disabled.',1)}return}
 var mol=RD.get_mol(m.smi),d={};if(mol){try{d=JSON.parse(mol.get_descriptors())}catch(e){}dl(mol)}
 a.push({id:'m'+Date.now().toString(36),name:m.name||m.id,smiles:m.smi,cid:null,formula:'',cls:'org',src:'smiles',created:new Date().toISOString(),
 note:'From ChEMBL '+m.id+': '+b.standard_type+' '+nm(b.standard_value)+' nM on '+t.name+' ('+t.id+'); '+(b.document_chembl_id||'')+' '+(b.document_year||'')+'. Measured value from the source paper via ChEMBL, not verified here.',tags:['chembl',t.sym||t.name],
@@ -294,5 +295,6 @@ var P=new URLSearchParams(location.search);if(P.get('q')&&!P.get('target')){$('d
 </script>
 <script>(function(){var b=document.getElementById('bkb');if(b)b.onclick=function(){if(history.length>1)history.back();else location.href='index.html'}})()</script>
 <button type="button" id="totop" aria-label="Back to top" title="Back to top">↑</button><script>(function(){var b=document.getElementById('totop');window.addEventListener('scroll',function(){b.className=window.scrollY>600?'on':''},{passive:true});b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})}})()</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-use],[data-drug]');if(!b)return;document.querySelectorAll('.used').forEach(function(x){x.classList.remove('used')});b.classList.add('used')},true)</script>
 </body>
 </html>
