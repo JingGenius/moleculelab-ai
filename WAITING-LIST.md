@@ -15,7 +15,6 @@
 | PAINS 检测 | RDKit 自带 SMARTS 文件的许可，原始文献为 Baell & Holloway 2010 | 许可查清后加入，并处理带显式氢的规则 |
 | 光催化剂氧化还原电位表 | 在 PMC 文章页确认 PMC8796287、PMC9292135 的许可为 CC BY | 确认后收录，注明参比电极和溶剂 |
 | 氧杂环丁烷、小环、硅醚三篇综述 | PMC 页面上的许可声明 | 确认前不使用（清单见 LICENCES.md 第四节） |
-| 项目邮箱 | 注册项目专用邮箱后填入 `NCBI_EMAIL` | 填入 property、reaction、design 页 |
 
 ## 等教材或论文原文（由负责人对照）
 

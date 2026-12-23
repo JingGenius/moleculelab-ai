@@ -96,6 +96,6 @@
 | Rojas & Bull，J. Med. Chem. 2023，DOI 10.1021/acs.jmedchem.3c01101（氧杂环丁烷）；Bauer 等，RSC Med. Chem. 2021, 12, 448（小环综述）；Marcantonio 等，Angew. Chem. 2026，DOI 10.1002/anie.202526146（二芳基脯氨醇硅醚） | PMC 页面上未见许可声明 | 许可确认前不使用 |
 
 ## 五、其他提醒
-- 项目专用邮箱：注册后填入 `NCBI_EMAIL`（property、reaction、design 页），不要使用个人邮箱。
+- 项目专用邮箱已填入 `NCBI_EMAIL`（property、reaction、design 页）；它会出现在公开网页源码里，不要换成个人邮箱。
 - 以后做后端阶段若用 REINVENT4 等生成模型，需先核对其许可。
 - 本站原则：只使用公开且许可允许复用的材料；需要授权的材料不使用，除非取得书面同意。
