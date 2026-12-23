@@ -16,7 +16,7 @@
     'body.ml-pro #tourb{display:none!important}' +
     '.mlt-b{position:fixed;z-index:1000;background:transparent}' +
     '.mlt-d{position:fixed;inset:0;z-index:1000;background:rgba(10,18,28,.6)}' +
-    '.mlt-r{position:fixed;z-index:1001;border:2px solid var(--acc,#2340ff);border-radius:10px;box-shadow:0 0 0 9999px rgba(10,18,28,.6);pointer-events:none;transition:all .15s}' +
+    '.mlt-r{position:fixed;z-index:1001;border:2px solid var(--acc,#2340ff);border-radius:10px;box-shadow:0 0 0 9999px rgba(10,18,28,.6);pointer-events:none}' +
     '.mlt-c{position:fixed;z-index:1002;width:min(400px,calc(100vw - 24px));background:var(--panel,#fff);color:var(--ink,#111);border:1px solid var(--acc,#2340ff);border-radius:14px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.4);line-height:1.5;font-size:14px}' +
     '.mlt-c b.t{display:block;font-size:15px;margin-bottom:4px}.mlt-c p{margin:0 0 8px}.mlt-c .h{font-size:12px;opacity:.7}' +
     '.mlt-c .f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.mlt-c .f span{font-size:12px;opacity:.7}' +
@@ -125,6 +125,18 @@
         else { card.style.left = Math.max(12, (vw - cw) / 2) + 'px'; card.style.top = (vh - ch - 12) + 'px'; }
       }
       pos();
+      /* Keep the spotlight hidden until the target has stopped moving (scrolling, late-loading content), so it appears once, in place. */
+      if (!s.c) {
+        root.style.visibility = 'hidden';
+        var lastR = '', still = 0, t1 = Date.now(), shown = false;
+        (function settle() {
+          if (shown || !root.isConnected) return;
+          var e3 = el.isConnected ? el : pick(s), rr = e3 ? e3.getBoundingClientRect() : null, key = rr ? [rr.top, rr.left, rr.width, rr.height].map(Math.round).join(',') : '';
+          still = key && key === lastR ? still + 1 : 0; lastR = key;
+          if (still >= 12 || Date.now() - t1 > 1500) { shown = true; pos(); root.style.visibility = ''; return; }
+          requestAnimationFrame(settle);
+        })();
+      }
       var raf = 0; function sched() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; pos(); }); }
       addEventListener('scroll', sched, true); addEventListener('resize', sched); tick = setInterval(pos, 500);
       off.push(function () { removeEventListener('scroll', sched, true); removeEventListener('resize', sched); clearInterval(tick); });
