@@ -224,10 +224,17 @@ var lim={};FL.forEach(function(f){var v=parseFloat($('f_'+f[0]).value);if(isFini
 var fp=0,fs=0,fu=0;S.view=S.mols.filter(function(m){var unk=false;for(var k in lim){if(m.p[k]==null)unk=true;else if(m.p[k]>lim[k]){fp++;return false}}if(qm){var mol=RD.get_mol(m.smi),ok=false;if(mol){try{var r=JSON.parse(mol.get_substruct_match(qm));ok=r&&Object.keys(r).length>0&&(r.atoms&&r.atoms.length>0)}catch(e){}dl(mol)}if(!ok){fs++;return false}}if(unk)fu++;return true});S.fn={p:fp,s:fs,u:fu};
 dl(qm);S.pg=0;drawList()}
 function drawList(){var v=S.view,h='<p class="note">'+v.length+' of '+S.mols.length+' molecules match the filters'+(S.fn&&(S.fn.p||S.fn.s)?' ('+S.fn.p+' removed by the property limits, '+S.fn.s+' by the substructure)':'')+(S.fn&&S.fn.u?'; '+S.fn.u+' kept although a limited property has no calculated value':'')+'. Properties are computed locally by RDKit (Crippen LogP, TPSA, Lipinski-style counts); they are not measured values.</p>';
-if(!v.length){$('fres').innerHTML=h;return}var a=S.pg*PER,pg=v.slice(a,a+PER);
+if(!v.length){$('fres').innerHTML=h;return}h+='<p class="ctr" style="margin:6px 0"><button class="sm o" id="csvb">Download these '+v.length+' as CSV</button><span class="note">All matching molecules, not only this page. Includes the ChEMBL source of each value.</span></p>';var a=S.pg*PER,pg=v.slice(a,a+PER);
 h+='<div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">'+pg.map(function(m,i){return card(m,a+i)}).join('')+'</div>';
 var pages=Math.ceil(v.length/PER);if(pages>1)h+='<div class="ctr" style="margin-top:12px"><button class="sm o" data-pg="-1"'+(S.pg?'':' disabled')+'>Previous</button><span>Page '+(S.pg+1)+' of '+pages+'</span><button class="sm o" data-pg="1"'+(S.pg<pages-1?'':' disabled')+'>Next</button></div>';
 $('fres').innerHTML=h}
+function csvCell(x,txt){if(x==null)return '';var s=String(x);if(txt&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function exportCsv(){var v=S.view,t=S.tg,g=S.got;if(!v.length||!t)return;
+var H=['chembl_molecule_id','name','smiles','activity_type','activity_value_nM','pchembl_value','measurements_loaded_for_molecule','assay_type','assay_chembl_id','assay_description','target_chembl_id','target_name','document_chembl_id','journal','year','mw_rdkit','crippen_logp_rdkit','tpsa_rdkit','hbd_rdkit','hba_rdkit','data_source','data_licence','retrieved_utc'];
+var src='ChEMBL'+(S.ver.chembl?' release '+S.ver.chembl:'')+'; filters and properties: RDKit '+(RD?RD.version():'');
+var L=[H.join(',')];
+v.forEach(function(m){var b=m.best,p=m.p||{};L.push([csvCell(m.id,1),csvCell(m.name,1),csvCell(m.smi,1),csvCell(b.standard_type,1),csvCell(b.standard_value),csvCell(b.pchembl_value),csvCell(m.n),csvCell(AT[b.assay_type]||b.assay_type,1),csvCell(b.assay_chembl_id,1),csvCell(b.assay_description,1),csvCell(t.id,1),csvCell(t.name,1),csvCell(b.document_chembl_id,1),csvCell(b.document_journal,1),csvCell(b.document_year),csvCell(p.mw!=null?Number(p.mw).toFixed(2):''),csvCell(p.lp!=null?Number(p.lp).toFixed(2):''),csvCell(p.tp!=null?Number(p.tp).toFixed(1):''),csvCell(p.hd),csvCell(p.ha),csvCell(src,1),csvCell('ChEMBL data: CC BY-SA 3.0. Cite Zdrazil et al., Nucleic Acids Res 2024;52:D1180-D1192',1),csvCell(g&&g.when,1)].join(','))});
+var blob=new Blob(['\ufeff'+L.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moleculelab-'+String(t.id).replace(/[^A-Za-z0-9_-]/g,'')+'-actives.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast('CSV downloaded')}
 function svgOf(smi,w,h){var m=RD.get_mol(smi),s='';if(m){try{s=m.get_svg(w,h)}catch(e){}dl(m)}return s}
 function card(m,i){var b=m.best,doc=b.document_chembl_id?'<a href="https://www.ebi.ac.uk/chembl/explore/document/'+esc(b.document_chembl_id)+'" target="_blank" rel="noopener">'+esc(b.document_chembl_id)+'</a>':'',
 q=E(m.smi);
@@ -290,6 +297,7 @@ if((b=e.target.closest('[data-use]'))){$('cq').value=S.view[+b.dataset.use].smi;
 if(e.target.closest('[data-early]')){S.early=!S.early;$('drugs').innerHTML=drugHtml(true);return}
 if((b=e.target.closest('[data-drug]'))){$('cq').value=S.drugs[+b.dataset.drug].smi;if(S.mols.length){$('s4').scrollIntoView({behavior:'smooth'});compare()}else say('Load the known actives in step 2 first, then compare in step 4.');return}
 if(e.target.id==='cgo'){compare();return}
+if(e.target.id==='csvb'){exportCsv();return}
 ['dq','tq','fq','cq'].forEach(function(id){if(e.target.id===id+'x'){$(id).value='';$(id).focus()}})});
 drawPT();$('dgo').onclick=findDisease;$('tgo').onclick=findTargetDirect;
 $('dq').addEventListener('keydown',function(e){if(e.key==='Enter')findDisease()});$('tq').addEventListener('keydown',function(e){if(e.key==='Enter')findTargetDirect()});
