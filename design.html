@@ -130,6 +130,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
 function dl(x){try{if(x&&x.delete)x.delete()}catch(e){}}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function chjR(p,n){return chj(p).catch(function(e){if(n>0&&(!e.st||e.st>=500))return sleep(1500).then(function(){return chjR(p,n-1)});throw e})}
 function chj(p){return fetch(CH+p).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
 function gq(q,v){return fetch(OT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,variables:v||{}})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(j.errors)throw new Error(j.errors[0].message);return j.data})}
 function nav(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','AI Molecular Design'],['functional.html','Functional Molecules'],['library.html','My Molecules']];
@@ -206,9 +207,9 @@ return {mw:d.amw,lp:d.CrippenClogP!=null?d.CrippenClogP:d.CrippenLogP,tp:d.tpsa,
 async function loadActs(){var t=S.tg;if(!t)return;var seq=++S.seq,ty=$('at').value,v=parseFloat($('av').value),so=$('as').value;if(!(v>0))return say('Enter a positive potency limit in nM.',1);
 try{await ready}catch(e){return say('The chemistry engine (RDKit) could not be loaded. Check your connection and reload.',1)}
 say('');$('ares').innerHTML='<p class="note" id="prog">Loading from ChEMBL…</p>';var raw=[],total=null;
-try{for(var off=0;off<300;off+=100){var u='activity.json?target_chembl_id='+E(t.id)+'&standard_type='+E(ty)+'&standard_relation=%3D&standard_units=nM&standard_value__lte='+v+'&pchembl_value__isnull=false&data_validity_comment__isnull=true&potential_duplicate=0&order_by='+E(so)+'&limit=100&offset='+off,j=await chj(u);if(seq!==S.seq)return;
+try{for(var off=0;off<300;off+=100){var u='activity.json?target_chembl_id='+E(t.id)+'&standard_type='+E(ty)+'&standard_relation=%3D&standard_units=nM&standard_value__lte='+v+'&pchembl_value__isnull=false&data_validity_comment__isnull=true&potential_duplicate=0&order_by='+E(so)+'&limit=100&offset='+off,j=await chjR(u,2);if(seq!==S.seq)return;
 total=j.page_meta.total_count;raw=raw.concat(j.activities||[]);$('prog').textContent='Loaded '+raw.length+' of '+Math.min(total,300)+'…';if(!j.page_meta.next)break;await sleep(250)}}
-catch(e){$('ares').innerHTML='<p class="note" style="color:var(--bad)">Could not load activities ('+esc(e.message)+'). Try again, or loosen the limit.</p>';return}
+catch(e){$('ares').innerHTML='<p class="note" style="color:var(--bad)">Could not load activities ('+esc(e.message)+'). ChEMBL did not answer after three tries; this is usually temporary, so wait a moment and press Load activities again.</p>';return}
 var by={},order=[];raw.forEach(function(a){if(!a.canonical_smiles||!a.molecule_chembl_id)return;var k=a.molecule_chembl_id;if(!by[k]){by[k]={id:k,name:a.molecule_pref_name,smi:a.canonical_smiles,best:a,n:0};order.push(k)}by[k].n++;if(so==='standard_value'&&Number(a.standard_value)<Number(by[k].best.standard_value))by[k].best=a});
 var ms=[];order.forEach(function(k){var m=by[k],p=props(m.smi);if(p){m.p=p;ms.push(m)}});
 var noStr=raw.filter(function(a){return !a.canonical_smiles||!a.molecule_chembl_id}).length,unread=order.length-ms.length;
