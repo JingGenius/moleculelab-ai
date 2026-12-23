@@ -10,6 +10,7 @@
 | RDKit（MinimalLib 2025.03.3，经 jsDelivr 加载） | BSD 3 条款 | RDKit 官方仓库自述“Code released under the BSD license”，并称其“business friendly” | 已查清。使用的具体版本未逐一比对 |
 | 3Dmol.js 2.0.1 | BSD 3 条款 | npm 包页面列出 BSD-3-Clause；原论文称“permissive BSD open source license”；项目方请求引用其 Bioinformatics 论文 | 已查清当前包。2.0.1 版本未单独核对。About 页已写明引用 |
 | OpenChemLib（JavaScript 移植版） | BSD 3 条款 | cheminfo/openchemlib-js 仓库 About 与 README 写 BSD-3-Clause | JS 移植版已查清。上游 Java 库的许可未查 |
+| Ketcher 3.21.0（EPAM，standalone 版，放在仓库 `vendor/ketcher/`，探索页的“画结构”窗口在 iframe 里加载） | Apache-2.0 | 仓库里的 `vendor/ketcher/LICENSE` 是从 epam/ketcher 官方仓库复制的 Apache License 2.0 全文；随包的 `.LICENSE.txt` 文件保留了它打包的 React（MIT）、lodash（MIT）、SheetJS crc32 等第三方库的声明 | 已查清许可类型（2026-12-22）。Apache-2.0 允许商用，条件是保留许可全文与版权声明，并说明改动；本站未修改 Ketcher 文件。**未查**：Ketcher 打包的化学引擎 Indigo 的许可，以及随包其他第三方库的完整清单，只看了 `.LICENSE.txt` 里的注释。商业化前需补查，并确认 About 页的署名和 `vendor/ketcher/LICENSE` 保留不变 |
 | jsDelivr（CDN） | 条款允许个人和商业使用 | jsDelivr 条款（2026-05-30 生效版）写明个人和商业使用均免费，无带宽和请求次数限制；经其访问的内容须符合来源平台的条款 | 已查清（2026-12-15）。仍须遵守其禁止滥用的条款；想完全不依赖第三方可自托管 |
 
 ## 二、数据与文献来源
