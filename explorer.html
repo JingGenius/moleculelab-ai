@@ -58,7 +58,6 @@ button.fb{font:inherit;font-size:14px}
 .bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 #totop{position:fixed;right:16px;bottom:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.2)}#totop.on{display:block}
 #edt,#ov{touch-action:pan-x pan-y}
-.pn{padding:6px 10px;min-width:38px}
 .sv-on{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}</style>
 </head>
 <body>
@@ -68,7 +67,7 @@ button.fb{font:inherit;font-size:14px}
 <p class="bkp"><button type="button" id="bkb">← Back</button></p>
 <div id="msg"></div><div id="hint" class="note"></div><div id="cands"></div><div id="res"></div>
 </main>
-<div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><label class="note" style="display:flex;align-items:center;gap:6px;margin:0"><span id="kzl">Zoom</span> <input type="range" id="kz" min="0.5" max="3" step="0.1" value="1" style="width:110px"></label><span class="note" style="display:flex;align-items:center;gap:4px;margin:0"><span id="pnl">Move</span> <button type="button" class="sm o pn" data-pan="1,0" aria-label="Move drawing right" title="Move drawing right">→</button><button type="button" class="sm o pn" data-pan="-1,0" aria-label="Move drawing left" title="Move drawing left">←</button><button type="button" class="sm o pn" data-pan="0,1" aria-label="Move drawing down" title="Move drawing down">↓</button><button type="button" class="sm o pn" data-pan="0,-1" aria-label="Move drawing up" title="Move drawing up">↑</button></span><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
+<div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><label class="note" style="display:flex;align-items:center;gap:6px;margin:0"><span id="kzl">Zoom</span> <input type="range" id="kz" min="0.5" max="3" step="0.1" value="1" style="width:110px"></label><span class="note" id="pnl" style="flex:1 1 180px;margin:0"></span><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.0.1/3Dmol-min.js"></script>
 <script>
@@ -221,15 +220,31 @@ function dtx(){return lang==='zh'?{t:'绘制结构',s:'搜索这个结构',c:'�
 function loadOCL(){if(window.OCL)return Promise.resolve();if(!oclP)oclP=new Promise(function(ok,no){var s=document.createElement('script');s.src=OCLSRC;s.onload=ok;s.onerror=function(){oclP=null;no(new Error('load'))};document.head.appendChild(s)});return oclP}
 var edS=1.4;function mkEdt(mol){$('edt').innerHTML='';edt=OCL.StructureEditor.createSVGEditor('edt',edS);if(mol){try{edt.setMolFile(mol)}catch(e){}}}
 var kf=null;function kReady(){try{return kf&&kf.contentWindow&&kf.contentWindow.ketcher}catch(e){return null}}
-async function openDraw(){var t=dtx();$('kzl').textContent=Z('Zoom','缩放');$('pnl').textContent=Z('Move','移动');$('ov').hidden=false;$('dt').textContent=t.t;$('ds').textContent=t.s;$('dc').textContent=t.c;
+async function openDraw(){var t=dtx();$('kzl').textContent=Z('Zoom','缩放');$('pnl').textContent=Z('Move the drawing: drag with two fingers (pinch to zoom), or hold the middle mouse button and drag.','移动结构：两指一起拖动（两指张合可缩放），或按住鼠标中键拖动。');$('ov').hidden=false;$('dt').textContent=t.t;$('ds').textContent=t.s;$('dc').textContent=t.c;
 if(!kf){$('dn').textContent=t.l;$('edt').innerHTML='';kf=document.createElement('iframe');kf.src='vendor/ketcher/index.html';kf.title='Structure editor';kf.style.cssText='width:100%;height:100%;border:0;background:#fff';$('edt').appendChild(kf)}
 var t0=Date.now();while(!kReady()&&Date.now()-t0<90000)await new Promise(function(r){setTimeout(r,300)});
 if(kReady())kTune();$('dn').textContent=kReady()?'':t.f}
 /* Ketcher runs in a same-origin iframe, so the page can adjust it: put the atom palette next to the tool bar on the left, and stop the hidden clipboard field from opening the on-screen keyboard on touch screens. */
-function kTune(){try{var d=kf.contentDocument;if(!d||d.getElementById('mlx'))return;var s=d.createElement('style');s.id='mlx';s.textContent='[class*="App-module_app__"]{grid-template-areas:"toolbar-top toolbar-top toolbar-top" "toolbar-left toolbar-right canvas" "toolbar-bottom toolbar-bottom toolbar-bottom"!important;grid-template-columns:52px 52px minmax(0,1fr)!important}';d.head.appendChild(s);
-var nk=function(){d.querySelectorAll('textarea.cliparea').forEach(function(a){a.setAttribute('inputmode','none')})};nk();d.addEventListener('focusin',nk,true);try{new kf.contentWindow.MutationObserver(nk).observe(d.body,{childList:true,subtree:true})}catch(e){}}catch(e){}}
-function kPan(dx,dy){var k=kReady();if(!k)return;try{k.editor.render.setViewBox(function(v){return{minX:v.minX-dx*v.width*.2,minY:v.minY-dy*v.height*.2,width:v.width,height:v.height}})}catch(e){}}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pan]');if(b){var p=b.dataset.pan.split(',');kPan(+p[0],+p[1])}});
+function kTune(){try{var d=kf.contentDocument;if(!d||d.getElementById('mlx'))return;var s=d.createElement('style');s.id='mlx';s.textContent='[class*="App-module_app__"]{grid-template-areas:"toolbar-top toolbar-top toolbar-top toolbar-top" "toolbar-left toolbar-right toolbar-bottom canvas"!important;grid-template-columns:52px 52px 64px minmax(0,1fr)!important;grid-template-rows:40px minmax(0,1fr)!important}[class*="BottomToolbar-module_root__"]{width:64px!important;height:auto!important;margin-top:12px;overflow-y:auto!important;overflow-x:hidden!important}[class*="BottomToolbar-module_root__"],[class*="BottomToolbar-module_root__"]>div,[class*="BottomToolbar-module_group__"]{flex-direction:column!important;align-items:center}';d.head.appendChild(s);
+var nk=function(){d.querySelectorAll('textarea.cliparea').forEach(function(a){a.setAttribute('inputmode','none')})};nk();d.addEventListener('focusin',nk,true);try{new kf.contentWindow.MutationObserver(nk).observe(d.body,{childList:true,subtree:true})}catch(e){}
+var tries=0,iv=setInterval(function(){tries++;try{kPanInstall(kf.contentWindow)}catch(e){}var c=d.querySelector('[class*="StructEditor-module_canvas__"]');if((c&&c._mlp)||tries>20)clearInterval(iv)},400)}catch(e){}}
+/* Move the drawing with two fingers (pinch to zoom) or the middle mouse button. */
+function kPanInstall(win){var d=win.document,cv=d.querySelector('[class*="StructEditor-module_canvas__"]');if(!cv||cv._mlp)return;cv._mlp=1;
+function K(){return win.ketcher}
+function vb(fn){try{K().editor.render.setViewBox(fn)}catch(e){}}
+function shift(dx,dy){var r=cv.getBoundingClientRect();vb(function(v){var sx=v.width/Math.max(1,r.width),sy=v.height/Math.max(1,r.height);return{minX:v.minX-dx*sx,minY:v.minY-dy*sy,width:v.width,height:v.height}})}
+var g=null;function mid(t){return{x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2,d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}}
+function stop(e){e.stopImmediatePropagation();e.preventDefault()}
+/* two fingers: move the drawing, pinch to zoom. The first finger may already have started a tool, so cancel it when the second arrives. */
+d.addEventListener('touchstart',function(e){if(!cv.contains(e.target))return;if(e.touches.length>=2){if(!g){try{var c=new win.Event('touchcancel',{bubbles:true,cancelable:true});e.target.dispatchEvent(c)}catch(x){}g={m:mid(e.touches),z:(function(){try{return K().editor.zoom()}catch(x){return 1}})()}}stop(e)}},true);
+d.addEventListener('touchmove',function(e){if(!g)return;if(e.touches.length>=2){var m=mid(e.touches);shift(m.x-g.m.x,m.y-g.m.y);if(g.m.d>10&&m.d>10){try{var z=Math.max(.2,Math.min(4,g.z*m.d/g.m.d));K().editor.zoom(z)}catch(x){}}g.m=m;g.z=(function(){try{return K().editor.zoom()}catch(x){return g.z}})();stop(e)}else stop(e)},true);
+d.addEventListener('touchend',function(e){if(g){stop(e);if(e.touches.length===0)g=null}},true);
+d.addEventListener('touchcancel',function(e){if(g&&e.isTrusted){if(e.touches.length===0)g=null}},true);
+/* mouse: hold the middle button and drag to move the drawing */
+var mp=null;d.addEventListener('mousedown',function(e){if(e.button===1&&cv.contains(e.target)){mp={x:e.clientX,y:e.clientY};e.preventDefault();e.stopPropagation()}},true);
+d.addEventListener('mousemove',function(e){if(mp){shift(e.clientX-mp.x,e.clientY-mp.y);mp={x:e.clientX,y:e.clientY};e.stopPropagation()}},true);
+d.addEventListener('mouseup',function(e){if(mp&&e.button===1){mp=null;e.stopPropagation()}},true);
+d.addEventListener('auxclick',function(e){if(e.button===1)e.preventDefault()},true)}
 async function drawGo(){var t=dtx(),k=kReady(),smi='';if(!k){$('dn').textContent=t.l;return}try{smi=await k.getSmiles()}catch(e){}if(!smi){$('dn').textContent=t.e;return}$('ov').hidden=true;DRAWCB(smi)}
 function DRAWCB(smi){$('q').value=smi;run(smi,'smiles')}
 $('dr').onclick=openDraw;$('dx').onclick=function(){$('ov').hidden=true};$('dc').onclick=function(){var k=kReady();if(k){try{k.editor.clear()}catch(e){try{k.setMolecule('')}catch(x){}}}};var kz=$('kz');if(kz)kz.oninput=function(){var k=kReady();if(k){try{k.editor.zoom(+this.value)}catch(e){}}};$('ds').onclick=drawGo;
