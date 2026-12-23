@@ -60,6 +60,7 @@ button.fb{font:inherit;font-size:14px}
 .bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 #totop{position:fixed;right:16px;bottom:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.2)}#totop.on{display:block}
 #edt,#ov{touch-action:pan-x pan-y}
+.pn{padding:6px 10px;min-width:38px}
 .sv-on{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}</style>
 </head>
 <body>
@@ -69,7 +70,7 @@ button.fb{font:inherit;font-size:14px}
 <p class="bkp"><button type="button" id="bkb">← Back</button></p>
 <div id="msg"></div><div id="hint" class="note"></div><div id="cands"></div><div id="res"></div>
 </main>
-<div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><label class="note" style="display:flex;align-items:center;gap:6px;margin:0">Zoom <input type="range" id="kz" min="0.5" max="3" step="0.1" value="1" style="width:110px"></label><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
+<div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><label class="note" style="display:flex;align-items:center;gap:6px;margin:0">Zoom <input type="range" id="kz" min="0.5" max="3" step="0.1" value="1" style="width:110px"></label><span class="note" style="display:flex;align-items:center;gap:4px;margin:0">Move <button type="button" class="sm o pn" data-pan="1,0" aria-label="Move drawing right" title="Move drawing right">→</button><button type="button" class="sm o pn" data-pan="-1,0" aria-label="Move drawing left" title="Move drawing left">←</button><button type="button" class="sm o pn" data-pan="0,1" aria-label="Move drawing down" title="Move drawing down">↓</button><button type="button" class="sm o pn" data-pan="0,-1" aria-label="Move drawing up" title="Move drawing up">↑</button></span><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.0.1/3Dmol-min.js"></script>
 <script>
@@ -224,7 +225,12 @@ var kf=null;function kReady(){try{return kf&&kf.contentWindow&&kf.contentWindow.
 async function openDraw(){var t=dtx();$('ov').hidden=false;$('dt').textContent=t.t;$('ds').textContent=t.s;$('dc').textContent=t.c;
 if(!kf){$('dn').textContent=t.l;$('edt').innerHTML='';kf=document.createElement('iframe');kf.src='vendor/ketcher/index.html';kf.title='Structure editor';kf.style.cssText='width:100%;height:100%;border:0;background:#fff';$('edt').appendChild(kf)}
 var t0=Date.now();while(!kReady()&&Date.now()-t0<90000)await new Promise(function(r){setTimeout(r,300)});
-$('dn').textContent=kReady()?'':t.f}
+if(kReady())kTune();$('dn').textContent=kReady()?'':t.f}
+/* Ketcher runs in a same-origin iframe, so the page can adjust it: put the atom palette next to the tool bar on the left, and stop the hidden clipboard field from opening the on-screen keyboard on touch screens. */
+function kTune(){try{var d=kf.contentDocument;if(!d||d.getElementById('mlx'))return;var s=d.createElement('style');s.id='mlx';s.textContent='[class*="App-module_app__"]{grid-template-areas:"toolbar-top toolbar-top toolbar-top" "toolbar-left toolbar-right canvas" "toolbar-bottom toolbar-bottom toolbar-bottom"!important;grid-template-columns:52px 52px minmax(0,1fr)!important}';d.head.appendChild(s);
+var nk=function(){d.querySelectorAll('textarea.cliparea').forEach(function(a){a.setAttribute('inputmode','none')})};nk();d.addEventListener('focusin',nk,true);try{new kf.contentWindow.MutationObserver(nk).observe(d.body,{childList:true,subtree:true})}catch(e){}}catch(e){}}
+function kPan(dx,dy){var k=kReady();if(!k)return;try{k.editor.render.setViewBox(function(v){return{minX:v.minX-dx*v.width*.2,minY:v.minY-dy*v.height*.2,width:v.width,height:v.height}})}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pan]');if(b){var p=b.dataset.pan.split(',');kPan(+p[0],+p[1])}});
 async function drawGo(){var t=dtx(),k=kReady(),smi='';if(!k){$('dn').textContent=t.l;return}try{smi=await k.getSmiles()}catch(e){}if(!smi){$('dn').textContent=t.e;return}$('ov').hidden=true;DRAWCB(smi)}
 function DRAWCB(smi){$('q').value=smi;run(smi,'smiles')}
 $('dr').onclick=openDraw;$('dx').onclick=function(){$('ov').hidden=true};$('dc').onclick=function(){var k=kReady();if(k){try{k.editor.clear()}catch(e){try{k.setMolecule('')}catch(x){}}}};var kz=$('kz');if(kz)kz.oninput=function(){var k=kReady();if(k){try{k.editor.zoom(+this.value)}catch(e){}}};$('ds').onclick=drawGo;
