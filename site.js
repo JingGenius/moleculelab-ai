@@ -38,7 +38,14 @@
   if (hd) {
     var sw = document.createElement('span');
     sw.className = 'mlm'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Mode');
-    sw.innerHTML = '<button type="button" data-md="basic" title="Molecular Exploration, Molecular Properties and Reactions &amp; Synthesis, with a guided tour">Basic</button><button type="button" data-md="pro" title="All five tools, no tour">Professional</button>';
+    sw.innerHTML = '<button type="button" data-md="basic"></button><button type="button" data-md="pro"></button>';
+    var lbl = function () {
+      var z = zh(), b = sw.querySelectorAll('button');
+      b[0].textContent = z ? '基础' : 'Basic'; b[0].title = z ? '分子探索、分子性质、反应与合成，带引导' : 'Molecular Exploration, Molecular Properties and Reactions & Synthesis, with a guided tour';
+      b[1].textContent = z ? '专业' : 'Professional'; b[1].title = z ? '全部五个工具，没有引导' : 'All five tools, no tour';
+    };
+    lbl();
+    try { new MutationObserver(lbl).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (x) {}
     var lg = hd.querySelector('.lang');
     if (lg) hd.insertBefore(sw, lg); else hd.appendChild(sw);
     sw.addEventListener('click', function (e) {
@@ -62,10 +69,27 @@
     { p: 'property.html', u: 'property.html?q=aspirin&t=name', sel: '#out .grid3', t: '8. Properties', x: 'Each tile is a property with its value and the method used. Click a tile, such as LogP, to read what it means and find related papers.' },
     { p: 'property.html', sel: '#out details.card', t: '9. Rule check', x: 'Lipinski and Veber rules are screening guides, not verdicts. Many marketed drugs break them. Open this card to see each rule.' },
     { p: 'property.html', u: 'property.html?q=aspirin&t=name', sel: '#out .bar a[href^="reaction.html"]', act: '#out .bar a[href^="reaction.html"]', t: '10. Reactions', x: 'The same molecule opens in Reactions & Synthesis. Click it.' },
-    { p: 'reaction.html', u: 'reaction.html?q=aspirin&t=name', sel: function () { var b = [].filter.call(document.querySelectorAll('button'), function (x) { return /Reaction Transformations/.test(x.textContent); })[0]; return b && b.parentElement; }, t: '11. Three views', x: 'Search a reaction by name, see transformations that fit this molecule, or read textbook retrosynthesis ideas. This is a reference edition, not a route predictor.' },
-    { p: 'reaction.html', sel: function () { return [].filter.call(document.querySelectorAll('#out .card'), function (x) { return /^\s*Reactions\s*\d+/.test(x.textContent); })[0]; }, t: '12. Reactions for this molecule', x: 'These reactions fit the functional groups found in aspirin. Open a card to read the details and its encyclopedia entry.' },
+    { p: 'reaction.html', u: 'reaction.html?q=aspirin&t=name', sel: function () { var b = [].filter.call(document.querySelectorAll('button'), function (x) { return /Reaction Transformations|反应转化/.test(x.textContent); })[0]; return b && b.parentElement; }, t: '11. Three views', x: 'Search a reaction by name, see transformations that fit this molecule, or read textbook retrosynthesis ideas. This is a reference edition, not a route predictor.' },
+    { p: 'reaction.html', sel: function () { return [].filter.call(document.querySelectorAll('#out .card'), function (x) { return /^\s*(Reactions|反应)\s*\d+/.test(x.textContent); })[0]; }, t: '12. Reactions for this molecule', x: 'These reactions fit the functional groups found in aspirin. Open a card to read the details and its encyclopedia entry.' },
     { p: 'reaction.html', c: 1, t: 'That is the basics', x: 'You can restart this tour from Guide at any time. Switch to Professional at the top right to add AI Molecular Design and Functional Molecules; Professional hides the Guide.', nx: 'Finish' }
   ];
+  var ZH = [
+    ['欢迎使用 MoleculeLab AI', '用阿司匹林做例子，花一分钟走一遍。你会点击真实的页面，随时可以退出。', '开始引导'],
+    ['1. 选择工具', '每个按钮是一个工具。当前选中的是分子探索：查找一个分子，显示它的结构、说明和官能团。'],
+    ['2. 搜索分子', '我们替你输入了 aspirin。你可以输入名称、分子式或 SMILES。点“搜索”。'],
+    ['3. 结构', '这是阿司匹林的二维结构。“放大”可以放大它，下面的按钮可以下载图片或显示原子编号。'],
+    ['4. 官能团', '这些是分子里找到的官能团。点一个，例如羧酸，它的原子会在上面的结构里亮起来。'],
+    ['5. 相似分子', '在 PubChem 里搜索结构相似的分子，再按官能团缩小范围。相似度高有助于找到可以比较的候选分子，但不能证明分子的行为相同。'],
+    ['6. 保存', '“加入分子库”会把分子保存到“我的分子库”。它只存在这个浏览器里，没有账号。再点一次可以移除。这次引导不会保存任何东西。'],
+    ['7. 下一个工具', '每个结果页都用同一个分子链接到其他工具。点“分子性质”。'],
+    ['8. 性质', '每个方块是一个性质，写着数值和计算方法。点一个方块，例如 LogP，可以读它的含义并查找相关论文。'],
+    ['9. 规则检查', 'Lipinski 和 Veber 规则只是筛选的参考，不是结论。很多已上市的药物也不符合。打开这张卡片可以看到每条规则。'],
+    ['10. 反应', '同一个分子会在“反应与合成”里打开。点它。'],
+    ['11. 三个视图', '按名称搜索反应、查看适用于这个分子的转化，或阅读教科书层面的逆合成思路。这是一个参考版本，不是合成路线预测器。'],
+    ['12. 这个分子的反应', '这些反应适用于阿司匹林里的官能团。打开一张卡片可以读到详细说明和百科条目。'],
+    ['基础操作到这里', '随时可以从顶部的“引导”重新开始。在右上角切换到“专业”可以加入 AI 分子设计和功能小分子；专业模式不显示“引导”。', '完成']
+  ];
+  function zh() { return /^zh/i.test(document.documentElement.lang || ''); }
   var clean = null;
   function stop() { set(null); if (clean) { clean(); clean = null; } }
   function pick(s) {
@@ -100,8 +124,9 @@
       root = document.createElement('div');
       var card = document.createElement('div'); card.className = 'mlt-c'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Guided tour');
       var last = n === S.length - 1;
-      card.innerHTML = '<b class="t">' + s.t + '</b><p>' + s.x + '</p>' + (s.act ? '<p class="h">Click the highlighted item, or press Next.</p>' : '') +
-        '<div class="f"><button type="button" id="mltk">Skip tour</button><span>' + (s.c ? '' : (n) + ' of ' + (S.length - 2)) + '</span><span style="display:flex;gap:6px">' + (n > 1 ? '<button type="button" id="mltb">Back</button>' : '') + '<button type="button" class="p" id="mltn">' + (s.nx || 'Next') + '</button></span></div>';
+      var zz = zh() ? ZH[n] : null;
+      card.innerHTML = '<b class="t">' + (zz ? zz[0] : s.t) + '</b><p>' + (zz ? zz[1] : s.x) + '</p>' + (s.act ? '<p class="h">' + (zz ? '点亮起的项目，或点“下一步”。' : 'Click the highlighted item, or press Next.') + '</p>' : '') +
+        '<div class="f"><button type="button" id="mltk">' + (zz ? '跳过引导' : 'Skip tour') + '</button><span>' + (s.c ? '' : zz ? n + ' / ' + (S.length - 2) : (n) + ' of ' + (S.length - 2)) + '</span><span style="display:flex;gap:6px">' + (n > 1 ? '<button type="button" id="mltb">' + (zz ? '上一步' : 'Back') + '</button>' : '') + '<button type="button" class="p" id="mltn">' + (zz ? (zz[2] || '下一步') : (s.nx || 'Next')) + '</button></span></div>';
       var ring = null, bl = [];
       if (s.c) { var d = document.createElement('div'); d.className = 'mlt-d'; root.appendChild(d); }
       else {
@@ -184,7 +209,7 @@
     }
     function ok(el) {
       if (el.hidden || el.style.display === 'none') return false;
-      if (el.closest('details,table,.ov,.mlt-card,.mlt-r,#tourb')) return false;
+      if (el.closest('details,table,.ov,.mlt-c,.mlt-card,.mlt-r,#tourb')) return false;
       if (el.querySelector('input,button,select,textarea')) return false;
       return true;
     }
