@@ -86,14 +86,14 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function sub(f){return esc(f).replace(/\d+/g,'<sub>$&</sub>')}
 function fm(v,n){return v==null||v===''||isNaN(v)?'—':(+v).toFixed(n)}
 function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
-function load(){try{var a=JSON.parse(localStorage.getItem(LK)||'[]');lib=Array.isArray(a)?a:[]}catch(e){lib=[]}}
+var loadBad=false;function load(){var raw=null;try{raw=localStorage.getItem(LK);var a=JSON.parse(raw||'[]');if(!Array.isArray(a))throw 0;lib=a}catch(e){lib=[];if(raw){loadBad=true;try{localStorage.setItem(LK+'-backup',raw)}catch(x){}}}}
 function save(){try{localStorage.setItem(LK,JSON.stringify(lib));return true}catch(e){say(L[lang].saveErr,1);return false}}
 function byId(id){return lib.filter(function(x){return x.id===id})[0]}
 /* ---- pure helpers (tested separately) ---- */
 function cell(v){var s=String(v==null?'':v);if(typeof v!=='number'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 function toCSV(a){var h=['id','name','formula','smiles','pubchem_cid','source','created','class','mw','exact_mass','logp_rdkit','tpsa_rdkit','hbd','hba','rotatable_bonds','rings','heavy_atoms','fsp3','charge','groups','tags','note'];
 return [h.map(cell).join(',')].concat(a.map(function(m){var d=m.d||{};return [m.id,m.name,m.formula,m.smiles,m.cid,m.src,m.created,m.cls,d.mw,d.em,d.logp,d.tpsa,d.hbd,d.hba,d.rot,d.rings,d.heavy,d.fsp3,d.charge,(m.groups||[]).join(';'),(m.tags||[]).join(';'),m.note].map(cell).join(',')})).join('\r\n')}
-function parseImport(txt,have){var a;try{a=JSON.parse(txt)}catch(e){return {ok:false}}if(!Array.isArray(a))return {ok:false};var add=[],seen={};have.forEach(function(x){seen[x.smiles]=1});
+function parseImport(txt,have){var a;try{a=JSON.parse(txt)}catch(e){return {ok:false}}if(!Array.isArray(a))return {ok:false};var add=[],seen=Object.create(null);have.forEach(function(x){seen[x.smiles]=1});
 a.forEach(function(m,i){if(!m||typeof m.smiles!=='string'||!m.smiles||seen[m.smiles])return;seen[m.smiles]=1;
 add.push({id:'m'+Date.now().toString(36)+i,name:String(m.name||m.smiles).slice(0,120),smiles:m.smiles.slice(0,2000),cid:+m.cid||null,formula:String(m.formula||'').slice(0,60),cls:String(m.cls||''),src:String(m.src||'import'),created:String(m.created||new Date().toISOString()),note:String(m.note||'').slice(0,2000),tags:Array.isArray(m.tags)?m.tags.slice(0,10).map(String):[],d:m.d&&typeof m.d==='object'?m.d:{},pc:m.pc&&typeof m.pc==='object'?m.pc:{},groups:Array.isArray(m.groups)?m.groups.map(String):[],rec:Array.isArray(m.rec)?m.rec:[]})});
 return {ok:true,add:add,total:a.length}}
@@ -106,7 +106,7 @@ if(!lib.length)h='<p class="note">'+t.empty+'</p>';else if(!a.length)h='<p class
 else h=a.map(function(m){var d=m.d||{};return '<div class="card m"><div class="th" data-sv="'+esc(m.id)+'"></div><label><input type="checkbox" data-sel="'+esc(m.id)+'"'+(sel.indexOf(m.id)>-1?' checked':'')+'> <b>'+esc(m.name)+'</b></label>'
 +'<div class="mono">'+sub(m.formula||'')+' · MW '+fm(d.mw,2)+(d.logp!=null?' · LogP '+fm(d.logp,2):'')+'</div><div class="mono">'+esc(m.smiles)+'</div><div class="note">'+srcHTML(m)+' · '+esc(new Date(m.created).toLocaleDateString())+'</div>'
 +'<input type="text" data-tags="'+esc(m.id)+'" value="'+esc((m.tags||[]).join(', '))+'" placeholder="'+t.tags+'"><textarea data-note="'+esc(m.id)+'" placeholder="'+t.note+'">'+esc(m.note||'')+'</textarea>'
-+'<div class="row"><span class="note">'+t.cls[m.cls]+'</span><button class="sm d" data-del="'+esc(m.id)+'">'+t.del+'</button></div></div>'}).join('');
++'<div class="row"><span class="note">'+(Object.prototype.hasOwnProperty.call(t.cls,m.cls)?t.cls[m.cls]:esc(m.cls))+'</span><button class="sm d" data-del="'+esc(m.id)+'">'+t.del+'</button></div></div>'}).join('');
 $('list').innerHTML=h;say(t.count.replace('{n}',lib.length));thumbs()}
 function thumbs(){ready.then(function(){document.querySelectorAll('[data-sv]').forEach(function(el){var m=byId(el.dataset.sv),r=m&&RD.get_mol(m.smiles);if(r){el.innerHTML=r.get_svg(180,120);r.delete()}})}).catch(function(){})}
 function cmp(){var t=L[lang],el=$('cmp'),ms=sel.map(byId).filter(Boolean);
@@ -122,18 +122,19 @@ function lbl(){var t=L[lang];navPaint('library.html');$('ttl').textContent=t.ttl
 var so=$('so'),v=so.value||'new';so.innerHTML=['new','name','mw'].map(function(k,i){return '<option value="'+k+'">'+t.so[i]+'</option>'}).join('');so.value=v;
 document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
 document.addEventListener('click',function(e){var b;
-if((b=e.target.closest('[data-del]'))){if(confirm(L[lang].delc)){lib=lib.filter(function(x){return x.id!==b.dataset.del});sel=sel.filter(function(x){return x!==b.dataset.del});save();list();cmp()}}
+if((b=e.target.closest('[data-del]'))){if(confirm(L[lang].delc)){var before=lib;lib=lib.filter(function(x){return x.id!==b.dataset.del});if(!save()){lib=before;list();cmp();return}sel=sel.filter(function(x){return x!==b.dataset.del});list();cmp()}}
 else if((b=e.target.closest('[data-l]'))){lang=b.dataset.l;try{localStorage.setItem('ml-lang',lang)}catch(x){}lbl();list();cmp()}});
 document.addEventListener('change',function(e){var t=e.target,m;
 if(t.dataset.sel){var i=sel.indexOf(t.dataset.sel);if(t.checked){if(sel.length>=4){t.checked=false;say(L[lang].max4,1);return}if(i<0)sel.push(t.dataset.sel)}else if(i>-1)sel.splice(i,1);cmp()}
 else if(t.dataset.note&&(m=byId(t.dataset.note))){m.note=t.value.slice(0,2000);save()}
 else if(t.dataset.tags&&(m=byId(t.dataset.tags))){m.tags=t.value.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,10);save()}
 else if(t.id==='so'){list()}});
+document.addEventListener('input',function(e){var t=e.target,m;if(t.dataset&&t.dataset.note&&(m=byId(t.dataset.note))){m.note=t.value.slice(0,2000);save()}else if(t.dataset&&t.dataset.tags&&(m=byId(t.dataset.tags))){m.tags=t.value.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,10);save()}});
 $('s').oninput=list;
 $('ej').onclick=function(){dl('moleculelab-library.json',JSON.stringify(lib,null,1),'application/json')};
 $('ec').onclick=function(){dl('moleculelab-library.csv','\ufeff'+toCSV(lib),'text/csv')};
-$('fi').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var rd=new FileReader();rd.onload=function(){var r=parseImport(rd.result,lib);if(!r.ok)return say(L[lang].impBad,1);lib=lib.concat(r.add);save();list();say(L[lang].impOk.replace('{n}',r.add.length).replace('{m}',r.total))};rd.readAsText(f)};
-load();lbl();list();
+$('fi').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var rd=new FileReader();rd.onload=function(){var r=parseImport(rd.result,lib);if(!r.ok)return say(L[lang].impBad,1);var before=lib;lib=lib.concat(r.add);if(!save()){lib=before;list();return}list();say(L[lang].impOk.replace('{n}',r.add.length).replace('{m}',r.total))};rd.readAsText(f)};
+load();lbl();list();if(loadBad)say('Your saved library could not be read, so it is shown as empty. A copy of the stored data was kept in this browser under the key ml-library-backup.',1);
 </script>
 <script>(function(){var b=document.getElementById('bkb');if(b)b.onclick=function(){if(history.length>1)history.back();else location.href='index.html'}})()</script>
 <button type="button" id="totop" aria-label="Back to top" title="Back to top">↑</button><script>(function(){var b=document.getElementById('totop');window.addEventListener('scroll',function(){b.className=window.scrollY>600?'on':''},{passive:true});b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})}})()</script>
