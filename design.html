@@ -166,11 +166,11 @@ document.querySelectorAll('button[data-tg]').forEach(function(b){var i=+b.datase
 if(no&&$('tres'))$('tres').insertAdjacentHTML('beforeend','<p class="note">'+no+' of the '+rows.length+' targets shown cannot be used here: ChEMBL has no single-protein human target for them (or Open Targets lists no reviewed protein), so known actives cannot be listed. They stay in the list because Open Targets links them to the disease.</p>')}
 async function pickTarget(i){var r=S.rows[i],t=r.target,acc=(t.proteinIds||[]).filter(function(p){return p.source==='uniprot_swissprot'})[0];
 if(!acc){say('Open Targets lists no reviewed UniProt protein for '+t.approvedSymbol+', so it cannot be matched to ChEMBL here.',1);return}
-say('Looking up '+t.approvedSymbol+' in ChEMBL…');
+say('');var pend=S.tg;S.tg=null;$('s2').hidden=false;$('s3').hidden=true;$('s4').hidden=true;$('ares').innerHTML='';$('drugs').innerHTML='';$('tbanner').innerHTML='<p class="note" style="margin:0">Loading '+esc(t.approvedSymbol)+' from ChEMBL…</p>';$('s2').scrollIntoView({behavior:'smooth',block:'start'});
 try{var j=await chj('target.json?target_components__accession='+E(acc.id)+'&limit=20'),c=(j.targets||[]).filter(function(x){return x.target_type==='SINGLE PROTEIN'&&x.organism==='Homo sapiens'})[0];
-if(!c){say('ChEMBL has no single-protein human target for '+t.approvedSymbol+' ('+acc.id+').',1);return}
+if(!c){$('s2').hidden=true;S.tg=pend;say('ChEMBL has no single-protein human target for '+t.approvedSymbol+' ('+acc.id+').',1);return}
 say('');setTarget({id:c.target_chembl_id,name:c.pref_name,org:c.organism,sym:t.approvedSymbol,acc:acc.id,ens:t.id,score:r.score})}
-catch(e){say('Could not reach ChEMBL ('+e.message+').',1)}}
+catch(e){$('s2').hidden=true;S.tg=pend;say('Could not reach ChEMBL ('+e.message+').',1)}}
 async function findTargetDirect(){var q=$('tq').value.trim();if(!q)return;$('tdir').innerHTML='<p class="note">Searching ChEMBL…</p>';
 try{var j=await chj('target/search.json?q='+E(q)+'&limit=20'),l=(j.targets||[]).filter(function(x){return x.target_type==='SINGLE PROTEIN'});
 if(!l.length){$('tdir').innerHTML='<p class="note">No single-protein target found. Try the protein’s full name.</p>';return}
