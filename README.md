@@ -7,7 +7,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 
 ## 现在能做什么
 
-- 用名称、分子式、SMILES 或 MOL/SDF 文件查找分子；自动识别输入类型，识别错了可以一键改选；也可以点“画结构”画出结构后搜索（编辑器在点击时才从网络加载）
+- 用名称、分子式、SMILES 或 MOL/SDF 文件查找分子；自动识别输入类型，识别错了可以一键改选；也可以点“画结构”用 Ketcher 画出结构后搜索（Ketcher 随仓库放在 `vendor/ketcher/`，点击时才加载）；PubChem 相似分子搜索，可调阈值，本地重新排序；SVG / PNG 导出，可显示原子编号
 - 分子式会返回多个候选结构，不假定唯一结构
 - 2D 结构、3D 结构、描述符、16 种常见官能团（可在 2D 图中高亮）
 - 性质表分"本地计算（RDKit）"和"数据库（PubChem）"两列，数值来源一目了然
@@ -16,12 +16,15 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
   - 反应检索：识别官能团，列出教科书层面的常见反应；174 条反应百科（名称、别名、分类、相关条目），其中 92 条带基于教材的概述和页码（草稿，未经人工审阅）；PubMed 文献检索标题优先，可按名称提及次数排序
   - 反应转化：25 条规则对已加载分子给出形式上的产物结构（不是预测，不考虑选择性和立体化学）
   - 逆合成：14 条官能团切断思路，链接到百科条目（不预测合成路线）
+- AI 分子设计页（药物方向，专业模式）：疾病 → 靶点（Open Targets）→ 已知活性分子（ChEMBL）→ RDKit 结构与性质过滤 → 与自己的候选分子比较；不生成分子、不预测药效、不给合成路线
+- 功能小分子百科页（专业模式）：溶剂、试剂、配体与催化剂、缓冲液、荧光染料等的参考卡片，每个数据标明来源；已核查的项目和尚未核查的项目记录在 `DATA-CHECKS.md`
+- 基础 / 专业两种模式：右上角切换，基础模式只显示三个核心页面并带新手引导
 - 我的分子库：保存分子，写备注和标签，搜索、排序、并排比较，导出 / 导入备份（数据只存在你自己的浏览器里）
 - 目前只有英文界面（草稿阶段；中文界面等全部页面完成后统一加）
 
 ## 还没有做
 
-相似性搜索、原子编号、PNG 导出；机器学习性质预测；AI 分子设计页（药物方向）正在开发中；材料与功能分子页暂缓；真正的合成路线预测需要模型或专业数据库，目前不在范围内。首页和导航里尚未完成的入口只是占位。
+机器学习性质预测（需要数据集和许可核对）；设计页还没有结果导出（CSV）、合成参考信息和天然产物标注；属性页和反应页的画结构窗口还在用 OpenChemLib，计划统一为 Ketcher；中文界面；材料类分子页暂缓；真正的合成路线预测需要模型或专业数据库，目前不在范围内。首页和导航里尚未完成的入口只是占位。
 
 ## 文件说明
 
@@ -37,11 +40,14 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 | `library.html` | 我的分子库 |
 | `reaction.html` | 反应与合成：反应检索与百科、规则式转化、逆合成思路 |
 | `CONTRIBUTING.md` | 协作说明：怎么修改、怎么更新网站 |
+| `DATA-CHECKS.md` | 数据核查记录：每项核查的来源、日期、结果和局限，以及尚未核查的清单 |
+| `vendor/ketcher/` | Ketcher 3.21.0（Apache-2.0）的发布文件，未修改，许可证全文在同目录 `LICENSE` |
+| `site.js` | 各页共用的脚本：基础 / 专业模式和新手引导 |
 | `LICENCES.md` | 许可核查清单：软件库与数据来源的许可、已查清与待核实项、商业化前建议顺序 |
 
 ## 工作方式
 
-纯网页，没有自己的服务器。浏览器直接加载 RDKit（WebAssembly）做本地计算，直接请求 PubChem 的公开接口获取记录，用 3Dmol.js 显示 3D 结构。文件放在 GitHub 上，由 GitHub Pages 发布；**每次推送到 main 分支，网站会自动更新**。
+纯网页，没有自己的服务器。浏览器直接加载 RDKit（WebAssembly）做本地计算，直接请求 PubChem 的公开接口获取记录，用 3Dmol.js 显示 3D 结构；画结构用 Ketcher（探索页）和 OpenChemLib（属性页、反应页）。文件放在 GitHub 上，由 GitHub Pages 发布；**每次推送到 main 分支，网站会自动更新**。
 
 ## 科学可信度原则
 
@@ -53,7 +59,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 
 ## 数据来源与第三方工具
 
-PubChem、PubMed（NCBI）、RDKit、3Dmol.js、OpenChemLib；教材概述参照 Klein《Organic Chemistry》第 3 版的章节和页码，文字为本项目自行改写。设计页另用 Open Targets（数据 CC0 1.0）和 ChEMBL（数据 CC BY-SA 3.0，需署名并相同方式共享），于 2026-12-14 查对过官方页面；其余来源的条款和署名要求请以官方页面为准，对外正式使用前需要逐项核对。
+PubChem、PubMed（NCBI）、RDKit、3Dmol.js、OpenChemLib、Ketcher（EPAM，Apache-2.0）；教材概述参照 Klein《Organic Chemistry》第 3 版的章节和页码，文字为本项目自行改写。设计页另用 Open Targets（数据 CC0 1.0）和 ChEMBL（数据 CC BY-SA 3.0，需署名并相同方式共享），于 2026-12-14 查对过官方页面；其余来源的条款和署名要求请以官方页面为准，对外正式使用前需要逐项核对。
 
 ## 许可证
 
