@@ -9,8 +9,8 @@
   /* ---------- styles ---------- */
   var st = document.createElement('style');
   st.textContent =
-    '.mlm{margin-left:auto;display:inline-flex;flex-shrink:0;border:1px solid var(--line,#ccd);border-radius:999px;overflow:hidden;font-size:12px}' +
-    '.mlm button{font:inherit;padding:4px 10px;border:0;background:transparent;color:var(--ink,#111);cursor:pointer}' +
+    '.mlm{margin-left:auto;display:inline-flex;flex:0 0 auto;width:max-content;align-self:center;border:1px solid var(--line,#ccd);border-radius:999px;overflow:hidden;font-size:12px}' +
+    '.mlm button{flex:0 0 auto;width:92px;min-width:0;font:inherit;padding:5px 0;border:0;border-radius:0;background:transparent;color:var(--ink,#111);cursor:pointer;text-align:center;white-space:nowrap}' +
     '.mlm button[aria-pressed=true]{background:var(--acc,#2340ff);color:#fff}' +
     'body.ml-basic nav a[href="design.html"],body.ml-basic nav a[href="functional.html"],body.ml-basic .mode[data-m="design"],body.ml-basic .mode[data-m="mat"]{display:none!important}' +
     'body.ml-pro #tourb{display:none!important}' +
