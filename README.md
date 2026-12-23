@@ -43,6 +43,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 | `DATA-CHECKS.md` | 数据核查记录：每项核查的来源、日期、结果和局限，以及尚未核查的清单 |
 | `vendor/ketcher/` | Ketcher 3.21.0（Apache-2.0）的发布文件，未修改，许可证全文在同目录 `LICENSE` |
 | `site.js` | 各页共用的脚本：基础 / 专业模式和新手引导 |
+| `WAITING-LIST.md` | 等待清单：需要许可、数据库、教材原文或律师意见才能做的事项 |
 | `LICENCES.md` | 许可核查清单：软件库与数据来源的许可、已查清与待核实项、商业化前建议顺序 |
 
 ## 工作方式
