@@ -52,6 +52,7 @@ a.chip{text-decoration:none;display:inline-block}
 #ty{display:none}
 button.fb{font:inherit;font-size:14px}
 .sm.o{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.zm{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}.zb{width:46px;height:36px;border:0;background:var(--panel);color:var(--ink);font:inherit;font-size:24px;line-height:1;cursor:pointer;padding:0}.zb+.zb{border-left:1px solid var(--line)}.zb:hover{background:var(--line)}
 .tl td,.tl th{text-align:left!important}
 .ov{position:fixed;inset:0;background:rgba(10,18,28,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}.ov[hidden]{display:none}
 .dg{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;width:min(780px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -74,7 +75,7 @@ details.card>summary{cursor:pointer;list-style:revert}details.card[open]>summary
 <p class="bkp"><button type="button" id="bkb">← Back</button></p>
 <div id="msg"></div><div id="hint" class="note"></div><div id="out"></div>
 </main>
-<div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><button type="button" class="sm o" id="zo">Smaller</button><button type="button" class="sm o" id="zi">Larger</button><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
+<div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><span class="zm" role="group" aria-label="Zoom the drawing"><button type="button" class="zb" id="zo" aria-label="Zoom out" title="Zoom out">−</button><button type="button" class="zb" id="zi" aria-label="Zoom in" title="Zoom in">+</button></span><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
 <script>
 var NCBI_EMAIL='moleculelab.contact@gmail.com';/* NCBI asks API users to identify themselves: put the site owner’s contact email here */
