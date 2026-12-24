@@ -241,7 +241,7 @@ S={tab:'search',scope:'all',fg:null,cat:null,txt:'',hl:null,rq:-1,open:{},ro:{},
 var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
 var ZH_UI=true;/* ZH_UI=false hides the Chinese UI (also add .lang{display:none!important} CSS to hide the switch) */try{lang=ZH_UI?(localStorage.getItem('ml-lang')||(/^zh/i.test(navigator.language)?'zh':'en')):'en'}catch(e){}
 function hlOf(r){var at={},bd={};r.forEach(function(x){(x.atoms||[]).forEach(function(a){at[a]=1});(x.bonds||[]).forEach(function(b){bd[b]=1})});return {at:Object.keys(at).map(Number),bd:Object.keys(bd).map(Number)}}
-function setMol(o){S.mc=0;ES.slug='';ES.cat='';if(LT.mode==='enc')LT.mode='mol';if(/^#e\//.test(location.hash))try{history.replaceState(null,'','#'+S.tab)}catch(e){}if(cur&&cur.mol){try{cur.mol.delete()}catch(e){}cur.mol=null}var m=o.smiles&&RD.get_mol(o.smiles);o.g=[];o.biaryl=false;o.hlm={};
+function setMol(o){S.mc=0;ES.slug='';ES.cat='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null;lseq++;LT.busy=0}if(/^#e\//.test(location.hash))try{history.replaceState(null,'','#'+S.tab)}catch(e){}if(cur&&cur.mol){try{cur.mol.delete()}catch(e){}cur.mol=null}var m=o.smiles&&RD.get_mol(o.smiles);o.g=[];o.biaryl=false;o.hlm={};
 if(!m)o.bad=1;else{o.mol=m;var mb=m.get_molblock().split('\n'),n=parseInt(mb[3].substr(0,3)),sy=[];for(var i=0;i<n;i++)sy.push(mb[4+i].substr(31,3).trim());
 o.org=!(o.smiles.indexOf('.')>-1||sy.indexOf('C')<0||sy.some(function(x){return MET.test(x)}));
 if(o.org){G.forEach(function(g){var all=[];g[1].forEach(function(sm){var q=RD.get_qmol(sm);if(!q)return;var r=[];try{r=JSON.parse(m.get_substruct_matches(q))}catch(e){}q.delete();if(Array.isArray(r))all=all.concat(r)});if(all.length){o.g.push({k:g[0],c:all.length});o.hlm[g[0]]=hlOf(all)}});
@@ -275,7 +275,7 @@ function encRes(q,min){return EDATA.map(function(d){return{d:d,s:encScore(d,q)}}
 function encCard(d){var z=lang==='zh'?1:0;return '<button type="button" class="pc" data-e="'+esc(d.slug)+'"><b>'+esc(encNm(d))+'</b><span>'+esc(encNm2(d))+'</span><span><span class="tag t">'+esc(ETYPES[d.entry_type]?ETYPES[d.entry_type][z]:d.entry_type)+'</span> <span class="tag">'+esc(ECATS[encCk(d)][z])+'</span></span></button>'}
 function encLinks(sl){return sl.filter(function(s){return EBY[s]}).map(function(s){return '<a class="chip" href="#'+esc(s)+'">'+esc(encNm(EBY[s]))+'</a>'}).join('')||'—'}
 function encPart(){var t=L[lang],z=lang==='zh'?1:0,cnt={};EDATA.forEach(function(d){cnt[encCk(d)]=(cnt[encCk(d)]||0)+1});
-var h='<div class="card"><h3>'+t.encT+'</h3><p class="note">'+t.encSub+'</p><div class="bar" style="flex-wrap:wrap">'+Object.keys(ECATS).sort().map(function(k){return '<button type="button" class="chip" data-ec="'+k+'" aria-pressed="'+(ES.cat===k)+'">'+esc(ECATS[k][z])+'<small>'+cnt[k]+'</small></button>'}).join('')+'</div>';
+var h='<div class="card"><h3>'+t.encT+'</h3><p class="note">'+t.encSub+'</p><div class="bar" style="flex-wrap:wrap">'+Object.keys(ECATS).sort().map(function(k){return '<button type="button" class="chip" data-ec="'+k+'" aria-pressed="'+(ES.cat===k)+'">'+esc(ECATS[k][z])+'<small>'+(cnt[k]||0)+'</small></button>'}).join('')+'</div>';
 var ds=null;if(S.txt)ds=encRes(S.txt,30);else if(ES.cat)ds=EDATA.filter(function(d){return encCk(d)===ES.cat});
 if(S.txt&&!ds.length)return '';if(cur&&!ds)return '';
 if(cur)h='<div class="card"><h3>'+t.encT+'</h3>';
@@ -438,11 +438,11 @@ if(ty==='reaction'||(ty==='auto'&&detect(q,'auto')==='name'&&rxHit(q))){rxText(q
 say(L[lang].load);try{await ready}catch(e){if(tk===seq)say(L[lang].rdfail,1);return}if(tk!==seq)return;
 try{var k=detect(q,ty);hint(k,q,ty);
 if(k==='smiles'){var ok=await bySmiles(q,tk);if(tk!==seq)return;if(ok)return say('');if(ty!=='auto')return say(L[lang].badsmi,1);k='name';hint('name',q,ty)}
-if(k==='formula'){var j=await J(PUG+'/compound/fastformula/'+E(hill(q))+'/cids/JSON?MaxRecords=12');if(tk!==seq)return;if(j.Waiting)return say(L[lang].nonet+'PubChem is still processing, please retry.',1);var ids=j.IdentifierList.CID;if(ids.length===1)await loadCid(ids[0],tk);else await showCands(ids,tk);if(tk===seq)say('');return}
+if(k==='formula'){var j=await J(PUG+'/compound/fastformula/'+E(hill(q))+'/cids/JSON?MaxRecords=12');if(tk!==seq)return;if(j.Waiting)return say(L[lang].nonet+Z('PubChem is still processing, please retry.','PubChem 仍在处理，请稍后重试。'),1);var ids=j.IdentifierList.CID;if(ids.length===1)await loadCid(ids[0],tk);else await showCands(ids,tk);if(tk===seq)say('');return}
 var j2=await J(PUG+'/compound/name/'+E(q)+'/cids/JSON');if(tk!==seq)return;var i2=j2.IdentifierList.CID;if(i2.length===1)await loadCid(i2[0],tk);else await showCands(i2.slice(0,12),tk);if(tk===seq)say('')
 }catch(e){if(tk!==seq)return;if(e.st===404){if(ty==='auto'&&RD.get_mol(q)){hint('smiles',q,ty);await bySmiles(q,tk);if(tk===seq)say('');return}return say(L[lang].nf,1)}say(L[lang].nonet+e.message,1)}}
 /* Reaction name / category search: works on the existing reaction entries only; keeps the current molecule. */
-function rxText(q,ty){S.mc=cur?1:0;ES.slug='';ES.cat='';if(LT.mode==='enc')LT.mode='mol';if(/^#e\//.test(location.hash))try{history.replaceState(null,'','#search')}catch(e){}var rx=matchRx(q);S.txt=q;S.rq=rx;S.open={};S.scope='all';S.fg=null;S.cat=null;S.hl=null;if(rx>-1){LT.mode='rx';LT.rx=rx;LT.off=0;LT.res=null}
+function rxText(q,ty){S.mc=cur?1:0;ES.slug='';ES.cat='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null;lseq++;LT.busy=0}if(/^#e\//.test(location.hash))try{history.replaceState(null,'','#search')}catch(e){}var rx=matchRx(q);S.txt=q;S.rq=rx;S.open={};S.scope='all';S.fg=null;S.cat=null;S.hl=null;if(rx>-1){LT.mode='rx';LT.rx=rx;LT.off=0;LT.res=null}
 say('');hint('reaction',q,ty);setTab('search');render();if(rx>-1)litSearch()}
 var OCLSRC='https://cdn.jsdelivr.net/npm/openchemlib@8.16.0/dist/openchemlib-full.js',oclP=null,edt=null;
 function dtx(){return lang==='zh'?{t:'绘制结构',s:'搜索这个结构',c:'清除',l:'正在加载编辑器…',f:'编辑器加载失败。请检查网络后重试。',e:'请先画出一个结构。',d:'画结构'}:{t:'Draw a structure',s:'Search this structure',c:'Clear',l:'Loading editor…',f:'The editor failed to load. Check your connection and try again.',e:'Draw a structure first.',d:'Draw'}}
@@ -469,8 +469,8 @@ if((b=e.target.closest('[data-as]'))){go($('q').value,b.dataset.as);return}
 if((b=e.target.closest('[data-e]'))){location.hash='#e/'+b.dataset.e;return}
 if(e.target.closest('[data-mshow]')){S.mc=0;S.txt='';S.rq=-1;S.fg=null;S.cat=null;S.hl=null;S.scope=inMol()?'mol':'all';ES.cat='';render();return}
 if((b=e.target.closest('[data-ec]'))){ES.cat=ES.cat===b.dataset.ec?'':b.dataset.ec;S.txt='';S.rq=-1;S.hl=null;render();return}
-if(e.target.id==='ebk'){if(ES.slug){ES.slug='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null}setTab('search',1);render()}return}
-if((b=e.target.closest('[data-tab]'))){var hadE=!!ES.slug;ES.slug='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null}if(b.dataset.tab!==S.tab||hadE){setTab(b.dataset.tab,1);render()}}
+if(e.target.id==='ebk'){if(ES.slug){ES.slug='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null;lseq++;LT.busy=0}setTab('search',1);render()}return}
+if((b=e.target.closest('[data-tab]'))){var hadE=!!ES.slug;ES.slug='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null;lseq++;LT.busy=0}if(b.dataset.tab!==S.tab||hadE){setTab(b.dataset.tab,1);render()}}
 else if((b=e.target.closest('[data-hg]'))){var hg=b.dataset.hg;if(S.hl===hg){S.hl=null;if(S.fg===hg)S.fg=null}else{S.hl=hg;if(RX[hg]){S.fg=hg;S.scope='mol';S.txt=''}}render()}
 else if((b=e.target.closest('[data-fg]'))){var fg=b.dataset.fg||null;S.fg=S.fg===fg?null:fg;S.hl=S.fg&&cur&&cur.hlm&&cur.hlm[S.fg]?S.fg:null;render()}
 else if((b=e.target.closest('[data-fc],[data-tc]'))){var fc=(b.dataset.fc!=null?b.dataset.fc:b.dataset.tc)||null;S.cat=S.cat===fc?null:fc;render()}
@@ -500,8 +500,8 @@ document.addEventListener('change',function(e){var t=e.target;if(t.id==='lj'){LT
 $('go').onclick=function(){go($('q').value,$('ty').value)};$('q').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
 $('qx').onclick=function(){$('q').value='';$('q').focus()};
 $('fl').onchange=function(){var f=this.files[0];this.value='';if(f)readFile(f)};
-S.tab=tabFromHash();function encHash(){var h=decodeURIComponent((location.hash||'').slice(1));if(h.indexOf('e/')===0&&EBY[h.slice(2)]){ES.slug=h.slice(2);S.tab='search';cands=null;LT.mode='enc';LT.off=0;LT.res=null;LT.err=null;lseq++;LT.busy=0;say('');$('hint').innerHTML='';render();litSearch();window.scrollTo(0,0);return true}return false}
-addEventListener('hashchange',function(){if(encHash())return;var had=!!ES.slug;if(had){ES.slug='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null}}var k=tabFromHash();if(k!==S.tab||had){S.tab=k;render()}});
+S.tab=tabFromHash();function encHash(){var h;try{h=decodeURIComponent((location.hash||'').slice(1))}catch(e){return false}if(h.indexOf('e/')===0&&EBY[h.slice(2)]){ES.slug=h.slice(2);S.tab='search';seq++;cands=null;LT.mode='enc';LT.off=0;LT.res=null;LT.err=null;lseq++;LT.busy=0;say('');$('hint').innerHTML='';render();litSearch();window.scrollTo(0,0);return true}return false}
+addEventListener('hashchange',function(){if(encHash())return;var had=!!ES.slug;if(had){ES.slug='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null;lseq++;LT.busy=0}}var k=tabFromHash();if(k!==S.tab||had){S.tab=k;render()}});
 lbl();var P=new URLSearchParams(location.search),T0=P.get('t'),TOK=['auto','name','formula','smiles','reaction'].indexOf(T0)>-1;if(TOK)$('ty').value=T0;
 if(P.get('file')){try{var FF=JSON.parse(sessionStorage.getItem('ml-file')||'null');sessionStorage.removeItem('ml-file');if(FF)readFile({name:FF.name,text:function(){return Promise.resolve(FF.text)}})}catch(e){}}
 else if(P.get('q')){$('q').value=P.get('q');go(P.get('q'),TOK?T0:'auto')}
