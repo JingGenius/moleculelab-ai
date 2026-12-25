@@ -65,7 +65,7 @@ button.fb{font:inherit;font-size:14px}
 .bkp{margin:8px 0 0}.bkp button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 .sm[disabled]{opacity:.55;cursor:default}
 #totop{position:fixed;right:16px;bottom:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:none;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.2)}#totop.on{display:block}
-.sv-on,.used{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}.sm:disabled{cursor:not-allowed}</style>
+.wz{margin:10px 0 14px;border:1px dashed var(--line);border-radius:10px;padding:10px 14px}.wz summary{cursor:pointer;font-weight:600}.wz fieldset{border:0;padding:0;margin:10px 0 6px}.wz legend{font-weight:600;padding:0;margin-bottom:4px}.wz .r{display:block;padding:4px 0;cursor:pointer}.wz .r small{display:block;color:var(--mute);margin-left:22px;font-size:13px}.wz select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}#wzr{margin-top:12px}#wzr ul{margin:6px 0 0 18px;padding:0}.sv-on,.used{opacity:.55;background:#e5e7eb!important;color:#4b5563!important;border-color:#cbd5e1!important}.sm:disabled{cursor:not-allowed}</style>
 </head>
 <body>
 <header><a href="index.html">MoleculeLab AI</a><nav id="nav"></nav></header>
@@ -98,6 +98,16 @@ button.fb{font:inherit;font-size:14px}
 <div id="ares"></div></div>
 
 <div class="card" id="s3" hidden><h3>3. Filter by structure and properties</h3>
+<details class="wz" id="wz"><summary>Not sure where to start? Use the screening guide</summary>
+<p class="note">Answer two questions and the guide fills in the limits below. It is a fixed set of rules written in advance. It uses no AI or model, and it does not know your disease or target.</p>
+<fieldset><legend>1. What should the molecule be like?</legend>
+<label class="r"><input type="radio" name="wzq" value="oral" checked> Something that could be taken by mouth<small>Applies the Lipinski limits and a polar-surface-area limit.</small></label>
+<label class="r"><input type="radio" name="wzq" value="cns"> Something that has to act in the brain<small>Applies strict size, lipophilicity, polarity and donor limits for CNS drugs.</small></label>
+<label class="r"><input type="radio" name="wzq" value="frag"> A small fragment to build on<small>Applies the “rule of three” for fragment hits.</small></label>
+<label class="r"><input type="radio" name="wzq" value="none"> No limits<small>Clears every property limit.</small></label></fieldset>
+<p style="margin:8px 0"><label>2. Must it contain a particular group? <select id="wzs"><option value="">No requirement</option></select></label></p>
+<button class="sm" id="wzgo">Fill in the filters</button>
+<div id="wzr"></div></details>
 <div class="search"><span class="ib"><input id="fq" autocomplete="off" placeholder="Must contain, e.g. c1ccccc1"><button type="button" class="x" id="fqx" aria-label="Clear">×</button></span></div>
 <p class="note">Quick fills: <span id="pre"></span></p>
 <div class="ctr" style="margin-top:8px" id="flt"></div>
@@ -218,7 +228,25 @@ $('ares').innerHTML='<p class="note">'+ms.length+' distinct molecules from '+raw
 if(!ms.length){$('s3').hidden=true;$('s4').hidden=true;return}
 $('s3').hidden=false;$('s4').hidden=false;buildFilters();applyFilters();loadVersions();fillLib()}
 /* ---- step 3: filters ---- */
+var WZ={
+oral:{t:'Something that could be taken by mouth',lim:{mw:500,lp:5,hd:5,ha:10,tp:140},src:[
+['Molecular weight ≤ 500, LogP ≤ 5, H-bond donors ≤ 5, H-bond acceptors ≤ 10: the “rule of 5”. Poor absorption or permeation is more likely when any of these is exceeded.','Lipinski et al., Adv Drug Deliv Rev 2001, 46, 3–26','10.1016/s0169-409x(00)00129-0'],
+['TPSA ≤ 140 Å²: with 10 or fewer rotatable bonds, compounds meeting both had a high probability of good oral bioavailability in the rat. This page does not filter rotatable bonds.','Veber et al., J Med Chem 2002, 45, 2615–2623','10.1021/jm020017n']]},
+cns:{t:'Something that has to act in the brain',lim:{mw:360,lp:3,tp:90,hd:0},src:[
+['MW ≤ 360, ClogP ≤ 3, TPSA ≤ 90 Å² and HBD ≤ 0.5 (so no donors) are the hard cut-offs the authors give at the most desirable end of their CNS MPO ranges. The paper also uses ClogD, pKa and a lower TPSA limit of 40 Å², which this page does not apply.','Wager et al., ACS Chem Neurosci 2010, 1, 435–449','10.1021/cn100008c']],
+extra:'These limits are strict. The authors score molecules on a sliding scale instead of a hard cut-off, and many marketed CNS drugs lie outside some of them.'},
+frag:{t:'A small fragment to build on',lim:{mw:300,lp:3,hd:3,ha:3},src:[
+['MW ≤ 300, cLogP ≤ 3, H-bond donors ≤ 3, H-bond acceptors ≤ 3: the “rule of three”, which fragment hits were found to obey on average.','Congreve et al., Drug Discov Today 2003, 8, 876–877','10.1016/s1359-6446(03)02831-9']]},
+none:{t:'No limits',lim:{},src:[]}};
+function wzFill(){var k=(document.querySelector('input[name="wzq"]:checked')||{}).value||'oral',w=WZ[k],i=$('wzs').value;
+FL.forEach(function(f){$('f_'+f[0]).value=w.lim[f[0]]!=null?w.lim[f[0]]:''});$('fq').value=i===''?'':PRE[+i][1];applyFilters();
+var h='<p><b>'+esc(w.t)+'.</b>'+(S.mols.length?' '+S.view.length+' of the '+S.mols.length+' loaded molecules match.':'')+(i===''?'':' Must contain: '+esc(PRE[+i][0])+'.')+'</p>';
+if(w.src.length){h+='<ul>'+w.src.map(function(r){return '<li>'+esc(r[0])+' <a href="https://doi.org/'+r[2]+'" target="_blank" rel="noopener">'+esc(r[1])+'</a></li>'}).join('')+'</ul>'}
+if(w.extra)h+='<p class="note">'+esc(w.extra)+'</p>';
+h+='<p class="note">These limits are rules of thumb taken from the papers above, not requirements, and many approved drugs fall outside them. LogP and TPSA here are computed by RDKit (Crippen LogP, TPSA), which can differ from the calculated values used in the papers. You can change any limit by hand below.</p>';
+$('wzr').innerHTML=h}
 function buildFilters(){if($('flt').dataset.b)return;$('flt').dataset.b=1;
+$('wzs').innerHTML='<option value="">No requirement</option>'+PRE.map(function(p,i){return '<option value="'+i+'">'+esc(p[0])+'</option>'}).join('');
 $('pre').innerHTML=PRE.map(function(p,i){return '<button class="chip" data-pre="'+i+'">'+esc(p[0])+'</button>'}).join(' ');
 $('flt').innerHTML=FL.map(function(f){return '<label>'+f[1]+' <input id="f_'+f[0]+'" type="number" placeholder="any" step="any" style="width:80px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit"></label>'}).join('')+'<button class="sm" id="fgo">Apply filters</button><button class="sm o" id="frs">Reset</button><button class="sm o" id="flp">Lipinski limits</button>'}
 function applyFilters(){if(!S.mols.length)return;var q=$('fq').value.trim(),qm=null;
@@ -296,6 +324,7 @@ if((b=e.target.closest('[data-tg]'))){pickTarget(+b.dataset.tg);return}
 if((b=e.target.closest('[data-ct]'))){var c=S.cand[+b.dataset.ct];S.dis=null;setTarget({id:c.target_chembl_id,name:c.pref_name,org:c.organism});return}
 if(e.target.id==='ago'){loadActs();return}
 if((b=e.target.closest('[data-pre]'))){$('fq').value=PRE[+b.dataset.pre][1];applyFilters();return}
+if(e.target.id==='wzgo'){wzFill();return}
 if(e.target.id==='fgo'){applyFilters();return}
 if(e.target.id==='frs'){$('fq').value='';FL.forEach(function(f){$('f_'+f[0]).value=''});applyFilters();return}
 if(e.target.id==='flp'){$('f_mw').value=500;$('f_lp').value=5;$('f_hd').value=5;$('f_ha').value=10;$('f_tp').value='';applyFilters();return}
