@@ -36,8 +36,8 @@ MoleculeLab AI：一个运行在浏览器里的分子研究工作台，纯网页
 - RDKit MinimalLib（`@rdkit/rdkit@2025.3.3-1.0.0`，自托管于 `vendor/rdkit/`，不依赖外部 CDN，以便中国大陆访问）做本地计算；3Dmol.js（自托管于 `vendor/3dmol/`）显示 3D；探索页的“画结构”用 Ketcher 3.21.0（Apache-2.0，放在 `vendor/ketcher/`，iframe 嵌入，点击时才加载）；属性页和反应页仍用 OpenChemLib 编辑器（自托管于 `vendor/openchemlib/`），缩放用 −/+ 按钮。
 - 数据来源：PubChem PUG REST 与 PUG View，NCBI E-utilities（PubMed）。遵守请求频率：PubChem ≤5 次/秒；NCBI ≤3 次/秒，请求带 `tool` 参数。
 - 分子库存在浏览器 `localStorage`（键 `ml-library`），语言偏好键 `ml-lang`。
-- 当前草稿版只做英文界面：中文切换按钮已隐藏（各页 `ZH_UI=false`），新增内容只写英文，不再同步写中文。中文界面等全部完成后统一翻译，到时把 `ZH_UI` 改回 true 并删掉 `.lang{display:none!important}` 那行 CSS。已有的中文文字和数据列保留，不要删。
-- 将来做中文界面时，只翻译通用词（反应、偶联、重排、键形成、氧化、还原等）和界面文字；人名反应和专有名词保留英文，如 `Suzuki 偶联`、`Wittig 反应`，不要逐个查译名。
+- 中文界面现状：首页、分子探索、分子性质、反应与合成四页已有中文（`ZH_UI=true`，语言选择存在 `localStorage['ml-lang']`）；分子筛选、功能分子、我的分子库、关于、条款五页仍是英文（`ZH_UI=false`），这几页新增内容只写英文。
+- 中文译名：通用词先查全国科学技术名词审定委员会“术语在线”（termonline.cn，英文词搜索更准）；查不到规范名的用教材通用说法，并在回复里说明；人名反应和专有名词保留英文，如 `Suzuki 偶联`、`Wittig 反应`。已核对：亲双烯体、烯醇化物、σ迁移重排、离去基团、马氏规则/反马氏加成、羟醛缩合。
 - 浏览器端不能随意访问第三方网站；新增外部接口前先确认它允许跨站请求（CORS）。已在真实浏览器确认可用：PubChem、NCBI、Open Targets GraphQL（`https://api.platform.opentargets.org/api/v4/graphql`）、ChEMBL REST（`https://www.ebi.ac.uk/chembl/api/data/`）。
 - RDKit MinimalLib 的反应模板可用：`RD.get_rxn(smarts)`，`run_reactants(molList,n)` 返回向量，用 `.get(i)` 和 `.at(k)` 取产物。模板里没有映射编号的反应物原子会被删除，写模板时上下文原子也要编号。
 - 把外部返回的内容放进页面前一律转义，导入的文件当作不可信内容处理。
@@ -86,3 +86,7 @@ MoleculeLab AI：一个运行在浏览器里的分子研究工作台，纯网页
 3. 你无法在本机联网测试 PubChem/PubMed，改完要让用户在已发布的网站上测并截图反馈。
 4. 提交信息格式固定为 `区域: 一句英文祈使句`，不写日期（GitHub 自动记录时间）。区域只用这几个：`home`、`explorer`、`property`、`reaction`、`library`（对应页面）、`site`（多页或全站，如界面语言、导航）、`data`（数据文件）、`docs`（README、CLAUDE.md 等）。例：`reaction: add encyclopedia to the search tab`、`site: default to English UI`、`data: update reaction master list`。一次提交只做一件事。
 5. 不要提交文件夹外的文件（计划书、PDF 等资料不属于仓库）。仓库里的 `reference-books` 文件夹存放教材 PDF，只放本机，绝不能提交或 push；如果它出现在 Changes 里，立即告诉用户并不要提交。
+
+## 技术注意
+
+- 不要随意升级 RDKit 版本：溶解度模型是用 2025.3.3 训练和测试的，升级前必须重新核对（见 DATA-CHECKS.md）。三个库放在 `vendor/` 自己托管，不要改回外部 CDN（jsDelivr 在中国大陆有被屏蔽的记录）。

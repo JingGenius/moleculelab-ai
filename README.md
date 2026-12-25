@@ -20,7 +20,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 - 功能小分子百科页（专业模式）：溶剂、试剂、配体与催化剂、缓冲液、荧光染料等的参考卡片，每个数据标明来源；已核查的项目和尚未核查的项目记录在 `DATA-CHECKS.md`
 - 基础 / 专业两种模式：右上角切换，基础模式只显示三个核心页面并带新手引导
 - 我的分子库：保存分子，写备注和标签，搜索、排序、并排比较，导出 / 导入备份（数据只存在你自己的浏览器里）
-- 目前只有英文界面（草稿阶段；中文界面等全部页面完成后统一加）
+- 中文 / English 双语界面：首页、分子探索、分子性质、反应与合成四页已有中文界面（右上角切换，选择记在浏览器里）；分子筛选、功能分子、我的分子库、关于、条款五页目前只有英文。中文译名尽量对照全国科学技术名词审定委员会的规范名（“术语在线”），查不到规范名的用通用说法
 
 ## 还没有做
 
@@ -42,6 +42,7 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 | `CONTRIBUTING.md` | 协作说明：怎么修改、怎么更新网站 |
 | `DATA-CHECKS.md` | 数据核查记录：每项核查的来源、日期、结果和局限，以及尚未核查的清单 |
 | `vendor/ketcher/` | Ketcher 3.21.0（Apache-2.0）的发布文件，未修改，许可证全文在同目录 `LICENSE` |
+| `vendor/rdkit/`、`vendor/openchemlib/`、`vendor/3dmol/` | RDKit MinimalLib 2025.3.3、OpenChemLib 8.16.0、3Dmol.js 2.0.1（均为 BSD-3-Clause，许可证文件随附，未修改）。自己托管，页面不依赖外部 CDN，以便中国大陆访问 |
 | `site.js` | 各页共用的脚本：基础 / 专业模式和新手引导 |
 | `WAITING-LIST.md` | 等待清单：需要许可、数据库、教材原文或律师意见才能做的事项 |
 | `LICENCES.md` | 许可核查清单：软件库与数据来源的许可、已查清与待核实项、商业化前建议顺序 |

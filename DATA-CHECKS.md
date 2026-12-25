@@ -162,6 +162,21 @@
 - 这个检查只说明引用真实存在、没被撤稿，不说明论文确实支持页面上的说法；那一点仍要靠人读原文。
 - 没有核对：只写期刊卷页、没写作者的两行（Catalysts 2021, 11, 972；Chem. Soc. Rev. 2021, 50, 9794），只写了 PMC 编号的几篇综述，以及“Sensors 2016 / Materials 2021 / PLoS ONE 2013 / BioEssays 2012”那一行的四篇文章；官方指南、Wikipedia 和供应商页面也不在这次检查范围内。
 
+### 分子性质页的 PubChem 实验值（性质页）——抽查
+- 日期：2026-12-24。方法：在线上页面（GitHub Pages 版本，RDKit 来自本站自己托管的文件）里输入 aspirin，让页面自己读取并显示“实验 LogP / 解离常数（pKa）”，再用同一接口（PubChem PUG View，heading=LogP / Dissociation Constants / Solubility）直接取阿司匹林、咖啡因、布洛芬、葡萄糖、苯、乙醇六个分子的原始记录。
+- 阿司匹林：页面显示的 LogP 5 条（1.18 DrugBank；log Kow = 1.19 HSDB；1.19 HMDB；1.19 ICSC；1.28 SangsterLogP）和 pKa 4 条（3.47、3.5 ChEMBL；3.5 DrugBank；3.49 HSDB），与 PubChem 原始记录逐条一致，来源名称也一致。
+- 其余五个分子：接口都能正常返回，条数和来源与页面读取规则一致（每个项目最多显示 6 条，其余在“在 PubChem 查看全部”里）；苯没有解离常数记录，页面按“无记录”处理，没有报错。
+- 发现的情况（不是页面的错，数值原样来自 PubChem 记录）：咖啡因的 pKa 记录里同时有 14（DrugBank）、10.4（HSDB，注“tertiary amine”）和 0.7（咖啡因阳离子），各条指的是不同的解离位点，彼此不矛盾但容易误读；水溶性的记录里有带条件的文字描述（如“less than 1 mg/mL at 73 °F”）。页面照原文显示并标出处，没有换算或合并。
+- 没有核对：PubChem 记录里的数值本身是否与原始文献一致（页面只是转述 PubChem 的汇总，每条的出处链接可点进去看）；手机端的显示；中文页的显示。
+- 附带结果：本次测试同时确认线上性质页能加载本站托管的 RDKit，并算出阿司匹林的 LogP 1.31、TPSA 63.60、分子量 180.16。
+
+### About 页剩余的论文引用（About 页）——补查
+- 日期：2026-12-24。方法：用 Crossref（按期刊、年份、卷、页码）和 PubMed（把 PMC 编号换成 PMID 和 DOI，读标题、期刊、年份、卷页）核对；PubMed 页面见各 DOI。
+- 只写卷页的 6 条：Catalysts 2021, 11, 972 = Baczewska 等，“Acenaphthene-Based N-Heterocyclic Carbene Metal Complexes: Synthesis and Application in Catalysis”（10.3390/catal11080972）；Sensors 2016, 16, 1488 = Bajar 等，“A Guide to Fluorescent Protein FRET Pairs”（10.3390/s16091488）；Materials 2021, 14, 3019 = Kim 等，“Fluorescent Protein-Based Autophagy Biosensors”（10.3390/ma14113019）；PLoS ONE 2013, 8, e67902 = Lee 等，“Improved Blue, Green, and Red Fluorescent Protein Tagging Vectors for S. cerevisiae”（10.1371/journal.pone.0067902）；BioEssays 2012, 34, 341 = Day 等，“Fluorescent proteins for FRET microscopy…”（10.1002/bies.201100098）；Chem. Soc. Rev. 2021, 50, 9794–9816 = Usama、Zhao、Burgess，“Fluorescent kinase inhibitors as probes in cancer”（10.1039/d1cs00017a，PMC8410685）。六条都真实存在，卷页与页面一致。
+- 只写 PMC 编号的 9 篇：PMC7241961 = Chem. Rev. 2020, 120, 1981（NHC 配合物与 C–H 活化）；PMC6920508 = Comput. Struct. Biotechnol. J. 2020, 18, 27（长波长光可除去保护基）；PMC10180172 = Molecules 2023, 28, 3712（光响应生物材料，含偶氮苯、二芳基乙烯等）；PMC8291219 = Nat. Rev. Chem. 2020, 4, 476（生物正交探针）；PMC7666045 = J. Med. Chem. 2020, 63, 12290–12358（酰胺键电子等排体）；PMC10301682 = JACS Au 2023, 3, 1539（双环[1.1.1]戊烷）；PMC8152580 = RSC Med. Chem. 2021, 12, 758（苯环电子等排体）；PMC9756297 = Chem. Rev. 2022, 122, 16983（L1Pd(0) 预催化剂）；PMC9396667 = Org. Process Res. Dev. 2022, 26, 2240（Pd 催化剂用量 mol% 与 ppm）。主题都与页面所写的用途大体相符。
+- 需要注意的两处：Chem. Soc. Rev. 那篇的题目是“荧光激酶抑制剂探针”，与页面用途“花菁染料和暗淬灭剂”不完全重合，只说明它是关于荧光染料的综述，是否真的含有页面引用的数值范围没有读原文；Materials 2021, 14, 3019 题目是“荧光蛋白自噬生物传感器”，是否含有页面所用的荧光蛋白表格也没有读原文。这两条请负责人对照原文，或在读完之前把页面上对应的来源说明改得更谨慎。
+- 没有核对：论文内容是否支持页面上的具体说法；只读了 Crossref 和 PubMed 两个注册库，没有读 Retraction Watch。
+
 ## 尚未核查
 - 保护基里没标“已核对”的条目，以及反应百科 92 条概述的教材页码（都需要教材原书，由负责人对照）。
 - 共价弹头与连接子页里标了“待核对”的条目（页面本身已标注）。
@@ -170,4 +185,4 @@
 - 氧化、还原试剂里 PCC 的说明，以及其余试剂的用途说明。
 - 分子性质页的溶解度模型表现（RMSE 0.91 等）还没有用原始数据重算；其余计算值已于 2026-12-24 独立重算（见上）。
 - 设计页和资源库页用到的 ChEMBL、Open Targets 数据（来自线上接口，未做离线核对）。
-- About 页来源表里没有 DOI 且没写作者的几行、只写 PMC 编号的综述，以及官方指南和网页，尚未核对引用是否存在（见上）。
+- About 页来源表里的官方指南和网页，尚未核对引用是否存在；Chem. Soc. Rev. 2021, 50, 9794 与 Materials 2021, 14, 3019 两条是否含有页面所用的数值，待对照原文（见上）。
