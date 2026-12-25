@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI Molecular Design · MoleculeLab AI</title>
+<title>Molecular Screening · MoleculeLab AI</title>
 <style>
 :root{--bg:#f4f7fb;--panel:#fff;--ink:#0e1726;--mute:#5b6878;--line:#d3dce8;--acc:#2540ff;--acc2:#00a3b8;--accbg:rgba(37,64,255,.08);--warn:#8a5a00;--warnbg:#fff4dc;--bad:#b3261e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1319;--panel:#161e28;--ink:#e8eef6;--mute:#93a1b2;--line:#2a3745;--acc:#7c93ff;--acc2:#3fd0e3;--accbg:rgba(124,147,255,.12);--warn:#f1c36b;--warnbg:#2e2412;--bad:#ff8a80;color-scheme:dark}}
@@ -70,7 +70,7 @@ button.fb{font:inherit;font-size:14px}
 <body>
 <header><a href="index.html">MoleculeLab AI</a><nav id="nav"></nav></header>
 <main>
-<h1 style="margin:0 0 6px;font-size:26px">AI Molecular Design</h1>
+<h1 style="margin:0 0 6px;font-size:26px">Molecular Screening</h1>
 <p class="note" style="margin:0">Find known active molecules for a disease target, filter them by structure and properties, and compare your own candidate with them.</p>
 <div class="warn"><b>What this page is, and is not.</b> It searches and filters <b>existing, published data</b> (Open Targets for disease–target links, ChEMBL for measured activities). It does <b>not</b> generate new molecules, predict activity, or give synthesis routes. A known active is not a drug: its measured potency says nothing about safety, selectivity or clinical effect. Similar structure does not mean similar activity.</div>
 <div id="msg"></div>
@@ -133,7 +133,7 @@ function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function chjR(p,n){return chj(p).catch(function(e){if(n>0&&(!e.st||e.st>=500))return sleep(1500).then(function(){return chjR(p,n-1)});throw e})}
 function chj(p){return fetch(CH+p).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
 function gq(q,v){return fetch(OT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,variables:v||{}})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(j.errors)throw new Error(j.errors[0].message);return j.data})}
-function nav(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','AI Molecular Design'],['functional.html','Functional Molecules'],['library.html','My Molecules']];
+function nav(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','Molecular Screening'],['functional.html','Functional Molecules'],['library.html','My Molecules']];
 $('nav').innerHTML=N.map(function(n){return !n[0]?'<i title="Coming soon">'+n[1]+'</i>':'<a href="'+n[0]+'"'+(n[0]==='design.html'?' class="on"':'')+'>'+n[1]+'</a>'}).join('')}
 function fnum(x,d){return x==null||isNaN(x)?'—':Number(x).toFixed(d==null?2:d)}
 function nm(v){var x=Number(v);if(!isFinite(x))return String(v);return x>=100?x.toFixed(0):x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toPrecision(2)}

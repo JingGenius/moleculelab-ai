@@ -89,12 +89,12 @@ button.fb{font:inherit;font-size:14px}
 <li><b>Molecular Exploration</b>: look up a molecule by name, formula, SMILES, file or by drawing it; 2D and 3D views; computed properties; functional groups; similar molecules from PubChem, re-ranked locally.</li>
 <li><b>Molecular Properties</b>: what each property means, experimental values with their sources where PubChem has them, and related papers from PubMed.</li>
 <li><b>Reactions and Synthesis</b>: a reaction encyclopedia, common reactions and formal rule-based transformations of a molecule, and textbook-style disconnection ideas. It does not predict reaction outcomes or plan routes.</li>
-<li><b>AI Molecular Design</b>: from a disease to a protein target, the known active molecules measured against it, structure and property filters, and a comparison with your own candidate. It does not generate molecules, predict activity or propose synthesis routes.</li>
+<li><b>Molecular Screening</b>: from a disease to a protein target, the known active molecules measured against it, structure and property filters, and a comparison with your own candidate. It does not generate molecules, predict activity or propose synthesis routes.</li>
 <li><b>Functional Molecules</b>: a reference of small molecules chemists use as tools, in ten categories: solvents (62, with ICH Q3C classes and limits), catalysts and ligands, reagents, protecting groups, acids, bases and buffers, indicators, fragment-likeness rules and ligand efficiency, covalent warheads, salt counterions, and mutagenic impurity limits from ICH M7. One search box covers every category, and each structure card links to the Molecular Properties and Molecular Exploration pages and can be saved to My Molecules. Some categories are still partial, and every card says where its facts come from.</li>
 <li><b>My Molecules</b>: your saved molecules, with notes, tags, comparison and export.</li></ul></div>
 
 <div class="card"><h3>Basic and Professional modes</h3>
-<p>The switch at the top right of every page chooses how much of the site you see. <b>Basic</b> shows the three core pages (Molecular Exploration, Molecular Properties, Reactions and Synthesis) and My Molecules, with a guided tour for first-time visitors. <b>Professional</b> adds AI Molecular Design and Functional Molecules and hides the tour button. The choice is stored in this browser only.</p></div>
+<p>The switch at the top right of every page chooses how much of the site you see. <b>Basic</b> shows the three core pages (Molecular Exploration, Molecular Properties, Reactions and Synthesis) and My Molecules, with a guided tour for first-time visitors. <b>Professional</b> adds Molecular Screening and Functional Molecules and hides the tour button. The choice is stored in this browser only.</p></div>
 
 <div class="card"><h3>Data sources and licences</h3>
 <div style="overflow-x:auto"><table class="tl"><thead><tr><th>Source</th><th>Used for</th><th>Licence or terms</th></tr></thead><tbody>
@@ -155,7 +155,7 @@ button.fb{font:inherit;font-size:14px}
 <p class="note">Do not use this site for clinical, safety or regulatory decisions.</p></div>
 </main>
 <script>
-(function(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','AI Molecular Design'],['functional.html','Functional Molecules'],['library.html','My Molecules']];
+(function(){var N=[['explorer.html','Molecular Exploration'],['property.html','Molecular Properties'],['reaction.html','Reactions &amp; Synthesis'],['design.html','Molecular Screening'],['functional.html','Functional Molecules'],['library.html','My Molecules']];
 document.getElementById('nav').innerHTML=N.map(function(n){return !n[0]?'<i title="Coming soon">'+n[1]+'</i>':'<a href="'+n[0]+'">'+n[1]+'</a>'}).join('')})();
 </script>
 <script>(function(){var b=document.getElementById('bkb');if(b)b.onclick=function(){if(history.length>1)history.back();else location.href='index.html'}})()</script>
