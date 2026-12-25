@@ -33,7 +33,7 @@ MoleculeLab AI：一个运行在浏览器里的分子研究工作台，纯网页
 
 ## 技术约定
 
-- RDKit MinimalLib（`@rdkit/rdkit@2025.3.3-1.0.0`，jsDelivr）做本地计算；3Dmol.js 显示 3D；探索页的“画结构”用 Ketcher 3.21.0（Apache-2.0，放在 `vendor/ketcher/`，iframe 嵌入，点击时才加载）；属性页和反应页仍用 OpenChemLib 编辑器，缩放用 −/+ 按钮。
+- RDKit MinimalLib（`@rdkit/rdkit@2025.3.3-1.0.0`，自托管于 `vendor/rdkit/`，不依赖外部 CDN，以便中国大陆访问）做本地计算；3Dmol.js（自托管于 `vendor/3dmol/`）显示 3D；探索页的“画结构”用 Ketcher 3.21.0（Apache-2.0，放在 `vendor/ketcher/`，iframe 嵌入，点击时才加载）；属性页和反应页仍用 OpenChemLib 编辑器（自托管于 `vendor/openchemlib/`），缩放用 −/+ 按钮。
 - 数据来源：PubChem PUG REST 与 PUG View，NCBI E-utilities（PubMed）。遵守请求频率：PubChem ≤5 次/秒；NCBI ≤3 次/秒，请求带 `tool` 参数。
 - 分子库存在浏览器 `localStorage`（键 `ml-library`），语言偏好键 `ml-lang`。
 - 当前草稿版只做英文界面：中文切换按钮已隐藏（各页 `ZH_UI=false`），新增内容只写英文，不再同步写中文。中文界面等全部完成后统一翻译，到时把 `ZH_UI` 改回 true 并删掉 `.lang{display:none!important}` 那行 CSS。已有的中文文字和数据列保留，不要删。

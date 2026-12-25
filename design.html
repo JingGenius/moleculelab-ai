@@ -109,10 +109,10 @@ button.fb{font:inherit;font-size:14px}
 
 <div class="card" id="src"><h3>Sources and methods</h3><div id="srcb" class="note">Nothing has been loaded yet.</div><h3 style="margin-top:16px">Limits to keep in mind</h3><ul class="note" style="margin:6px 0 0 18px;padding:0"><li>Potencies from different papers use different assays, enzyme sources and conditions, so they are not strictly comparable. Always read the source paper.</li><li>Only the first 300 measurements in the chosen order are loaded, so this is a sample of what ChEMBL holds, not the complete set.</li><li>The infectious-disease targets are chosen by the site, not ranked by evidence. ChEMBL names records by organism and protein, so a virus can have several records (strains, or the whole polyprotein). Only the records listed here are offered.</li><li>A high disease–target score means strong evidence of association, not that the target is druggable or that a drug will work.</li><li>Properties and similarity are computed here from the structure; they are not measurements and do not predict activity.</li><li>Only exact IC50 or Ki values are used. Records reported as “&gt;” or “&lt;” are left out, so weakly active or inactive compounds are mostly missing.</li></ul></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
+<script src="vendor/rdkit/RDKit_minimal.js"></script>
 <script>
 var NCBI_EMAIL='moleculelab.contact@gmail.com';
-var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',OT='https://api.platform.opentargets.org/api/v4/graphql',CH='https://www.ebi.ac.uk/chembl/api/data/';
+var RB='vendor/rdkit/',OT='https://api.platform.opentargets.org/api/v4/graphql',CH='https://www.ebi.ac.uk/chembl/api/data/';
 var $=function(i){return document.getElementById(i)},E=encodeURIComponent,RD=null,LK='ml-library';
 var PT=[
 ['CHEMBL243','HIV-1 protease','Human immunodeficiency virus 1','Cuts the viral polyprotein into working proteins.',5597],

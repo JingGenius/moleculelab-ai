@@ -74,7 +74,7 @@ details.card>summary{cursor:pointer;list-style:revert}details.card[open]>summary
 <div id="msg"></div><div id="hint" class="note"></div><div id="out"></div>
 </main>
 <div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><span class="zm" role="group" aria-label="Zoom the drawing"><button type="button" class="zb" id="zo" aria-label="Zoom out" title="Zoom out">−</button><button type="button" class="zb" id="zi" aria-label="Zoom in" title="Zoom in">+</button></span><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
+<script src="vendor/rdkit/RDKit_minimal.js"></script>
 <script>
 var NCBI_EMAIL='moleculelab.contact@gmail.com';/* NCBI asks API users to identify themselves: put the site owner’s contact email here */
 var L={en:{ttl:'Molecular Properties',ph:'Molecule or property, e.g. aspirin, H2SO4, lipophilicity',go:'Search',ty:['Auto','Name','Formula','SMILES'],file:'File',load:'Searching…',
@@ -115,7 +115,7 @@ more:['More rotatable bonds mean more possible shapes. In the Veber guideline, 1
 more:['Fsp3 is the number of sp3 carbons divided by the total number of carbons. Higher values mean a more three-dimensional, less flat molecule. The literature discusses links to solubility and clinical success, but those links are correlations, not proof of cause.','Fsp3 等于 sp3 碳数除以碳总数。数值越高，分子越立体、越不平。文献讨论过它与溶解度和临床成功率的关系，但这些关系是相关性，不能证明因果。']},
 {id:'rule',mesh:'Drug Design',bk:'rule of five drug-likeness',qm:'("rule of five" OR drug-likeness OR "oral bioavailability")',exp:[],src:[{w:'Lipinski rule of five',h:['thresholds applied to RDKit values','阈值应用于 RDKit 数值'],q:'Lipinski CA[Author] AND "experimental and computational approaches"[Title]'},{w:'Veber guideline',h:['rotatable bonds and TPSA thresholds','可旋转键和 TPSA 阈值'],q:'Veber DF[Author] AND "oral bioavailability"[Title] AND "molecular properties"[Title]'}],k:['lipinski','veber','rule of five','drug-like','druglike','类药','五规则'],q:'("rule of five"[Title/Abstract] OR "drug-likeness"[Title])',n:['Drug-likeness rules (Lipinski, Veber)','类药性规则（Lipinski、Veber）'],one:['Simple rules that check whether a molecule resembles orally active drugs.','用来判断分子是否像口服药物的简单规则。'],
 more:['Lipinski’s rule of five flags molecular weight above 500, LogP above 5, more than 5 hydrogen-bond donors, or more than 10 acceptors. Veber’s guideline looks at rotatable bonds (10 or fewer) and TPSA (140 Å² or less). These are screening aids, not proof of efficacy or safety, and many drugs break them.','Lipinski 五规则会标记：分子量大于 500、LogP 大于 5、氢键供体多于 5 个、受体多于 10 个。Veber 规则看可旋转键（不超过 10）和 TPSA（不超过 140 Å²）。它们只是筛选辅助，不能证明药效或安全性，不少药物也不满足这些规则。']}];
-var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',TOOL='tool=moleculelab-ai'+(NCBI_EMAIL?'&email='+encodeURIComponent(NCBI_EMAIL):''),
+var RB='vendor/rdkit/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',TOOL='tool=moleculelab-ai'+(NCBI_EMAIL?'&email='+encodeURIComponent(NCBI_EMAIL):''),
 PF='Title,MolecularFormula,MolecularWeight,ExactMass,SMILES,ConnectivitySMILES,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount,Charge',
 RD=null,cur=null,cands=null,view='home',pid=null,lang='en',LT={scope:0,wide:0,j:'',rev:0,free:0,off:0,so:'relevance',res:null,err:null,busy:0},JN=['','JAMA','N Engl J Med','Lancet','BMJ','Nature','Science','J Med Chem'];
 var $=function(i){return document.getElementById(i)},E=encodeURIComponent,MET=/^(Li|Na|K|Rb|Cs|Be|Mg|Ca|Sr|Ba|Al|Ga|Sn|Pb|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Zr|Mo|Ru|Rh|Pd|Ag|Cd|Pt|Au|Hg)$/;
@@ -278,7 +278,7 @@ if(r.ERROR)throw new Error(r.ERROR);
 if(ids.length){var u=await J(EU+'esummary.fcgi?db=pubmed&retmode=json&id='+ids.join(',')+'&'+TOOL);items=ids.map(function(id){return u.result&&u.result[id]?Object.assign({uid:id},u.result[id]):null}).filter(function(x){return x&&x.source})}
 LT.res={count:+r.count||0,items:items}}catch(e){LT.err=e.message;LT.res=null}LT.busy=0;if(view==='entry'&&pid===p.id)drawLit()}
 /* ---- page wiring ---- */
-var OCLSRC='https://cdn.jsdelivr.net/npm/openchemlib@8.16.0/dist/openchemlib-full.js',oclP=null,edt=null;
+var OCLSRC='vendor/openchemlib/openchemlib-full.js',oclP=null,edt=null;
 function dtx(){return lang==='zh'?{t:'绘制结构',s:'搜索这个结构',c:'清除',l:'正在加载编辑器…',f:'编辑器加载失败。请检查网络后重试。',e:'请先画出一个结构。',d:'画结构'}:{t:'Draw a structure',s:'Search this structure',c:'Clear',l:'Loading editor…',f:'The editor failed to load. Check your connection and try again.',e:'Draw a structure first.',d:'Draw'}}
 function loadOCL(){if(window.OCL)return Promise.resolve();if(!oclP)oclP=new Promise(function(ok,no){var s=document.createElement('script');s.src=OCLSRC;s.onload=ok;s.onerror=function(){oclP=null;no(new Error('load'))};document.head.appendChild(s)});return oclP}
 var edS=1.4;function mkEdt(mol){$('edt').innerHTML='';edt=OCL.StructureEditor.createSVGEditor('edt',edS);if(mol){try{edt.setMolFile(mol)}catch(e){}}}

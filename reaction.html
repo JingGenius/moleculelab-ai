@@ -95,7 +95,7 @@ button.tag{border:0;font:inherit;font-size:12px;cursor:pointer}button.tag[aria-p
 <div id="msg"></div><div id="hint" class="note"></div><div class="tabs" id="tabs" role="tablist"></div><div id="out"></div>
 </main>
 <div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><span class="zm" role="group" aria-label="Zoom the drawing"><button type="button" class="zb" id="zo" aria-label="Zoom out" title="Zoom out">−</button><button type="button" class="zb" id="zi" aria-label="Zoom in" title="Zoom in">+</button></span><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
+<script src="vendor/rdkit/RDKit_minimal.js"></script>
 <script>
 function J(u,o){return fetch(u,o).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.st=r.status;throw e}return r.json()})}
 function say(t,er){var m=$('msg');m.textContent=t||'';m.className=er?'err':''}
@@ -230,7 +230,7 @@ var RTL=[{rx:['hydroxyl.1','carboxylic.0','ester.3'],l:0},{rx:['carboxylic.1','a
 RT.push({k:'aldehyde',t:['Aldehyde ⇒ oxidation of a primary alcohol (for example PCC, Swern or Dess–Martin); or oxidative cleavage of an alkene (ozonolysis)','醛 ⇒ 伯醇氧化（如 PCC、Swern 或 Dess–Martin）；或烯烃氧化断裂（臭氧解）']},{k:'alkyne',t:['Alkyne ⇒ double elimination from a dihalide; or alkylation of a terminal alkyne (as its acetylide) with an alkyl halide','炔 ⇒ 二卤代物双消除；或末端炔（炔负离子）与卤代烷的烷基化']},{k:'halogen',t:['Alkyl halide ⇒ alcohol (with SOCl2, PBr3 or HX); or radical halogenation of an alkane. Aryl halide ⇒ halogenation of the arene.','卤代烷 ⇒ 醇（用 SOCl2、PBr3 或 HX）；或烷烃的自由基卤代。芳基卤 ⇒ 芳环卤代。']},{k:'nitro',t:['Nitro group ⇒ nitration of an aromatic ring (HNO3, H2SO4)','硝基 ⇒ 芳环硝化（HNO3、H2SO4）']});
 RTL.push({rx:['hydroxyl.0']},{rx:['alkyne.3']},{rx:['hydroxyl.3']},{rx:['aromatic.0']});
 var RTE=[["ester-formation","fischer-esterification"],["amide-formation"],["williamson"],["reductive-amination","gabriel"],["grignard","carbonyl-reduction"],["wittig","olefin-metathesis","e2"],["alcohol-oxidation","fc-acylation"],["sn2","dehydration"],["jones","hydrolysis"],["suzuki"],["alcohol-oxidation","ozonolysis"],["e2"],["nucleophilic-substitution","alkane-radical-halogenation"],["aromatic-nitration"]];RTE.forEach(function(a,j){RTL[j].e=a});
-var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',TOOL='tool=moleculelab-ai'+(NCBI_EMAIL?'&email='+encodeURIComponent(NCBI_EMAIL):''),
+var RB='vendor/rdkit/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',TOOL='tool=moleculelab-ai'+(NCBI_EMAIL?'&email='+encodeURIComponent(NCBI_EMAIL):''),
 PF='Title,MolecularFormula,MolecularWeight,ExactMass,SMILES,ConnectivitySMILES,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount,Charge',
 RD=null,cur=null,cands=null,lang='en',LT={mode:'mol',rx:null,j:'',rev:0,free:0,abs:0,sort:0,all:null,key:'',off:0,res:null,err:null,busy:0},
 JN=['','J Am Chem Soc','J Org Chem','Org Lett','Angew Chem Int Ed Engl','Chem Rev','J Med Chem','Nature','Science'];
@@ -446,7 +446,7 @@ var j2=await J(PUG+'/compound/name/'+E(q)+'/cids/JSON');if(tk!==seq)return;var i
 /* Reaction name / category search: works on the existing reaction entries only; keeps the current molecule. */
 function rxText(q,ty){S.mc=cur?1:0;ES.slug='';ES.cat='';if(LT.mode==='enc'){LT.mode='mol';LT.res=null;lseq++;LT.busy=0}if(/^#e\//.test(location.hash))try{history.replaceState(null,'','#search')}catch(e){}var rx=matchRx(q);S.txt=q;S.rq=rx;S.open={};S.scope='all';S.fg=null;S.cat=null;S.hl=null;if(rx>-1){LT.mode='rx';LT.rx=rx;LT.off=0;LT.res=null}
 say('');hint('reaction',q,ty);setTab('search');render();if(rx>-1)litSearch()}
-var OCLSRC='https://cdn.jsdelivr.net/npm/openchemlib@8.16.0/dist/openchemlib-full.js',oclP=null,edt=null;
+var OCLSRC='vendor/openchemlib/openchemlib-full.js',oclP=null,edt=null;
 function dtx(){return lang==='zh'?{t:'绘制结构',s:'搜索这个结构',c:'清除',l:'正在加载编辑器…',f:'编辑器加载失败。请检查网络后重试。',e:'请先画出一个结构。',d:'画结构'}:{t:'Draw a structure',s:'Search this structure',c:'Clear',l:'Loading editor…',f:'The editor failed to load. Check your connection and try again.',e:'Draw a structure first.',d:'Draw'}}
 function loadOCL(){if(window.OCL)return Promise.resolve();if(!oclP)oclP=new Promise(function(ok,no){var s=document.createElement('script');s.src=OCLSRC;s.onload=ok;s.onerror=function(){oclP=null;no(new Error('load'))};document.head.appendChild(s)});return oclP}
 var edS=1.4;function mkEdt(mol){$('edt').innerHTML='';edt=OCL.StructureEditor.createSVGEditor('edt',edS);if(mol){try{edt.setMolFile(mol)}catch(e){}}}

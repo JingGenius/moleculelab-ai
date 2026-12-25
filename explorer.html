@@ -68,8 +68,8 @@ button.fb{font:inherit;font-size:14px}
 <div id="msg"></div><div id="hint" class="note"></div><div id="cands"></div><div id="res"></div>
 </main>
 <div class="ov" id="ov" hidden><div class="dg"><div class="row"><b id="dt"></b><button type="button" class="x2" id="dx" aria-label="Close">×</button></div><div id="edt"></div><p class="note" id="dn"></p><div class="row"><label class="note" style="display:flex;align-items:center;gap:6px;margin:0"><span id="kzl">Zoom</span> <input type="range" id="kz" min="0.5" max="3" step="0.1" value="1" style="width:110px"></label><span class="note" id="pnl" style="flex:1 1 180px;margin:0"></span><button type="button" class="sm o" id="dc"></button><button type="button" class="sm" id="ds"></button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.0.1/3Dmol-min.js"></script>
+<script src="vendor/rdkit/RDKit_minimal.js"></script>
+<script src="vendor/3dmol/3Dmol-min.js"></script>
 <script>
 var L={en:{ttl:'Molecular Exploration',ph:'Name, formula or SMILES, e.g. aspirin, H2SO4, CC(=O)O',go:'Search',ty:['Auto','Name','Formula','SMILES'],load:'Searching PubChem and calculating…',
 nf:'No matching compound found. Check the spelling or try another input type.',badsmi:'This SMILES could not be parsed. Please check it.',nonet:'Could not complete the PubChem request from this page. Details: ',rdfail:'The chemistry engine (RDKit) failed to load. Check your connection and reload.',
@@ -95,7 +95,7 @@ rows:{mw:'分子量',em:'精确质量',logp:'LogP',tpsa:'TPSA',hbd:'氢键供体
 note:'LogP：RDKit 用 Crippen 方法，PubChem 用 XLogP3，两者算法不同，结果可能不一致。氢键数量的定义也不同。PubChem 的 TPSA、氢键数量和可旋转键由 Cactvs 计算。这些都是计算值，不是实验测定值。',
 svg:'下载 SVG',bs:'球棍',st:'棍状',nopc:'PubChem 中未找到：仅显示本地 RDKit 结果。',got:'查询时间',
 g:{hydroxyl:'羟基',carbonyl:'羰基',carboxylic:'羧酸',ester:'酯',ether:'醚',amine:'胺',amide:'酰胺',aldehyde:'醛',ketone:'酮',nitrile:'腈',nitro:'硝基',halogen:'卤素',aromatic:'芳香环',alkene:'烯',alkyne:'炔',thiol:'硫醇'}}};
-var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',RD=null,cur=null,cands=null,lang='en',v3=null,hlg=null,m3='bs',lastQ=null;
+var RB='vendor/rdkit/',PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug',RD=null,cur=null,cands=null,lang='en',v3=null,hlg=null,m3='bs',lastQ=null;
 var $=function(i){return document.getElementById(i)},E=encodeURIComponent;
 var MET=/^(Li|Na|K|Rb|Cs|Be|Mg|Ca|Sr|Ba|Al|Ga|Sn|Pb|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Zr|Mo|Ru|Rh|Pd|Ag|Cd|Pt|Au|Hg)$/;
 var G=[['hydroxyl',['[OX2H][#6;!$([#6]=[O,S,N])]']],['carbonyl',['[#6X3]=[OX1]']],['carboxylic',['[CX3](=O)[OX2H1,OX1-]']],['ester',['[#6][CX3](=O)[OX2H0][#6]']],['ether',['[OD2]([#6;!$([#6]=O)])[#6;!$([#6]=O)]']],['amine',['[NX3;+0;!$(N-C=[O,S,N]);!$(N-S(=O)=O);!$(N-[#7,#8])]']],['amide',['[NX3][CX3](=[OX1])[#6,#1]']],['aldehyde',['[CX3H1](=O)']],['ketone',['[#6][CX3](=O)[#6]']],['nitrile',['[CX2]#[NX1]']],['nitro',['[$([NX3](=O)=O),$([NX3+](=O)[O-])][!#8]']],['halogen',['[F,Cl,Br,I]']],['aromatic',['a1aaaaa1','a1aaaa1']],['alkene',['[CX3]=[CX3]']],['alkyne',['[CX2]#[CX2]']],['thiol',['[SX2H]']]];

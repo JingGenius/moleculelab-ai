@@ -104,7 +104,7 @@ $('go').onclick=run;$('qx').onclick=function(){$('q').value='';$('q').focus()};
 $('fl').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var r=$('res');var PG={explore:'explorer.html',prop:'property.html',rxn:'reaction.html',design:'design.html',mat:'functional.html'};if(!PG[mode]){r.hidden=false;r.innerHTML=TX[lang].unavail;return}var rd=new FileReader();rd.onload=function(){try{sessionStorage.setItem('ml-file',JSON.stringify({name:f.name,text:rd.result}))}catch(e){r.hidden=false;r.innerHTML=TX[lang].bigfile;return}location.href=PG[mode]+'?file=1'};rd.readAsText(f)};$('q').onkeydown=function(e){if(e.key==='Enter')run()};
 document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
 
-var OCLSRC='https://cdn.jsdelivr.net/npm/openchemlib@8.16.0/dist/openchemlib-full.js',oclP=null,edt=null;
+var OCLSRC='vendor/openchemlib/openchemlib-full.js',oclP=null,edt=null;
 function dtx(){return lang==='zh'?{t:'绘制结构',s:'搜索这个结构',c:'清除',l:'正在加载编辑器…',f:'编辑器加载失败。请检查网络后重试。',e:'请先画出一个结构。',d:'画结构'}:{t:'Draw a structure',s:'Search this structure',c:'Clear',l:'Loading editor…',f:'The editor failed to load. Check your connection and try again.',e:'Draw a structure first.',d:'Draw'}}
 function loadOCL(){if(window.OCL)return Promise.resolve();if(!oclP)oclP=new Promise(function(ok,no){var s=document.createElement('script');s.src=OCLSRC;s.onload=ok;s.onerror=function(){oclP=null;no(new Error('load'))};document.head.appendChild(s)});return oclP}
 function mkEdt(){$('edt').innerHTML='';edt=OCL.StructureEditor.createSVGEditor('edt',1)}

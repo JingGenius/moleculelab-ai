@@ -80,9 +80,9 @@ a.plk{color:#0b3fd1;text-decoration:underline;font-size:13px;padding:6px 2px}.sv
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="card" id="src"><h3>Sources and methods</h3><div class="note" id="srcb"></div></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/RDKit_minimal.js"></script>
+<script src="vendor/rdkit/RDKit_minimal.js"></script>
 <script>
-var RB='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/',RD=null;
+var RB='vendor/rdkit/',RD=null;
 var ready=typeof initRDKitModule==='function'?initRDKitModule({locateFile:function(f){return RB+f}}).then(function(m){RD=m;return m}):Promise.reject(new Error('script'));ready.catch(function(){});
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
