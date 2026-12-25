@@ -1,4 +1,21 @@
 /* MoleculeLab AI: shared script. Basic/Professional mode switch and the spotlight tour. No data leaves the browser. */
+/* Public edition: index.html?edition=public opens English, Basic mode with the mode and language switches hidden (for sharing a link to the three basic tools). It lasts for this browser tab only; ?edition=full turns it off. */
+(function () {
+  var ed = null;
+  try { var q = /[?&]edition=(public|full)\b/.exec(location.search); if (q) { if (q[1] === 'public') sessionStorage.setItem('ml-ed', 'public'); else sessionStorage.removeItem('ml-ed'); } ed = sessionStorage.getItem('ml-ed'); } catch (e) {}
+  if (ed !== 'public') return;
+  try {
+    var need = localStorage.getItem('ml-lang') !== 'en' || localStorage.getItem('ml-mode') !== 'basic';
+    localStorage.setItem('ml-lang', 'en'); localStorage.setItem('ml-mode', 'basic');
+    var pg = location.pathname.split('/').pop();
+    if (pg === 'design.html' || pg === 'functional.html') { location.replace('index.html'); return; }
+    if (need && !sessionStorage.getItem('ml-ed-r')) { sessionStorage.setItem('ml-ed-r', '1'); location.reload(); return; }
+  } catch (e) {}
+  var st = document.createElement('style');
+  st.textContent = '.mlm,.lang{display:none!important}';
+  document.head.appendChild(st);
+  document.documentElement.setAttribute('data-ed', 'public');
+})();
 (function () {
   var MK = 'ml-mode', TK = 'ml-tour2', SEEN = 'ml-toured';
   function gm() { try { return localStorage.getItem(MK) === 'pro' ? 'pro' : 'basic'; } catch (e) { return 'basic'; } }
@@ -71,7 +88,7 @@
     { p: 'property.html', u: 'property.html?q=aspirin&t=name', sel: '#out .bar a[href^="reaction.html"]', act: '#out .bar a[href^="reaction.html"]', t: '10. Reactions', x: 'The same molecule opens in Reactions & Synthesis. Click it.' },
     { p: 'reaction.html', u: 'reaction.html?q=aspirin&t=name', sel: function () { var b = [].filter.call(document.querySelectorAll('button'), function (x) { return /Reaction Transformations|反应转化/.test(x.textContent); })[0]; return b && b.parentElement; }, t: '11. Three views', x: 'Search a reaction by name, see transformations that fit this molecule, or read textbook retrosynthesis ideas. This is a reference edition, not a route predictor.' },
     { p: 'reaction.html', sel: function () { return [].filter.call(document.querySelectorAll('#out .card'), function (x) { return /^\s*(Reactions|反应)\s*\d+/.test(x.textContent); })[0]; }, t: '12. Reactions for this molecule', x: 'These reactions fit the functional groups found in aspirin. Open a card to read the details and its encyclopedia entry.' },
-    { p: 'reaction.html', c: 1, t: 'That is the basics', x: 'You can restart this tour from Guide at any time. Switch to Professional at the top right to add AI Molecular Design and Functional Molecules; Professional hides the Guide.', nx: 'Finish' }
+    { p: 'reaction.html', c: 1, t: 'That is the basics', x: 'You can restart this tour from Guide at any time. Switch to Professional at the top right to add Molecular Screening and Functional Molecules; Professional hides the Guide.', nx: 'Finish' }
   ];
   var ZH = [
     ['欢迎使用 MoleculeLab AI', '用阿司匹林做例子，花一分钟走一遍。你会点击真实的页面，随时可以退出。', '开始引导'],
@@ -87,8 +104,9 @@
     ['10. 反应', '同一个分子会在“反应与合成”里打开。点它。'],
     ['11. 三个视图', '按名称搜索反应、查看适用于这个分子的转化，或阅读教科书层面的逆合成思路。这是一个参考版本，不是合成路线预测器。'],
     ['12. 这个分子的反应', '这些反应适用于阿司匹林里的官能团。打开一张卡片可以读到详细说明和百科条目。'],
-    ['基础操作到这里', '随时可以从顶部的“引导”重新开始。在右上角切换到“专业”可以加入 AI 分子设计和功能小分子；专业模式不显示“引导”。', '完成']
+    ['基础操作到这里', '随时可以从顶部的“引导”重新开始。在右上角切换到“专业”可以加入分子筛选和功能小分子；专业模式不显示“引导”。', '完成']
   ];
+  if (document.documentElement.getAttribute('data-ed') === 'public') { S[S.length - 1].x = 'You can restart this tour from Guide at any time.'; ZH[ZH.length - 1][1] = '随时可以从顶部的“引导”重新开始。'; }
   function zh() { return /^zh/i.test(document.documentElement.lang || ''); }
   var clean = null;
   function stop() { set(null); if (clean) { clean(); clean = null; } }

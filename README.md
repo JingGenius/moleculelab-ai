@@ -5,6 +5,8 @@ AI-assisted molecular research workspace (prototype, Phase 1: Molecular Explorer
 
 **网站 Live site:** https://jinggenius.github.io/moleculelab-ai/
 
+**公开分享链接（只露出三个基础工具，英文）Public edition:** https://jinggenius.github.io/moleculelab-ai/index.html?edition=public （只对当前浏览器标签页有效；`?edition=full` 可关闭。网站和源代码本身仍是公开的，这个链接只是隐藏了入口。）
+
 ## 现在能做什么
 
 - 用名称、分子式、SMILES 或 MOL/SDF 文件查找分子；自动识别输入类型，识别错了可以一键改选；也可以点“画结构”用 Ketcher 画出结构后搜索（Ketcher 随仓库放在 `vendor/ketcher/`，点击时才加载）；PubChem 相似分子搜索，可调阈值，本地重新排序；SVG / PNG 导出，可显示原子编号
